@@ -225,5 +225,71 @@
   "settingsVoiceEngine": "محرّك الصوت",
   "settingsVoiceEngineHint": "جرّب الزوز واختار اللي يفهمك خير",
   "engineGoogle": "Google",
-  "engineOpenai": "OpenAI"
+  "engineOpenai": "OpenAI",
+  "shoppingTitle": "مود القضية",
+  "shoppingStart": "ابدا القضية",
+  "shoppingOpen": "ارجع للقضية",
+  "shoppingRecap": "شوف الملخّص",
+  "shoppingRemaining": "{count, plural, =0{كمّلت الكل} other{باقي {count}}}",
+  "@shoppingRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shoppingScan": "سكاني",
+  "shoppingFinish": "كمّلت القضية",
+  "shoppingFinishConfirmTitle": "كمّلت؟",
+  "shoppingFinishConfirmBody": "{count, plural, =1{باقية حاجة وحدة ما تعلّمتش.} other{باقيين {count} حوايج ما تعلّموش.}} يتحسبو اللي ما تلقاوش.",
+  "@shoppingFinishConfirmBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shoppingFinishConfirm": "إيه، كمّلت",
+  "shoppingEmpty": "الليستة فارغة، ما فماش شنوّة تشري",
+  "itemFound": "لقيتها",
+  "itemMissing": "ما لقيتهاش",
+  "itemBackToPending": "رجّعها للّيستة",
+  "itemCheckByScan": "سكاني باش نتأكّد",
+  "itemStatusMissing": "ما تلقاتش",
+  "itemStatusFound": "في القفّة",
+  "verdictLookingUp": "نثبّتو في المنتوج…",
+  "verdictMatchTitle": "هي هي!",
+  "verdictMatchBody": "نفس المنتوج اللي في الليستة",
+  "verdictMatchAction": "حطّها في القفّة",
+  "verdictCloseTitle": "قريبة، أما موش بالضبط",
+  "verdictCloseBody": "نفس الماركة، أما الحجم ولا النوع موش كيف كيف",
+  "verdictDifferentTitle": "منتوج آخر",
+  "verdictDifferentBody": "هذا موش اللي في الليستة",
+  "verdictNotInList": "ما لقيناهوش في الليستة",
+  "verdictExpected": "في الليستة: {label}",
+  "@verdictExpected": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "verdictScanned": "اللي في يدّك: {product}",
+  "@verdictScanned": {
+    "placeholders": {
+      "product": {
+        "type": "String"
+      }
+    }
+  },
+  "verdictUnknownProduct": "منتوج موش معروف",
+  "verdictRescan": "عاود سكاني",
+  "verdictBack": "رجوع",
+  "recapTitle": "ملخّص القضية",
+  "recapThanks": "يعطيك الصحة!",
+  "recapFound": "تشرات",
+  "recapSubstituted": "تبدّلت",
+  "recapMissing": "ما تلقاتش",
+  "recapPending": "ما تعلّمتش",
+  "recapBackToLists": "رجوع للّيستات"
 }

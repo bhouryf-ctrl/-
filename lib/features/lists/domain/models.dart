@@ -58,6 +58,7 @@ class ShoppingList {
     required this.title,
     required this.status,
     required this.updatedAt,
+    this.shopperId,
   });
 
   final String id;
@@ -66,12 +67,16 @@ class ShoppingList {
   final ListStatus status;
   final DateTime updatedAt;
 
+  /// Conjoint qui fait les courses (mode courses).
+  final String? shopperId;
+
   factory ShoppingList.fromRow(Map<String, dynamic> r) => ShoppingList(
         id: r['id'] as String,
         householdId: r['household_id'] as String,
         title: r['title'] as String,
         status: _enumByName(ListStatus.values, r['status'] as String?, ListStatus.draft),
         updatedAt: DateTime.parse(r['updated_at'] as String),
+        shopperId: r['shopper_id'] as String?,
       );
 }
 
@@ -216,6 +221,23 @@ class ListItem {
   final ItemStatus status;
   final int position;
   final ProductDetails product;
+
+  ListItem withStatus(ItemStatus s) => ListItem(
+        id: id,
+        listId: listId,
+        label: label,
+        categoryId: categoryId,
+        quantity: quantity,
+        unit: unit,
+        criteria: criteria,
+        note: note,
+        photoPath: photoPath,
+        maxPrice: maxPrice,
+        substitutionRule: substitutionRule,
+        status: s,
+        position: position,
+        product: product,
+      );
 
   factory ListItem.fromRow(Map<String, dynamic> r, {ProductDetails? product}) => ListItem(
         id: r['id'] as String,

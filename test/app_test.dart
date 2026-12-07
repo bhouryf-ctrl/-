@@ -6,6 +6,7 @@ import 'package:alqadhiya/features/auth/data/auth_repository.dart';
 import 'package:alqadhiya/features/households/application/household_providers.dart';
 import 'package:alqadhiya/features/lists/application/lists_providers.dart';
 import 'package:alqadhiya/features/products/application/product_providers.dart';
+import 'package:alqadhiya/features/shopping/application/shopping_providers.dart';
 import 'package:alqadhiya/features/voice/application/voice_providers.dart';
 import 'package:alqadhiya/l10n/gen/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,6 +24,9 @@ Widget appWith({
   FakeProductLookupRepository? lookup,
   FakeVoiceRepository? voice,
   FakeVoiceRecorder? recorder,
+  List<String>? scans,
+  FakeVerdictFeedback? feedback,
+  FakeScreenAwake? awake,
   Stream<Uri>? links,
 }) =>
     ProviderScope(
@@ -34,6 +38,10 @@ Widget appWith({
         productLookupRepositoryProvider.overrideWithValue(lookup ?? FakeProductLookupRepository()),
         voiceRepositoryProvider.overrideWithValue(voice ?? FakeVoiceRepository()),
         voiceRecorderProvider.overrideWithValue(recorder ?? FakeVoiceRecorder()),
+        // Chaque scan « lit » le code suivant de la liste ; null quand elle est vide (scan annulé).
+        barcodeScannerProvider.overrideWithValue((_) async => (scans?.isEmpty ?? true) ? null : scans!.removeAt(0)),
+        verdictFeedbackProvider.overrideWithValue(feedback ?? FakeVerdictFeedback()),
+        screenAwakeProvider.overrideWithValue(awake ?? FakeScreenAwake()),
       ],
       child: const AlQadhiyaApp(),
     );

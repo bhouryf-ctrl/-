@@ -6,6 +6,8 @@ import 'package:alqadhiya/features/households/data/household_repository.dart';
 import 'package:alqadhiya/features/lists/data/lists_repository.dart';
 import 'package:alqadhiya/features/lists/domain/models.dart';
 import 'package:alqadhiya/features/products/data/product_lookup_repository.dart';
+import 'package:alqadhiya/features/shopping/application/shopping_providers.dart';
+import 'package:alqadhiya/features/shopping/domain/verdict.dart';
 import 'package:alqadhiya/features/voice/data/voice_recorder.dart';
 import 'package:alqadhiya/features/voice/data/voice_repository.dart';
 
@@ -127,6 +129,7 @@ class FakeListsRepository implements ListsRepository {
       maxPrice: item.maxPrice,
       substitutionRule: item.substitutionRule,
       position: item.position,
+      status: item.status,
       product: item.product,
     );
     items.removeWhere((i) => i.id == saved.id);
@@ -139,6 +142,34 @@ class FakeListsRepository implements ListsRepository {
     items.removeWhere((i) => i.id == itemId);
     _itemsCtrl.add(null);
   }
+
+  final scans = <(String, String, String)>[];
+
+  @override
+  Future<void> setItemStatus(String itemId, ItemStatus status) async {
+    final i = items.indexWhere((x) => x.id == itemId);
+    items[i] = items[i].withStatus(status);
+    _itemsCtrl.add(null);
+  }
+
+  @override
+  Future<void> setListStatus(String listId, ListStatus status, {String? shopperId}) async {
+    final i = lists.indexWhere((x) => x.id == listId);
+    final l = lists[i];
+    lists[i] = ShoppingList(
+      id: l.id,
+      householdId: l.householdId,
+      title: l.title,
+      status: status,
+      updatedAt: DateTime.now(),
+      shopperId: shopperId ?? l.shopperId,
+    );
+    _listsCtrl.add(null);
+  }
+
+  @override
+  Future<void> recordScan({required String itemId, required String barcode, required String verdict}) async =>
+      scans.add((itemId, barcode, verdict));
 
   @override
   Future<String> uploadPhoto(String householdId, Uint8List bytes) async => '$householdId/p.jpg';
@@ -217,4 +248,16 @@ class FakeVoiceRepository implements VoiceRepository {
     if (failure != null) throw failure!;
     return result ?? const VoiceResult(transcript: '', items: []);
   }
+}
+
+class FakeVerdictFeedback implements VerdictFeedback {
+  final played = <Verdict>[];
+  @override
+  Future<void> play(Verdict verdict) async => played.add(verdict);
+}
+
+class FakeScreenAwake implements ScreenAwake {
+  bool on = false;
+  @override
+  Future<void> keepOn(bool value) async => on = value;
 }

@@ -3,7 +3,7 @@
 Application de courses partagées pour les couples — Flutter (iOS et Android), Supabase en région UE.
 La spécification complète est dans [`SPEC.md`](SPEC.md).
 
-## État : phases 1 à 4
+## État : phases 1 à 5
 
 - Projet Flutter, bundle `tn.alqadhiya.app`, nom affiché « القضية ».
 - Interface en tunisien (derja), alphabet arabe, de droite à gauche, police Readex Pro embarquée.
@@ -19,6 +19,10 @@ La spécification complète est dans [`SPEC.md`](SPEC.md).
 - Phase 4 : ajout vocal (F15). « قول بصوتك » enregistre 30 s maximum ; l'Edge Function `parse-voice`
   transcrit (Google ou OpenAI, au choix dans les réglages, pour comparer sur le tunisien) puis Claude
   extrait les articles ; un écran permet de corriger avant l'ajout.
+- Phase 5 : mode courses (F11) — écran allumé, compteur « باقي », articles par rayon avec quantité et
+  unité en gros (F16). Scan de vérification (F06) : vert « هي هي! », orange « قريبة » (même marque,
+  autre format ou variante), rouge « منتوج آخر », avec son et vibration. Articles sans code-barres :
+  photo de référence et critères, coche à la main (F07). Fin des courses → récapitulatif.
 - Logo : koffa « Sticker pop », nom en Rakkas, fond blanc (`design/logo/`, `assets/brand/`).
 
 ## Lancer sur ton téléphone

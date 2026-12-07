@@ -502,4 +502,138 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get engineOpenai => 'OpenAI';
+
+  @override
+  String get shoppingTitle => 'مود القضية';
+
+  @override
+  String get shoppingStart => 'ابدا القضية';
+
+  @override
+  String get shoppingOpen => 'ارجع للقضية';
+
+  @override
+  String get shoppingRecap => 'شوف الملخّص';
+
+  @override
+  String shoppingRemaining(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'باقي $count',
+      zero: 'كمّلت الكل',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shoppingScan => 'سكاني';
+
+  @override
+  String get shoppingFinish => 'كمّلت القضية';
+
+  @override
+  String get shoppingFinishConfirmTitle => 'كمّلت؟';
+
+  @override
+  String shoppingFinishConfirmBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'باقيين $count حوايج ما تعلّموش.',
+      one: 'باقية حاجة وحدة ما تعلّمتش.',
+    );
+    return '$_temp0 يتحسبو اللي ما تلقاوش.';
+  }
+
+  @override
+  String get shoppingFinishConfirm => 'إيه، كمّلت';
+
+  @override
+  String get shoppingEmpty => 'الليستة فارغة، ما فماش شنوّة تشري';
+
+  @override
+  String get itemFound => 'لقيتها';
+
+  @override
+  String get itemMissing => 'ما لقيتهاش';
+
+  @override
+  String get itemBackToPending => 'رجّعها للّيستة';
+
+  @override
+  String get itemCheckByScan => 'سكاني باش نتأكّد';
+
+  @override
+  String get itemStatusMissing => 'ما تلقاتش';
+
+  @override
+  String get itemStatusFound => 'في القفّة';
+
+  @override
+  String get verdictLookingUp => 'نثبّتو في المنتوج…';
+
+  @override
+  String get verdictMatchTitle => 'هي هي!';
+
+  @override
+  String get verdictMatchBody => 'نفس المنتوج اللي في الليستة';
+
+  @override
+  String get verdictMatchAction => 'حطّها في القفّة';
+
+  @override
+  String get verdictCloseTitle => 'قريبة، أما موش بالضبط';
+
+  @override
+  String get verdictCloseBody => 'نفس الماركة، أما الحجم ولا النوع موش كيف كيف';
+
+  @override
+  String get verdictDifferentTitle => 'منتوج آخر';
+
+  @override
+  String get verdictDifferentBody => 'هذا موش اللي في الليستة';
+
+  @override
+  String get verdictNotInList => 'ما لقيناهوش في الليستة';
+
+  @override
+  String verdictExpected(String label) {
+    return 'في الليستة: $label';
+  }
+
+  @override
+  String verdictScanned(String product) {
+    return 'اللي في يدّك: $product';
+  }
+
+  @override
+  String get verdictUnknownProduct => 'منتوج موش معروف';
+
+  @override
+  String get verdictRescan => 'عاود سكاني';
+
+  @override
+  String get verdictBack => 'رجوع';
+
+  @override
+  String get recapTitle => 'ملخّص القضية';
+
+  @override
+  String get recapThanks => 'يعطيك الصحة!';
+
+  @override
+  String get recapFound => 'تشرات';
+
+  @override
+  String get recapSubstituted => 'تبدّلت';
+
+  @override
+  String get recapMissing => 'ما تلقاتش';
+
+  @override
+  String get recapPending => 'ما تعلّمتش';
+
+  @override
+  String get recapBackToLists => 'رجوع للّيستات';
 }

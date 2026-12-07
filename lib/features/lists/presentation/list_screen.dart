@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/widgets/async_view.dart';
 import '../../../l10n/gen/app_localizations.dart';
+import '../../auth/application/auth_providers.dart';
 import '../application/lists_providers.dart';
 import '../domain/models.dart';
 import 'labels.dart';
@@ -22,15 +23,46 @@ class ListScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = AppLocalizations.of(context);
-    final title = ref.watch(householdListsProvider).value
-            ?.where((l) => l.id == listId)
-            .firstOrNull
-            ?.title ??
-        '';
+    final list = ref.watch(householdListsProvider).value?.where((l) => l.id == listId).firstOrNull;
+    final title = list?.title ?? '';
+    final status = list?.status ?? ListStatus.draft;
+
+    Future<void> openShopping() async {
+      if (status == ListStatus.done) {
+        context.push(Routes.recap(listId));
+        return;
+      }
+      if (status != ListStatus.shopping) {
+        await ref.read(listsRepositoryProvider).setListStatus(
+              listId,
+              ListStatus.shopping,
+              shopperId: ref.read(authStateProvider).value?.id ??
+                  ref.read(authRepositoryProvider).currentUser?.id,
+            );
+      }
+      if (context.mounted) context.push(Routes.shopping(listId));
+    }
     final categories = ref.watch(categoriesProvider).value ?? const <Category>[];
 
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
+      appBar: AppBar(
+        title: Text(title),
+        actions: [
+          Padding(
+            padding: const EdgeInsetsDirectional.only(end: 8),
+            child: TextButton.icon(
+              key: const Key('startShopping'),
+              onPressed: openShopping,
+              icon: Icon(status == ListStatus.done ? Icons.receipt_long_outlined : Icons.shopping_basket_outlined),
+              label: Text(switch (status) {
+                ListStatus.shopping => t.shoppingOpen,
+                ListStatus.done => t.shoppingRecap,
+                _ => t.shoppingStart,
+              }),
+            ),
+          ),
+        ],
+      ),
       body: AsyncView<List<ListItem>>(
         value: ref.watch(listItemsProvider(listId)),
         onRetry: () => ref.invalidate(listItemsProvider(listId)),

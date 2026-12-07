@@ -1026,6 +1026,234 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'OpenAI'**
   String get engineOpenai;
+
+  /// No description provided for @shoppingTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مود القضية'**
+  String get shoppingTitle;
+
+  /// No description provided for @shoppingStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدا القضية'**
+  String get shoppingStart;
+
+  /// No description provided for @shoppingOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'ارجع للقضية'**
+  String get shoppingOpen;
+
+  /// No description provided for @shoppingRecap.
+  ///
+  /// In ar, this message translates to:
+  /// **'شوف الملخّص'**
+  String get shoppingRecap;
+
+  /// No description provided for @shoppingRemaining.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{كمّلت الكل} other{باقي {count}}}'**
+  String shoppingRemaining(int count);
+
+  /// No description provided for @shoppingScan.
+  ///
+  /// In ar, this message translates to:
+  /// **'سكاني'**
+  String get shoppingScan;
+
+  /// No description provided for @shoppingFinish.
+  ///
+  /// In ar, this message translates to:
+  /// **'كمّلت القضية'**
+  String get shoppingFinish;
+
+  /// No description provided for @shoppingFinishConfirmTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كمّلت؟'**
+  String get shoppingFinishConfirmTitle;
+
+  /// No description provided for @shoppingFinishConfirmBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{باقية حاجة وحدة ما تعلّمتش.} other{باقيين {count} حوايج ما تعلّموش.}} يتحسبو اللي ما تلقاوش.'**
+  String shoppingFinishConfirmBody(int count);
+
+  /// No description provided for @shoppingFinishConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيه، كمّلت'**
+  String get shoppingFinishConfirm;
+
+  /// No description provided for @shoppingEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'الليستة فارغة، ما فماش شنوّة تشري'**
+  String get shoppingEmpty;
+
+  /// No description provided for @itemFound.
+  ///
+  /// In ar, this message translates to:
+  /// **'لقيتها'**
+  String get itemFound;
+
+  /// No description provided for @itemMissing.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما لقيتهاش'**
+  String get itemMissing;
+
+  /// No description provided for @itemBackToPending.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجّعها للّيستة'**
+  String get itemBackToPending;
+
+  /// No description provided for @itemCheckByScan.
+  ///
+  /// In ar, this message translates to:
+  /// **'سكاني باش نتأكّد'**
+  String get itemCheckByScan;
+
+  /// No description provided for @itemStatusMissing.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما تلقاتش'**
+  String get itemStatusMissing;
+
+  /// No description provided for @itemStatusFound.
+  ///
+  /// In ar, this message translates to:
+  /// **'في القفّة'**
+  String get itemStatusFound;
+
+  /// No description provided for @verdictLookingUp.
+  ///
+  /// In ar, this message translates to:
+  /// **'نثبّتو في المنتوج…'**
+  String get verdictLookingUp;
+
+  /// No description provided for @verdictMatchTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'هي هي!'**
+  String get verdictMatchTitle;
+
+  /// No description provided for @verdictMatchBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'نفس المنتوج اللي في الليستة'**
+  String get verdictMatchBody;
+
+  /// No description provided for @verdictMatchAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'حطّها في القفّة'**
+  String get verdictMatchAction;
+
+  /// No description provided for @verdictCloseTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'قريبة، أما موش بالضبط'**
+  String get verdictCloseTitle;
+
+  /// No description provided for @verdictCloseBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'نفس الماركة، أما الحجم ولا النوع موش كيف كيف'**
+  String get verdictCloseBody;
+
+  /// No description provided for @verdictDifferentTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'منتوج آخر'**
+  String get verdictDifferentTitle;
+
+  /// No description provided for @verdictDifferentBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا موش اللي في الليستة'**
+  String get verdictDifferentBody;
+
+  /// No description provided for @verdictNotInList.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما لقيناهوش في الليستة'**
+  String get verdictNotInList;
+
+  /// No description provided for @verdictExpected.
+  ///
+  /// In ar, this message translates to:
+  /// **'في الليستة: {label}'**
+  String verdictExpected(String label);
+
+  /// No description provided for @verdictScanned.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللي في يدّك: {product}'**
+  String verdictScanned(String product);
+
+  /// No description provided for @verdictUnknownProduct.
+  ///
+  /// In ar, this message translates to:
+  /// **'منتوج موش معروف'**
+  String get verdictUnknownProduct;
+
+  /// No description provided for @verdictRescan.
+  ///
+  /// In ar, this message translates to:
+  /// **'عاود سكاني'**
+  String get verdictRescan;
+
+  /// No description provided for @verdictBack.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجوع'**
+  String get verdictBack;
+
+  /// No description provided for @recapTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملخّص القضية'**
+  String get recapTitle;
+
+  /// No description provided for @recapThanks.
+  ///
+  /// In ar, this message translates to:
+  /// **'يعطيك الصحة!'**
+  String get recapThanks;
+
+  /// No description provided for @recapFound.
+  ///
+  /// In ar, this message translates to:
+  /// **'تشرات'**
+  String get recapFound;
+
+  /// No description provided for @recapSubstituted.
+  ///
+  /// In ar, this message translates to:
+  /// **'تبدّلت'**
+  String get recapSubstituted;
+
+  /// No description provided for @recapMissing.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما تلقاتش'**
+  String get recapMissing;
+
+  /// No description provided for @recapPending.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما تعلّمتش'**
+  String get recapPending;
+
+  /// No description provided for @recapBackToLists.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجوع للّيستات'**
+  String get recapBackToLists;
 }
 
 class _AppLocalizationsDelegate

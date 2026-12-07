@@ -15,6 +15,8 @@ import '../../features/lists/presentation/list_screen.dart';
 import '../../features/lists/presentation/lists_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/voice/presentation/voice_screen.dart';
+import '../../features/shopping/presentation/recap_screen.dart';
+import '../../features/shopping/presentation/shopping_screen.dart';
 
 abstract final class Routes {
   static const signIn = '/sign-in';
@@ -26,6 +28,8 @@ abstract final class Routes {
   static String newItem(String listId) => '/lists/$listId/items/new';
   static String lookup(String listId) => '/lists/$listId/lookup';
   static String voice(String listId) => '/lists/$listId/voice';
+  static String shopping(String listId) => '/lists/$listId/shopping';
+  static String recap(String listId) => '/lists/$listId/recap';
   static String item(String listId, String itemId) => '/lists/$listId/items/$itemId';
 }
 
@@ -91,6 +95,14 @@ final routerProvider = Provider<GoRouter>((ref) {
                   listId: s.pathParameters['listId']!,
                   draft: s.extra is ItemDraft ? s.extra! as ItemDraft : null,
                 ),
+              ),
+              GoRoute(
+                path: 'shopping',
+                builder: (_, s) => ShoppingScreen(listId: s.pathParameters['listId']!),
+              ),
+              GoRoute(
+                path: 'recap',
+                builder: (_, s) => RecapScreen(listId: s.pathParameters['listId']!),
               ),
               GoRoute(
                 path: 'voice',

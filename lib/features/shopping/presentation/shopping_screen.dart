@@ -1,0 +1,393 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/router/app_router.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/async_view.dart';
+import '../../../core/widgets/sticker.dart';
+import '../../../l10n/gen/app_localizations.dart';
+import '../../lists/application/lists_providers.dart';
+import '../../lists/domain/models.dart';
+import '../../lists/presentation/labels.dart';
+import '../../products/application/product_providers.dart';
+import '../../products/presentation/product_widgets.dart';
+import '../application/shopping_providers.dart';
+import '../domain/verdict.dart';
+import 'verdict_page.dart';
+
+/// Mode courses (F11) : articles par catégorie, gros boutons, unité bien visible,
+/// compteur des restants, scan de vérification, écran maintenu allumé.
+class ShoppingScreen extends ConsumerStatefulWidget {
+  const ShoppingScreen({super.key, required this.listId});
+  final String listId;
+
+  @override
+  ConsumerState<ShoppingScreen> createState() => _ShoppingScreenState();
+}
+
+class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
+  late final ScreenAwake _awake;
+
+  @override
+  void initState() {
+    super.initState();
+    _awake = ref.read(screenAwakeProvider);
+    _awake.keepOn(true);
+  }
+
+  @override
+  void dispose() {
+    _awake.keepOn(false);
+    super.dispose();
+  }
+
+  Future<void> _finish(List<ListItem> items) async {
+    final t = AppLocalizations.of(context);
+    final remaining = items.where((i) => i.status == ItemStatus.pending).length;
+    if (remaining > 0) {
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text(t.shoppingFinishConfirmTitle),
+          content: Text(t.shoppingFinishConfirmBody(remaining)),
+          actions: [
+            TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(t.cancel)),
+            FilledButton(
+              key: const Key('confirmFinish'),
+              onPressed: () => Navigator.of(ctx).pop(true),
+              child: Text(t.shoppingFinishConfirm),
+            ),
+          ],
+        ),
+      );
+      if (ok != true) return;
+    }
+    final repo = ref.read(listsRepositoryProvider);
+    await repo.setListStatus(widget.listId, ListStatus.done);
+    if (mounted) context.pushReplacement(Routes.recap(widget.listId));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final categories = ref.watch(categoriesProvider).value ?? const <Category>[];
+    final itemsValue = ref.watch(listItemsProvider(widget.listId));
+    final items = itemsValue.value ?? const <ListItem>[];
+    final remaining = items.where((i) => i.status == ItemStatus.pending).length;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(t.shoppingTitle),
+        actions: [
+          Padding(
+            padding: const EdgeInsetsDirectional.only(end: 12),
+            child: Center(
+              child: Container(
+                key: const Key('remaining'),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                decoration: BoxDecoration(
+                  color: remaining == 0 ? AppColors.greenTint : AppColors.straw.withValues(alpha: .2),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(t.shoppingRemaining(remaining),
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+              ),
+            ),
+          ),
+        ],
+      ),
+      body: AsyncView<List<ListItem>>(
+        value: itemsValue,
+        onRetry: () => ref.invalidate(listItemsProvider(widget.listId)),
+        data: (items) {
+          if (items.isEmpty) {
+            return Center(child: Text(t.shoppingEmpty, style: Theme.of(context).textTheme.titleMedium));
+          }
+          final groups = groupByCategory(items, categories);
+          return ListView(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 180),
+            children: [
+              for (final (cat, catItems) in groups) ...[
+                Padding(
+                  padding: const EdgeInsets.only(top: 18, bottom: 10),
+                  child: Text(cat?.nameAr ?? t.uncategorized, style: Theme.of(context).textTheme.titleLarge),
+                ),
+                // Les articles à chercher d'abord, ceux déjà traités en bas.
+                for (final item in [
+                  ...catItems.where((i) => i.status == ItemStatus.pending),
+                  ...catItems.where((i) => i.status != ItemStatus.pending),
+                ])
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: _ShopTile(item: item, onOpen: () => _openItem(item)),
+                  ),
+              ],
+            ],
+          );
+        },
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+      floatingActionButton: Column(mainAxisSize: MainAxisSize.min, children: [
+        SizedBox(
+          width: 220,
+          height: 64,
+          child: FloatingActionButton.extended(
+            key: const Key('shopScan'),
+            heroTag: 'scan',
+            onPressed: () => runVerificationScan(context, ref, listId: widget.listId),
+            icon: const Icon(Icons.qr_code_scanner, size: 28),
+            label: Text(t.shoppingScan, style: const TextStyle(fontSize: 20)),
+          ),
+        ),
+        const SizedBox(height: 10),
+        TextButton(
+          key: const Key('finishShopping'),
+          onPressed: () => _finish(items),
+          child: Text(t.shoppingFinish),
+        ),
+      ]),
+    );
+  }
+
+  void _openItem(ListItem item) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (_) => ItemDetailSheet(
+        listId: widget.listId,
+        itemId: item.id!,
+        onScan: () => runVerificationScan(context, ref, listId: widget.listId, target: item),
+      ),
+    );
+  }
+}
+
+/// Lance un scan de vérification, sur un article précis ou sur toute la liste (F06).
+Future<void> runVerificationScan(BuildContext context, WidgetRef ref, {required String listId, ListItem? target}) async {
+  final t = AppLocalizations.of(context);
+  final navigator = Navigator.of(context);
+  final repo = ref.read(listsRepositoryProvider);
+  while (true) {
+    if (!context.mounted) return;
+    final code = await ref.read(barcodeScannerProvider)(context);
+    if (code == null || !context.mounted) return;
+    final items = ref.read(listItemsProvider(listId)).value ?? const <ListItem>[];
+
+    // Réponse immédiate quand le code est celui d'un article de la liste.
+    final local = items.where((i) => i.product.barcode == code).firstOrNull?.product;
+    ProductDetails? scanned = local;
+    if (local == null && !(target != null && target.product.barcode == code)) {
+      showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => AlertDialog(
+          content: Row(children: [
+            const CircularProgressIndicator(),
+            const SizedBox(width: 20),
+            Expanded(child: Text(t.verdictLookingUp)),
+          ]),
+        ),
+      );
+      scanned = await resolveScannedProduct(code, items, ref.read(productLookupRepositoryProvider));
+      navigator.pop();
+    }
+
+    final outcome = target != null
+        ? ScanOutcome(verdictFor(target, code, scanned), target, scanned: scanned)
+        : verdictForList(items, code, scanned);
+    if (outcome.item?.id != null) {
+      repo
+          .recordScan(itemId: outcome.item!.id!, barcode: code, verdict: outcome.verdict.name)
+          .catchError((Object _) {});
+    }
+    if (!context.mounted) return;
+    final action = await navigator.push<VerdictAction>(
+      MaterialPageRoute(fullscreenDialog: true, builder: (_) => VerdictPage(outcome: outcome)),
+    );
+    if (action == VerdictAction.putInBasket && outcome.item?.id != null) {
+      await repo.setItemStatus(outcome.item!.id!, ItemStatus.found);
+    }
+    if (action != VerdictAction.rescan) return;
+  }
+}
+
+/// Photo de référence de l'article : sa propre photo, sinon celle du produit.
+class ItemPhoto extends ConsumerWidget {
+  const ItemPhoto({super.key, required this.item, this.size = 64, this.radius = 14});
+  final ListItem item;
+  final double size;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final path = item.photoPath;
+    if (path == null) return ProductImage(url: item.product.imageUrl, size: size, radius: radius);
+    return FutureBuilder<String>(
+      future: ref.read(listsRepositoryProvider).photoUrl(path),
+      builder: (_, snap) => ProductImage(url: snap.data ?? item.product.imageUrl, size: size, radius: radius),
+    );
+  }
+}
+
+class _ShopTile extends ConsumerWidget {
+  const _ShopTile({required this.item, required this.onOpen});
+  final ListItem item;
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final done = item.status != ItemStatus.pending;
+    final found = item.status == ItemStatus.found || item.status == ItemStatus.substituted;
+    final details = productDetailsLine(item.product);
+    final hasPhoto = item.photoPath != null || item.product.imageUrl != null;
+
+    return Opacity(
+      opacity: done ? 0.55 : 1,
+      child: StickerBox(
+        key: Key('shop-${item.id}'),
+        padding: const EdgeInsets.all(12),
+        onTap: onOpen,
+        child: Row(children: [
+          if (hasPhoto) ...[ItemPhoto(item: item), const SizedBox(width: 12)],
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(
+                item.label,
+                style: theme.textTheme.titleLarge?.copyWith(
+                  decoration: found ? TextDecoration.lineThrough : null,
+                ),
+              ),
+              if (details.isNotEmpty) Text(details, style: theme.textTheme.bodyMedium),
+              if ((item.criteria ?? '').isNotEmpty)
+                Text(item.criteria!, maxLines: 2, overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodySmall?.copyWith(color: AppColors.muted)),
+              if (item.status == ItemStatus.missing)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Pill(label: t.itemStatusMissing, color: AppColors.coral),
+                ),
+            ]),
+          ),
+          const SizedBox(width: 8),
+          // Quantité et unité en gros (F16).
+          Column(mainAxisSize: MainAxisSize.min, children: [
+            Text(formatQuantity(item.quantity),
+                style: TextStyle(fontFamily: AppTheme.font, fontWeight: FontWeight.w700, fontSize: 28, height: 1.1,
+                    color: AppColors.greenDark)),
+            Text(t.unit(item.unit),
+                style: TextStyle(fontFamily: AppTheme.font, fontWeight: FontWeight.w600, fontSize: 17,
+                    color: AppColors.greenDark)),
+          ]),
+          const SizedBox(width: 10),
+          // Gros bouton pour cocher à la main (F07).
+          SizedBox(
+            width: 56,
+            height: 56,
+            child: IconButton.filled(
+              key: Key('check-${item.id}'),
+              tooltip: found ? t.itemBackToPending : t.itemFound,
+              style: IconButton.styleFrom(
+                backgroundColor: found ? AppColors.green : AppColors.field,
+                foregroundColor: found ? Colors.white : AppColors.muted,
+              ),
+              onPressed: () => ref
+                  .read(listsRepositoryProvider)
+                  .setItemStatus(item.id!, found ? ItemStatus.pending : ItemStatus.found),
+              icon: const Icon(Icons.check_rounded, size: 32),
+            ),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
+/// Fiche de l'article en rayon : photo de référence, critères, et actions (F07).
+class ItemDetailSheet extends ConsumerWidget {
+  const ItemDetailSheet({super.key, required this.listId, required this.itemId, required this.onScan});
+  final String listId;
+  final String itemId;
+
+  /// Scan de vérification de cet article, lancé depuis l'écran des courses.
+  final VoidCallback onScan;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final item = ref.watch(listItemsProvider(listId)).value?.where((i) => i.id == itemId).firstOrNull;
+    if (item == null) return const SizedBox(height: 200);
+    final details = productDetailsLine(item.product);
+    final repo = ref.read(listsRepositoryProvider);
+    Future<void> set(ItemStatus s) async {
+      await repo.setItemStatus(itemId, s);
+      if (context.mounted) Navigator.of(context).pop();
+    }
+
+    Widget info(String label, String value) => Padding(
+          padding: const EdgeInsets.only(top: 10),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(label, style: theme.textTheme.labelMedium?.copyWith(color: AppColors.muted)),
+            Text(value, style: theme.textTheme.bodyLarge),
+          ]),
+        );
+
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          if (item.photoPath != null || item.product.imageUrl != null)
+            Center(child: ItemPhoto(item: item, size: 200, radius: 20)),
+          const SizedBox(height: 12),
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(child: Text(item.label, style: theme.textTheme.headlineSmall)),
+            Text('${formatQuantity(item.quantity)} ${t.unit(item.unit)}',
+                style: theme.textTheme.headlineSmall?.copyWith(color: AppColors.greenDark)),
+          ]),
+          if (details.isNotEmpty) Text(details, style: theme.textTheme.titleMedium),
+          if ((item.criteria ?? '').isNotEmpty) info(t.itemCriteria, item.criteria!),
+          if (item.maxPrice != null) info(t.itemMaxPrice, formatQuantity(item.maxPrice!)),
+          info(t.itemSubstitution, t.substitution(item.substitutionRule)),
+          if ((item.note ?? '').isNotEmpty) info(t.itemNote, item.note!),
+          const SizedBox(height: 20),
+          if (item.product.barcode != null) ...[
+            OutlinedButton.icon(
+              key: const Key('detailScan'),
+              onPressed: () {
+                Navigator.of(context).pop();
+                onScan();
+              },
+              icon: const Icon(Icons.qr_code_scanner),
+              label: Text(t.itemCheckByScan),
+            ),
+            const SizedBox(height: 10),
+          ],
+          if (item.status == ItemStatus.pending) ...[
+            FilledButton.icon(
+              key: const Key('detailFound'),
+              onPressed: () => set(ItemStatus.found),
+              icon: const Icon(Icons.check_rounded),
+              label: Text(t.itemFound),
+            ),
+            const SizedBox(height: 10),
+            OutlinedButton(
+              key: const Key('detailMissing'),
+              style: OutlinedButton.styleFrom(foregroundColor: AppColors.coral),
+              onPressed: () => set(ItemStatus.missing),
+              child: Text(t.itemMissing),
+            ),
+          ] else
+            OutlinedButton(
+              key: const Key('detailPending'),
+              onPressed: () => set(ItemStatus.pending),
+              child: Text(t.itemBackToPending),
+            ),
+        ]),
+      ),
+    );
+  }
+}

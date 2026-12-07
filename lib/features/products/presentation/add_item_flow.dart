@@ -13,7 +13,6 @@ import '../../lists/domain/item_text_parser.dart';
 import '../../lists/domain/models.dart';
 import '../application/product_providers.dart';
 import '../data/product_lookup_repository.dart';
-import 'barcode_scan_page.dart';
 import 'product_widgets.dart';
 
 /// Recherche à lancer sur l'écran des propositions.
@@ -73,9 +72,7 @@ Future<void> startAddItem(BuildContext context, WidgetRef ref, String listId) as
 
 Future<void> _scan(BuildContext context, WidgetRef ref, String listId) async {
   final t = AppLocalizations.of(context);
-  final code = await Navigator.of(context).push<String>(
-    MaterialPageRoute(builder: (_) => const BarcodeScanPage()),
-  );
+  final code = await ref.read(barcodeScannerProvider)(context);
   if (code == null || !context.mounted) return;
   final messenger = ScaffoldMessenger.of(context);
   final navigator = Navigator.of(context, rootNavigator: true);
