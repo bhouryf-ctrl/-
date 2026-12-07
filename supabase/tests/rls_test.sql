@@ -67,3 +67,21 @@ insert into auth.users values ('44444444-4444-4444-4444-444444444444', 'c@x.tn',
 set role authenticated;
 set request.jwt.claim.sub = '44444444-4444-4444-4444-444444444444';
 select accept_invitation(:'code');
+
+\echo '== produits lookup-product (phase 3)'
+reset role;
+-- La fonction serveur (clé de service) écrit le catalogue et les choix d'un foyer.
+insert into products (barcode, name, source) values ('6194002410107', 'Eau', 'off');
+insert into products (barcode, name, source, household_id)
+  select '6194002410107', 'Eau (copie foyer)', 'web', household_id from profiles
+  where id = '11111111-1111-1111-1111-111111111111';
+select 'même code-barres dans le catalogue et un foyer: ok';
+select 'deuxième fiche catalogue avec le même code-barres:';
+insert into products (barcode, name, source) values ('6194002410107', 'Doublon', 'off');
+set role authenticated;
+set request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
+select 'a1 écrit une fiche web directement:';
+insert into products (household_id, name, source) values (my_household_id(), 'web', 'web');
+select 'a1 voit les fiches 6194002410107: ' || count(*) from products where barcode = '6194002410107';
+set request.jwt.claim.sub = '33333333-3333-3333-3333-333333333333';
+select 'b1 voit les fiches 6194002410107: ' || count(*) from products where barcode = '6194002410107';

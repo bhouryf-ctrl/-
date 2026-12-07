@@ -5,6 +5,7 @@ import 'package:alqadhiya/features/auth/application/auth_providers.dart';
 import 'package:alqadhiya/features/auth/data/auth_repository.dart';
 import 'package:alqadhiya/features/households/application/household_providers.dart';
 import 'package:alqadhiya/features/lists/application/lists_providers.dart';
+import 'package:alqadhiya/features/products/application/product_providers.dart';
 import 'package:alqadhiya/l10n/gen/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -18,6 +19,7 @@ Widget appWith({
   required AuthRepository auth,
   FakeHouseholdRepository? households,
   FakeListsRepository? lists,
+  FakeProductLookupRepository? lookup,
   Stream<Uri>? links,
 }) =>
     ProviderScope(
@@ -26,6 +28,7 @@ Widget appWith({
         householdRepositoryProvider.overrideWithValue(households ?? FakeHouseholdRepository()),
         listsRepositoryProvider.overrideWithValue(lists ?? FakeListsRepository()),
         incomingLinksProvider.overrideWithValue(links ?? const Stream.empty()),
+        productLookupRepositoryProvider.overrideWithValue(lookup ?? FakeProductLookupRepository()),
       ],
       child: const AlQadhiyaApp(),
     );
@@ -143,6 +146,8 @@ void main() {
 
       // Ajout : catégorie « autre » par défaut (F17), puis choix de « خضرة ».
       await tester.tap(find.byKey(const Key('addItem')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('add-form')));
       await tester.pumpAndSettle();
       await tester.enterText(find.byKey(const Key('itemLabel')), 'طماطم');
       await tester.enterText(find.byKey(const Key('itemQuantity')), '1,5');

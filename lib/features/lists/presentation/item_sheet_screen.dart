@@ -7,6 +7,8 @@ import '../../../core/theme/app_theme.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../households/application/household_providers.dart';
 import '../application/lists_providers.dart';
+import '../../products/presentation/product_widgets.dart';
+import '../domain/item_draft.dart';
 import '../domain/models.dart';
 import 'labels.dart';
 
@@ -18,9 +20,12 @@ num? parseDecimal(String? raw) {
 
 /// Fiche article (F03) : création ou modification.
 class ItemSheetScreen extends ConsumerStatefulWidget {
-  const ItemSheetScreen({super.key, required this.listId, this.itemId});
+  const ItemSheetScreen({super.key, required this.listId, this.itemId, this.draft});
   final String listId;
   final String? itemId;
+
+  /// Pré-remplissage d'un nouvel article (scan, proposition choisie, saisie rapide).
+  final ItemDraft? draft;
 
   @override
   ConsumerState<ItemSheetScreen> createState() => _ItemSheetScreenState();
@@ -42,6 +47,8 @@ class _ItemSheetScreenState extends ConsumerState<ItemSheetScreen> {
   SubstitutionRule _rule = SubstitutionRule.none;
   String? _categoryId;
   String? _photoPath;
+  ProductDetails _product = const ProductDetails();
+  bool _unitGuessed = false;
   ListItem? _original;
   bool _loaded = false;
   bool _busy = false;
@@ -61,14 +68,19 @@ class _ItemSheetScreenState extends ConsumerState<ItemSheetScreen> {
     if (item == null) {
       _categoryId = categories.where((c) => c.slug == Category.fallbackSlug).firstOrNull?.id ??
           categories.firstOrNull?.id;
+      final draft = widget.draft;
+      if (draft != null) {
+        _label.text = draft.label;
+        _quantity.text = formatQuantity(draft.quantity);
+        _unit = draft.unit;
+        _unitGuessed = draft.unitGuessed;
+        _fillProduct(draft.product);
+      }
       return;
     }
     _original = item;
     _label.text = item.label;
-    _brand.text = item.product.brand ?? '';
-    _variant.text = item.product.variant ?? '';
-    _size.text = item.product.sizeValue == null ? '' : formatQuantity(item.product.sizeValue!);
-    _sizeUnit.text = item.product.sizeUnit ?? '';
+    _fillProduct(item.product);
     _quantity.text = formatQuantity(item.quantity);
     _criteria.text = item.criteria ?? '';
     _note.text = item.note ?? '';
@@ -77,6 +89,37 @@ class _ItemSheetScreenState extends ConsumerState<ItemSheetScreen> {
     _rule = item.substitutionRule;
     _categoryId = item.categoryId;
     _photoPath = item.photoPath;
+  }
+
+  void _fillProduct(ProductDetails p) {
+    _product = p;
+    _brand.text = p.brand ?? '';
+    _variant.text = p.variant ?? '';
+    _size.text = p.sizeValue == null ? '' : formatQuantity(p.sizeValue!);
+    _sizeUnit.text = p.sizeUnit ?? '';
+  }
+
+  /// Produit à enregistrer : la fiche trouvée telle quelle, ou une copie manuelle si
+  /// l'utilisateur a changé la marque, la variante ou le format.
+  ProductDetails _productToSave() {
+    String? text(TextEditingController c) => c.text.trim().isEmpty ? null : c.text.trim();
+    final fields = ProductDetails(
+      brand: text(_brand),
+      variant: text(_variant),
+      sizeValue: parseDecimal(_size.text),
+      sizeUnit: text(_sizeUnit),
+    );
+    final p = _product;
+    if (p.isLookedUp && p.id != null && p.sameDetailsAs(fields)) return p;
+    return ProductDetails(
+      id: p.isLookedUp ? null : p.id,
+      brand: fields.brand,
+      variant: fields.variant,
+      sizeValue: fields.sizeValue,
+      sizeUnit: fields.sizeUnit,
+      imageUrl: p.imageUrl,
+      source: 'manual',
+    );
   }
 
   Future<void> _pickPhoto(ImageSource source) async {
@@ -115,13 +158,7 @@ class _ItemSheetScreenState extends ConsumerState<ItemSheetScreen> {
       substitutionRule: _rule,
       status: _original?.status ?? ItemStatus.pending,
       position: _original?.position ?? DateTime.now().millisecondsSinceEpoch ~/ 1000,
-      product: ProductDetails(
-        id: _original?.product.id,
-        brand: _brand.text.trim().isEmpty ? null : _brand.text.trim(),
-        variant: _variant.text.trim().isEmpty ? null : _variant.text.trim(),
-        sizeValue: parseDecimal(_size.text),
-        sizeUnit: _sizeUnit.text.trim().isEmpty ? null : _sizeUnit.text.trim(),
-      ),
+      product: _productToSave(),
     );
     setState(() => _busy = true);
     try {
@@ -176,6 +213,11 @@ class _ItemSheetScreenState extends ConsumerState<ItemSheetScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 48),
           children: [
+            if (_product.isLookedUp || _product.imageUrl != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 16),
+                child: ProductHeader(key: const Key('productHeader'), product: _product),
+              ),
             TextFormField(
               key: const Key('itemLabel'),
               controller: _label,
@@ -200,9 +242,16 @@ class _ItemSheetScreenState extends ConsumerState<ItemSheetScreen> {
                 child: DropdownButtonFormField<ItemUnit>(
                   key: const Key('itemUnit'),
                   initialValue: _unit,
-                  decoration: InputDecoration(labelText: t.itemUnit),
+                  decoration: InputDecoration(
+                    labelText: t.itemUnit,
+                    helperText: _unitGuessed ? t.unitToConfirm : null,
+                    helperStyle: const TextStyle(color: AppColors.carrot),
+                  ),
                   items: [for (final u in ItemUnit.values) DropdownMenuItem(value: u, child: Text(t.unit(u)))],
-                  onChanged: (u) => setState(() => _unit = u ?? _unit),
+                  onChanged: (u) => setState(() {
+                    _unit = u ?? _unit;
+                    _unitGuessed = false;
+                  }),
                 ),
               ),
             ]),

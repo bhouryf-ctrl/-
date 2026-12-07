@@ -76,26 +76,111 @@ class ShoppingList {
 }
 
 /// Détails produit d'un article (marque, variante, format).
+/// Produit lié à un article : catalogue Open Food Facts, proposition web ou photo
+/// enregistrée par `lookup-product`, ou fiche saisie à la main (`manual`).
 class ProductDetails {
-  const ProductDetails({this.id, this.brand, this.variant, this.sizeValue, this.sizeUnit});
+  const ProductDetails({
+    this.id,
+    this.name,
+    this.brand,
+    this.variant,
+    this.sizeValue,
+    this.sizeUnit,
+    this.barcode,
+    this.imageUrl,
+    this.source,
+    this.sourceUrl,
+  });
 
   final String? id;
+  final String? name;
   final String? brand;
   final String? variant;
   final num? sizeValue;
   final String? sizeUnit;
+  final String? barcode;
+  final String? imageUrl;
+
+  /// off, web, photo ou manual ; null tant que le produit n'est pas lu.
+  final String? source;
+  final String? sourceUrl;
 
   bool get isEmpty =>
-      (brand ?? '').isEmpty && (variant ?? '').isEmpty && sizeValue == null;
+      (brand ?? '').isEmpty &&
+      (variant ?? '').isEmpty &&
+      sizeValue == null &&
+      (barcode ?? '').isEmpty &&
+      (imageUrl ?? '').isEmpty;
 
+  /// Fiche trouvée par lookup-product (et non saisie à la main).
+  bool get isLookedUp => source != null && source != 'manual';
+
+  /// Même marque, variante et format : sert à savoir si l'utilisateur a modifié la fiche.
+  bool sameDetailsAs(ProductDetails o) =>
+      (brand ?? '') == (o.brand ?? '') &&
+      (variant ?? '') == (o.variant ?? '') &&
+      sizeValue == o.sizeValue &&
+      (sizeUnit ?? '') == (o.sizeUnit ?? '');
+
+  ProductDetails copyWith({
+    String? id,
+    String? brand,
+    String? variant,
+    num? sizeValue,
+    String? sizeUnit,
+    String? source,
+    bool clearId = false,
+  }) =>
+      ProductDetails(
+        id: clearId ? null : (id ?? this.id),
+        name: name,
+        brand: brand ?? this.brand,
+        variant: variant ?? this.variant,
+        sizeValue: sizeValue ?? this.sizeValue,
+        sizeUnit: sizeUnit ?? this.sizeUnit,
+        barcode: barcode,
+        imageUrl: imageUrl,
+        source: source ?? this.source,
+        sourceUrl: sourceUrl,
+      );
+
+  /// Lit une ligne `products` ou une réponse de lookup-product (mêmes noms de champs).
   factory ProductDetails.fromRow(Map<String, dynamic> r) => ProductDetails(
         id: r['id'] as String?,
+        name: r['name'] as String?,
         brand: r['brand'] as String?,
         variant: r['variant'] as String?,
         sizeValue: _num(r['size_value']),
         sizeUnit: r['size_unit'] as String?,
+        barcode: r['barcode'] as String?,
+        imageUrl: r['image_url'] as String?,
+        source: r['source'] as String?,
+        sourceUrl: r['source_url'] as String?,
       );
+
+  /// Format envoyé à lookup-product (mode save).
+  Map<String, dynamic> toJson() => {
+        'name': name,
+        'brand': brand,
+        'variant': variant,
+        'size_value': sizeValue,
+        'size_unit': sizeUnit,
+        'barcode': barcode,
+        'image_url': imageUrl,
+        'source': source,
+        'source_url': sourceUrl,
+      };
+
+  /// Libellé court (« Safia Eau 1.5 l »), le même que celui du serveur pour `exclude`.
+  String describe() => [
+        brand,
+        name,
+        variant,
+        if (sizeValue != null) '${_fmt(sizeValue!)} ${sizeUnit ?? ''}'.trim(),
+      ].whereType<String>().where((s) => s.isNotEmpty).join(' ').trim();
 }
+
+String _fmt(num n) => n == n.roundToDouble() ? n.toInt().toString() : n.toString();
 
 class ListItem {
   const ListItem({

@@ -11,6 +11,8 @@ import 'labels.dart';
 import 'lists_screen.dart' show EmptyState;
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/sticker.dart';
+import '../../products/presentation/add_item_flow.dart';
+import '../../products/presentation/product_widgets.dart';
 
 /// Liste côté demandeur : articles groupés par catégorie, en temps réel.
 class ListScreen extends ConsumerWidget {
@@ -60,7 +62,7 @@ class ListScreen extends ConsumerWidget {
       ),
       floatingActionButton: FloatingActionButton.extended(
         key: const Key('addItem'),
-        onPressed: () => context.push(Routes.newItem(listId)),
+        onPressed: () => startAddItem(context, ref, listId),
         icon: const Icon(Icons.add),
         label: Text(t.addItem),
       ),
@@ -101,6 +103,11 @@ class _ItemTile extends ConsumerWidget {
         padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
         onTap: () => context.push(Routes.item(item.listId, item.id!)),
         child: Row(children: [
+          if (p.imageUrl != null)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(end: 12),
+              child: ProductImage(url: p.imageUrl, size: 48, radius: 10),
+            ),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(item.label, style: Theme.of(context).textTheme.titleMedium),

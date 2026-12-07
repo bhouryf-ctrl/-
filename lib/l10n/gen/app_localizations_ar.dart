@@ -326,4 +326,96 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get listEmptyItemsHint => 'زيد اللي تحتاجو، شريكك يشوفو في نفس الوقت';
+
+  @override
+  String get addItemTitle => 'شنوّة تحب تزيد؟';
+
+  @override
+  String get quickAddLabel => 'اكتب الحاجة والكمية';
+
+  @override
+  String get quickAddHint => 'مثلاً: 5 كعبات طماطم';
+
+  @override
+  String get quickAddButton => 'زيد';
+
+  @override
+  String quickAdded(String label) {
+    return 'تزادت: $label';
+  }
+
+  @override
+  String get lookupByName => 'لوّج على المنتوج';
+
+  @override
+  String get addByScan => 'سكاني الكود-بار';
+
+  @override
+  String get addByLink => 'حط لينك متاع منتوج';
+
+  @override
+  String get addByPhoto => 'صوّر المنتوج';
+
+  @override
+  String get addByForm => 'اكتب الفيشة كاملة';
+
+  @override
+  String get linkDialogTitle => 'لينك المنتوج';
+
+  @override
+  String get linkHint => 'https://…';
+
+  @override
+  String get linkInvalid => 'اللينك موش صحيح';
+
+  @override
+  String get search => 'لوّج';
+
+  @override
+  String get proposalsTitle => 'اختار المنتوج';
+
+  @override
+  String get proposalsLoading => 'قاعدين نلوّجو…';
+
+  @override
+  String get proposalPick => 'هذا هو';
+
+  @override
+  String get proposalsMore => 'ورّيني أخرين';
+
+  @override
+  String get proposalsNone => 'ما لقينا حتى منتوج';
+
+  @override
+  String get proposalsManual => 'نكتبو بيدي';
+
+  @override
+  String get lookupNotFoundBarcode => 'الكود هذا موش معروف، كمّل الفيشة بيدك';
+
+  @override
+  String get lookupBadLink => 'اللينك هذا ما نجمناش نقراوه';
+
+  @override
+  String get lookupUnavailable => 'اللوج موش متوفّر توّا، كمّل بيدك';
+
+  @override
+  String get lookupError => 'صار مشكل، عاود جرّب';
+
+  @override
+  String get scanBarcodeTitle => 'وجّه الكاميرا على الكود-بار';
+
+  @override
+  String get unitToConfirm => 'ثبّت فالوحدة';
+
+  @override
+  String get productSourceOff => 'من Open Food Facts';
+
+  @override
+  String get productSourceWeb => 'من الويب';
+
+  @override
+  String get productSourcePhoto => 'من التصويرة';
+
+  @override
+  String get productSourceManual => 'مكتوب باليد';
 }

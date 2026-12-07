@@ -5,6 +5,7 @@ import 'package:alqadhiya/features/auth/data/auth_repository.dart';
 import 'package:alqadhiya/features/households/data/household_repository.dart';
 import 'package:alqadhiya/features/lists/data/lists_repository.dart';
 import 'package:alqadhiya/features/lists/domain/models.dart';
+import 'package:alqadhiya/features/products/data/product_lookup_repository.dart';
 
 class FakeAuthRepository implements AuthRepository {
   FakeAuthRepository({AppUser? user}) : _user = user; // ignore: prefer_initializing_formals
@@ -140,4 +141,46 @@ class FakeListsRepository implements ListsRepository {
   Future<String> uploadPhoto(String householdId, Uint8List bytes) async => '$householdId/p.jpg';
   @override
   Future<String> photoUrl(String path) async => 'https://example.invalid/$path';
+}
+
+class FakeProductLookupRepository implements ProductLookupRepository {
+  /// Propositions renvoyées à chaque appel successif de [propose].
+  List<List<ProductDetails>> rounds = [];
+  final Map<String, ProductDetails> barcodes = {};
+  LookupFailure? failure;
+  final excludes = <List<String>>[];
+  final saved = <ProductDetails>[];
+  int _seq = 0;
+
+  @override
+  Future<ProductDetails> byBarcode(String barcode) async {
+    final p = barcodes[barcode];
+    if (p == null) throw const LookupFailure(LookupFailureKind.notFound);
+    return p;
+  }
+
+  @override
+  Future<List<ProductDetails>> propose(LookupQuery query, {List<ProductDetails> exclude = const []}) async {
+    if (failure != null) throw failure!;
+    excludes.add([for (final p in exclude) p.describe()]);
+    return rounds.isEmpty ? const [] : rounds.removeAt(0);
+  }
+
+  @override
+  Future<ProductDetails> save(ProductDetails proposal) async {
+    final p = ProductDetails(
+      id: 'prod${++_seq}',
+      name: proposal.name,
+      brand: proposal.brand,
+      variant: proposal.variant,
+      sizeValue: proposal.sizeValue,
+      sizeUnit: proposal.sizeUnit,
+      barcode: proposal.barcode,
+      imageUrl: proposal.imageUrl,
+      source: proposal.source,
+      sourceUrl: proposal.sourceUrl,
+    );
+    saved.add(p);
+    return p;
+  }
 }

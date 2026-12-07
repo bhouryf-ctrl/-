@@ -7,7 +7,10 @@ import '../../features/auth/presentation/sign_in_screen.dart';
 import '../../features/households/application/household_providers.dart';
 import '../../features/households/presentation/household_screen.dart';
 import '../../features/households/presentation/invite_screen.dart';
+import '../../features/lists/domain/item_draft.dart';
 import '../../features/lists/presentation/item_sheet_screen.dart';
+import '../../features/products/presentation/add_item_flow.dart' show LookupRequest;
+import '../../features/products/presentation/proposals_screen.dart';
 import '../../features/lists/presentation/list_screen.dart';
 import '../../features/lists/presentation/lists_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
@@ -20,6 +23,7 @@ abstract final class Routes {
   static const settings = '/settings';
   static String list(String id) => '/lists/$id';
   static String newItem(String listId) => '/lists/$listId/items/new';
+  static String lookup(String listId) => '/lists/$listId/lookup';
   static String item(String listId, String itemId) => '/lists/$listId/items/$itemId';
 }
 
@@ -81,7 +85,18 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: 'items/new',
-                builder: (_, s) => ItemSheetScreen(listId: s.pathParameters['listId']!),
+                builder: (_, s) => ItemSheetScreen(
+                  listId: s.pathParameters['listId']!,
+                  draft: s.extra is ItemDraft ? s.extra! as ItemDraft : null,
+                ),
+              ),
+              GoRoute(
+                path: 'lookup',
+                redirect: (_, s) => s.extra is LookupRequest ? null : '/lists/${s.pathParameters['listId']}',
+                builder: (_, s) => ProposalsScreen(
+                  listId: s.pathParameters['listId']!,
+                  request: s.extra! as LookupRequest,
+                ),
               ),
               GoRoute(
                 path: 'items/:itemId',

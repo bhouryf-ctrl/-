@@ -143,5 +143,42 @@
   "loadError": "ما نجمناش نجيبو المعلومات، عاود جرّب",
   "retry": "عاود",
   "listsEmptyHint": "اعمل أول ليستة وابعثها لشريكك",
-  "listEmptyItemsHint": "زيد اللي تحتاجو، شريكك يشوفو في نفس الوقت"
+  "listEmptyItemsHint": "زيد اللي تحتاجو، شريكك يشوفو في نفس الوقت",
+  "addItemTitle": "شنوّة تحب تزيد؟",
+  "quickAddLabel": "اكتب الحاجة والكمية",
+  "quickAddHint": "مثلاً: 5 كعبات طماطم",
+  "quickAddButton": "زيد",
+  "quickAdded": "تزادت: {label}",
+  "@quickAdded": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "lookupByName": "لوّج على المنتوج",
+  "addByScan": "سكاني الكود-بار",
+  "addByLink": "حط لينك متاع منتوج",
+  "addByPhoto": "صوّر المنتوج",
+  "addByForm": "اكتب الفيشة كاملة",
+  "linkDialogTitle": "لينك المنتوج",
+  "linkHint": "https://…",
+  "linkInvalid": "اللينك موش صحيح",
+  "search": "لوّج",
+  "proposalsTitle": "اختار المنتوج",
+  "proposalsLoading": "قاعدين نلوّجو…",
+  "proposalPick": "هذا هو",
+  "proposalsMore": "ورّيني أخرين",
+  "proposalsNone": "ما لقينا حتى منتوج",
+  "proposalsManual": "نكتبو بيدي",
+  "lookupNotFoundBarcode": "الكود هذا موش معروف، كمّل الفيشة بيدك",
+  "lookupBadLink": "اللينك هذا ما نجمناش نقراوه",
+  "lookupUnavailable": "اللوج موش متوفّر توّا، كمّل بيدك",
+  "lookupError": "صار مشكل، عاود جرّب",
+  "scanBarcodeTitle": "وجّه الكاميرا على الكود-بار",
+  "unitToConfirm": "ثبّت فالوحدة",
+  "productSourceOff": "من Open Food Facts",
+  "productSourceWeb": "من الويب",
+  "productSourcePhoto": "من التصويرة",
+  "productSourceManual": "مكتوب باليد"
 }

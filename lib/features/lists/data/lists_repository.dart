@@ -73,7 +73,8 @@ class SupabaseListsRepository implements ListsRepository {
   Future<void> saveItem(ListItem item, {required String householdId}) async {
     String? productId = item.product.id;
     final p = item.product;
-    if (!p.isEmpty) {
+    // Produit trouvé par lookup-product (catalogue ou foyer) : on le lie tel quel.
+    if (!(p.isLookedUp && productId != null) && !p.isEmpty) {
       final productRow = {
         'household_id': householdId,
         'source': 'manual',
@@ -82,6 +83,7 @@ class SupabaseListsRepository implements ListsRepository {
         'variant': p.variant,
         'size_value': p.sizeValue,
         'size_unit': p.sizeUnit,
+        'image_url': p.imageUrl,
       };
       final existing = productId == null
           ? null
@@ -91,11 +93,10 @@ class SupabaseListsRepository implements ListsRepository {
           existing['household_id'] == householdId;
       if (ownManual) {
         await _db.from('products').update(productRow).eq('id', productId!);
-      } else if (productId == null) {
+      } else {
         final row = await _db.from('products').insert(productRow).select('id').single();
         productId = row['id'] as String;
       }
-      // Produit du catalogue partagé : on le garde tel quel.
     }
 
     final row = item.toRow(productId: productId);

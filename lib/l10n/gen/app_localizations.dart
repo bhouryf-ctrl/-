@@ -702,6 +702,186 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'زيد اللي تحتاجو، شريكك يشوفو في نفس الوقت'**
   String get listEmptyItemsHint;
+
+  /// No description provided for @addItemTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'شنوّة تحب تزيد؟'**
+  String get addItemTitle;
+
+  /// No description provided for @quickAddLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب الحاجة والكمية'**
+  String get quickAddLabel;
+
+  /// No description provided for @quickAddHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثلاً: 5 كعبات طماطم'**
+  String get quickAddHint;
+
+  /// No description provided for @quickAddButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'زيد'**
+  String get quickAddButton;
+
+  /// No description provided for @quickAdded.
+  ///
+  /// In ar, this message translates to:
+  /// **'تزادت: {label}'**
+  String quickAdded(String label);
+
+  /// No description provided for @lookupByName.
+  ///
+  /// In ar, this message translates to:
+  /// **'لوّج على المنتوج'**
+  String get lookupByName;
+
+  /// No description provided for @addByScan.
+  ///
+  /// In ar, this message translates to:
+  /// **'سكاني الكود-بار'**
+  String get addByScan;
+
+  /// No description provided for @addByLink.
+  ///
+  /// In ar, this message translates to:
+  /// **'حط لينك متاع منتوج'**
+  String get addByLink;
+
+  /// No description provided for @addByPhoto.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوّر المنتوج'**
+  String get addByPhoto;
+
+  /// No description provided for @addByForm.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب الفيشة كاملة'**
+  String get addByForm;
+
+  /// No description provided for @linkDialogTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لينك المنتوج'**
+  String get linkDialogTitle;
+
+  /// No description provided for @linkHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'https://…'**
+  String get linkHint;
+
+  /// No description provided for @linkInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللينك موش صحيح'**
+  String get linkInvalid;
+
+  /// No description provided for @search.
+  ///
+  /// In ar, this message translates to:
+  /// **'لوّج'**
+  String get search;
+
+  /// No description provided for @proposalsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار المنتوج'**
+  String get proposalsTitle;
+
+  /// No description provided for @proposalsLoading.
+  ///
+  /// In ar, this message translates to:
+  /// **'قاعدين نلوّجو…'**
+  String get proposalsLoading;
+
+  /// No description provided for @proposalPick.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا هو'**
+  String get proposalPick;
+
+  /// No description provided for @proposalsMore.
+  ///
+  /// In ar, this message translates to:
+  /// **'ورّيني أخرين'**
+  String get proposalsMore;
+
+  /// No description provided for @proposalsNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما لقينا حتى منتوج'**
+  String get proposalsNone;
+
+  /// No description provided for @proposalsManual.
+  ///
+  /// In ar, this message translates to:
+  /// **'نكتبو بيدي'**
+  String get proposalsManual;
+
+  /// No description provided for @lookupNotFoundBarcode.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكود هذا موش معروف، كمّل الفيشة بيدك'**
+  String get lookupNotFoundBarcode;
+
+  /// No description provided for @lookupBadLink.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللينك هذا ما نجمناش نقراوه'**
+  String get lookupBadLink;
+
+  /// No description provided for @lookupUnavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللوج موش متوفّر توّا، كمّل بيدك'**
+  String get lookupUnavailable;
+
+  /// No description provided for @lookupError.
+  ///
+  /// In ar, this message translates to:
+  /// **'صار مشكل، عاود جرّب'**
+  String get lookupError;
+
+  /// No description provided for @scanBarcodeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'وجّه الكاميرا على الكود-بار'**
+  String get scanBarcodeTitle;
+
+  /// No description provided for @unitToConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'ثبّت فالوحدة'**
+  String get unitToConfirm;
+
+  /// No description provided for @productSourceOff.
+  ///
+  /// In ar, this message translates to:
+  /// **'من Open Food Facts'**
+  String get productSourceOff;
+
+  /// No description provided for @productSourceWeb.
+  ///
+  /// In ar, this message translates to:
+  /// **'من الويب'**
+  String get productSourceWeb;
+
+  /// No description provided for @productSourcePhoto.
+  ///
+  /// In ar, this message translates to:
+  /// **'من التصويرة'**
+  String get productSourcePhoto;
+
+  /// No description provided for @productSourceManual.
+  ///
+  /// In ar, this message translates to:
+  /// **'مكتوب باليد'**
+  String get productSourceManual;
 }
 
 class _AppLocalizationsDelegate
