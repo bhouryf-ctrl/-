@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2200 1024"><style>@font-face{font-family:"Marhey";src:url("../Marhey.ttf")}</style><defs><clipPath id="tile"><rect width="1024" height="1024" rx="230"/></clipPath></defs><g transform="translate(1356 212) scale(0.586)"><g clip-path="url(#tile)"><rect width="1024" height="1024" fill="#FFF6E9"/>
+<path d="M232 520 C232 812 792 812 792 520" fill="none" stroke="#0E7A49" stroke-width="96" stroke-linecap="round"/>
+<circle cx="426" cy="478" r="78" fill="#FF3D5A"/>
+<circle cx="598" cy="478" r="78" fill="#FF3D5A"/>
+<circle cx="512" cy="318" r="78" fill="#FF3D5A"/>
+</g></g><text x="690" y="660" text-anchor="middle" direction="rtl" font-size="330" font-weight="600" font-family="Marhey, Noto Kufi Arabic, sans-serif" fill="#16201B">القضية</text></svg>

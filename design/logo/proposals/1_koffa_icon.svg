@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><rect width="1024" height="1024" fill="#17A061"/>
+<defs><clipPath id="k1"><path d="M250 498 H774 L716 806 Q708 846 668 846 H356 Q316 846 308 806 Z"/></clipPath></defs>
+<path d="M338 452 C338 196 686 196 686 452" fill="none" stroke="#F5B83D" stroke-width="64" stroke-linecap="round"/>
+<path d="M250 498 H774 L716 806 Q708 846 668 846 H356 Q316 846 308 806 Z" fill="#F5B83D"/>
+<rect x="200" y="606" width="624" height="84" fill="#FF3D5A" clip-path="url(#k1)"/>
+<rect x="212" y="410" width="600" height="72" rx="36" fill="#F5B83D"/>
+</svg>

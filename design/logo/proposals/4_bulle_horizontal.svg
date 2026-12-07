@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2200 1024"><style>@font-face{font-family:"PlaypenSansArabic";src:url("../PlaypenSansArabic.ttf")}</style><defs><clipPath id="tile"><rect width="1024" height="1024" rx="230"/></clipPath></defs><g transform="translate(1356 212) scale(0.586)"><g clip-path="url(#tile)"><rect width="1024" height="1024" fill="#17A061"/>
+<path d="M404 372 V316 C404 186 620 186 620 316 V372" fill="none" stroke="#FFFFFF" stroke-width="58" stroke-linecap="round"/>
+<path d="M352 352 H672 Q792 352 792 472 V652 Q792 772 672 772 H430 L300 860 L322 760 Q232 736 232 640 V472 Q232 352 352 352 Z" fill="#FFFFFF"/>
+<path d="M382 572 L470 658 L646 478" fill="none" stroke="#0E7A49" stroke-width="72" stroke-linecap="round" stroke-linejoin="round"/>
+</g></g><text x="690" y="660" text-anchor="middle" direction="rtl" font-size="330" font-weight="600" font-family="PlaypenSansArabic, Noto Kufi Arabic, sans-serif" fill="#16201B">القضية</text></svg>

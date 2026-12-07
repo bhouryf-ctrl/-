@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2200 1024"><style>@font-face{font-family:"BalooBhaijaan2";src:url("../BalooBhaijaan2.ttf")}</style><defs><clipPath id="tile"><rect width="1024" height="1024" rx="230"/></clipPath></defs><g transform="translate(1356 212) scale(0.586)"><g clip-path="url(#tile)"><rect width="1024" height="1024" fill="#FFF6E9"/>
+<defs><clipPath id="h3"><path d="M512 852 C316 724 190 600 190 436 C190 316 278 232 384 232 C446 232 492 266 512 312 C532 266 578 232 640 232 C746 232 834 316 834 436 C834 600 708 724 512 852 Z"/></clipPath></defs>
+<g clip-path="url(#h3)">
+  <rect x="150" y="500" width="724" height="400" fill="#F5B83D"/>
+  <path d="M150 616 H874 M150 714 H874" stroke="#FFF6E9" stroke-width="24"/>
+</g>
+<path d="M512 852 C316 724 190 600 190 436 C190 316 278 232 384 232 C446 232 492 266 512 312 C532 266 578 232 640 232 C746 232 834 316 834 436 C834 600 708 724 512 852 Z" fill="none" stroke="#0E7A49" stroke-width="60" stroke-linejoin="round"/>
+<path d="M196 500 H828" stroke="#0E7A49" stroke-width="56" stroke-linecap="round"/>
+</g></g><text x="690" y="660" text-anchor="middle" direction="rtl" font-size="330" font-weight="700" font-family="BalooBhaijaan2, Noto Kufi Arabic, sans-serif" fill="#16201B">القضية</text></svg>

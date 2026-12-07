@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2200 1024"><style>@font-face{font-family:"Changa";src:url("../Changa.ttf")}</style><defs><clipPath id="tile"><rect width="1024" height="1024" rx="230"/></clipPath></defs><g transform="translate(1356 212) scale(0.586)"><g clip-path="url(#tile)"><rect width="1024" height="1024" fill="#17A061"/>
+<path d="M732 456 C744 712 626 830 486 830 C356 830 262 744 262 612"
+      fill="none" stroke="#FFF6E9" stroke-width="96" stroke-linecap="round"/>
+<circle cx="634" cy="456" r="98" fill="none" stroke="#FFF6E9" stroke-width="88"/>
+<circle cx="560" cy="236" r="62" fill="#F5B83D"/>
+<circle cx="712" cy="236" r="62" fill="#F5B83D"/>
+</g></g><text x="690" y="660" text-anchor="middle" direction="rtl" font-size="330" font-weight="600" font-family="Changa, Noto Kufi Arabic, sans-serif" fill="#16201B">القضية</text></svg>
