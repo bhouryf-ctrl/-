@@ -882,6 +882,150 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مكتوب باليد'**
   String get productSourceManual;
+
+  /// No description provided for @addByVoice.
+  ///
+  /// In ar, this message translates to:
+  /// **'قول بصوتك'**
+  String get addByVoice;
+
+  /// No description provided for @voiceTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'قول بصوتك'**
+  String get voiceTitle;
+
+  /// No description provided for @voiceIntro.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط على الميكرو وقول شنوّة تحب تشري'**
+  String get voiceIntro;
+
+  /// No description provided for @voiceExample.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثلاً: نحبك تشري لي 5 كيلو طماطم و كيلو دجاج'**
+  String get voiceExample;
+
+  /// No description provided for @voiceStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدا التسجيل'**
+  String get voiceStart;
+
+  /// No description provided for @voiceStop.
+  ///
+  /// In ar, this message translates to:
+  /// **'وفّا'**
+  String get voiceStop;
+
+  /// No description provided for @voiceListening.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسمع فيك…'**
+  String get voiceListening;
+
+  /// No description provided for @voiceSeconds.
+  ///
+  /// In ar, this message translates to:
+  /// **'{seconds} ثانية'**
+  String voiceSeconds(int seconds);
+
+  /// No description provided for @voiceProcessing.
+  ///
+  /// In ar, this message translates to:
+  /// **'قاعدين نفهمو…'**
+  String get voiceProcessing;
+
+  /// No description provided for @voiceHeard.
+  ///
+  /// In ar, this message translates to:
+  /// **'سمعنا'**
+  String get voiceHeard;
+
+  /// No description provided for @voiceAddAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'زيد الكل'**
+  String get voiceAddAll;
+
+  /// No description provided for @voiceRetry.
+  ///
+  /// In ar, this message translates to:
+  /// **'عاود سجّل'**
+  String get voiceRetry;
+
+  /// No description provided for @voiceRemoveItem.
+  ///
+  /// In ar, this message translates to:
+  /// **'نحّي'**
+  String get voiceRemoveItem;
+
+  /// No description provided for @voiceNoItems.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما فهمناش حتى حاجة، عاود قول'**
+  String get voiceNoItems;
+
+  /// No description provided for @voiceNothingHeard.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما سمعنا شي، قرّب التليفون وعاود'**
+  String get voiceNothingHeard;
+
+  /// No description provided for @voiceUnavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصوت موش متوفّر توّا'**
+  String get voiceUnavailable;
+
+  /// No description provided for @voiceError.
+  ///
+  /// In ar, this message translates to:
+  /// **'صار مشكل، عاود جرّب'**
+  String get voiceError;
+
+  /// No description provided for @voiceMicDenied.
+  ///
+  /// In ar, this message translates to:
+  /// **'لازم تعطي الإذن للميكرو باش نسمعوك'**
+  String get voiceMicDenied;
+
+  /// No description provided for @voiceAdded.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{تزادت حاجة} other{تزادو {count} حوايج}}'**
+  String voiceAdded(int count);
+
+  /// No description provided for @voiceEngineUsed.
+  ///
+  /// In ar, this message translates to:
+  /// **'فهمناك بـ {engine}'**
+  String voiceEngineUsed(String engine);
+
+  /// No description provided for @settingsVoiceEngine.
+  ///
+  /// In ar, this message translates to:
+  /// **'محرّك الصوت'**
+  String get settingsVoiceEngine;
+
+  /// No description provided for @settingsVoiceEngineHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرّب الزوز واختار اللي يفهمك خير'**
+  String get settingsVoiceEngineHint;
+
+  /// No description provided for @engineGoogle.
+  ///
+  /// In ar, this message translates to:
+  /// **'Google'**
+  String get engineGoogle;
+
+  /// No description provided for @engineOpenai.
+  ///
+  /// In ar, this message translates to:
+  /// **'OpenAI'**
+  String get engineOpenai;
 }
 
 class _AppLocalizationsDelegate

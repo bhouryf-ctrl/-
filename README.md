@@ -3,7 +3,7 @@
 Application de courses partagées pour les couples — Flutter (iOS et Android), Supabase en région UE.
 La spécification complète est dans [`SPEC.md`](SPEC.md).
 
-## État : phases 1 à 3
+## État : phases 1 à 4
 
 - Projet Flutter, bundle `tn.alqadhiya.app`, nom affiché « القضية ».
 - Interface en tunisien (derja), alphabet arabe, de droite à gauche, police Readex Pro embarquée.
@@ -16,6 +16,9 @@ La spécification complète est dans [`SPEC.md`](SPEC.md).
 - Phase 3 : bouton « زيد حاجة » avec saisie rapide (« 5 كعبات طماطم » → 5 pièces, F16), scan de
   code-barres avec Open Food Facts (F04), propositions avec photo à partir d'un nom, d'un lien ou
   d'une photo (F05) grâce à l'Edge Function `lookup-product` (`supabase/functions/`).
+- Phase 4 : ajout vocal (F15). « قول بصوتك » enregistre 30 s maximum ; l'Edge Function `parse-voice`
+  transcrit (Google ou OpenAI, au choix dans les réglages, pour comparer sur le tunisien) puis Claude
+  extrait les articles ; un écran permet de corriger avant l'ajout.
 - Logo : koffa « Sticker pop », nom en Rakkas, fond blanc (`design/logo/`, `assets/brand/`).
 
 ## Lancer sur ton téléphone
@@ -41,6 +44,9 @@ Sans ces deux valeurs, l'application démarre quand même : la connexion affiche
 6. Recherche de produits : `supabase secrets set ANTHROPIC_API_KEY=<clé>` puis
    `supabase functions deploy lookup-product`. La clé reste sur le serveur, jamais dans l'application.
    Sans elle, le scan et la recherche par nom marchent avec Open Food Facts seul ; la photo est indisponible.
+7. Voix : `supabase secrets set GOOGLE_SPEECH_API_KEY=<clé> OPENAI_API_KEY=<clé>` (l'une ou les deux),
+   puis `supabase functions deploy parse-voice`. Google passe par `eu-speech.googleapis.com` ;
+   pour OpenAI avec résidence des données UE, ajoute `OPENAI_BASE_URL=https://eu.api.openai.com/v1`.
 
 ## Vérifications
 
@@ -48,5 +54,5 @@ Sans ces deux valeurs, l'application démarre quand même : la connexion affiche
 flutter analyze
 flutter test
 supabase/tests/run_local.sh   # migrations + scénarios RLS sur un Postgres 16 local (9 refus attendus)
-cd supabase/functions && deno test tests/   # Edge Function lookup-product
+cd supabase/functions && deno test tests/   # Edge Functions lookup-product et parse-voice
 ```

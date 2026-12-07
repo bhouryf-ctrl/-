@@ -418,4 +418,88 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get productSourceManual => 'مكتوب باليد';
+
+  @override
+  String get addByVoice => 'قول بصوتك';
+
+  @override
+  String get voiceTitle => 'قول بصوتك';
+
+  @override
+  String get voiceIntro => 'اضغط على الميكرو وقول شنوّة تحب تشري';
+
+  @override
+  String get voiceExample => 'مثلاً: نحبك تشري لي 5 كيلو طماطم و كيلو دجاج';
+
+  @override
+  String get voiceStart => 'ابدا التسجيل';
+
+  @override
+  String get voiceStop => 'وفّا';
+
+  @override
+  String get voiceListening => 'نسمع فيك…';
+
+  @override
+  String voiceSeconds(int seconds) {
+    return '$seconds ثانية';
+  }
+
+  @override
+  String get voiceProcessing => 'قاعدين نفهمو…';
+
+  @override
+  String get voiceHeard => 'سمعنا';
+
+  @override
+  String get voiceAddAll => 'زيد الكل';
+
+  @override
+  String get voiceRetry => 'عاود سجّل';
+
+  @override
+  String get voiceRemoveItem => 'نحّي';
+
+  @override
+  String get voiceNoItems => 'ما فهمناش حتى حاجة، عاود قول';
+
+  @override
+  String get voiceNothingHeard => 'ما سمعنا شي، قرّب التليفون وعاود';
+
+  @override
+  String get voiceUnavailable => 'الصوت موش متوفّر توّا';
+
+  @override
+  String get voiceError => 'صار مشكل، عاود جرّب';
+
+  @override
+  String get voiceMicDenied => 'لازم تعطي الإذن للميكرو باش نسمعوك';
+
+  @override
+  String voiceAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تزادو $count حوايج',
+      one: 'تزادت حاجة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String voiceEngineUsed(String engine) {
+    return 'فهمناك بـ $engine';
+  }
+
+  @override
+  String get settingsVoiceEngine => 'محرّك الصوت';
+
+  @override
+  String get settingsVoiceEngineHint => 'جرّب الزوز واختار اللي يفهمك خير';
+
+  @override
+  String get engineGoogle => 'Google';
+
+  @override
+  String get engineOpenai => 'OpenAI';
 }

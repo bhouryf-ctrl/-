@@ -4,6 +4,8 @@
 <dict>
 	<key>FlutterDeepLinkingEnabled</key>
 	<false/>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>الميكرو تستعملو باش تقول الحاجات اللي تحب تشريها بصوتك</string>
 	<key>NSCameraUsageDescription</key>
 	<string>الكاميرا تستعملها باش تسكاني الـ QR متاع الدعوة وتصوّر الحاجات</string>
 	<key>NSPhotoLibraryUsageDescription</key>

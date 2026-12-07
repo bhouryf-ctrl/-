@@ -6,6 +6,8 @@ import 'package:alqadhiya/features/households/data/household_repository.dart';
 import 'package:alqadhiya/features/lists/data/lists_repository.dart';
 import 'package:alqadhiya/features/lists/domain/models.dart';
 import 'package:alqadhiya/features/products/data/product_lookup_repository.dart';
+import 'package:alqadhiya/features/voice/data/voice_recorder.dart';
+import 'package:alqadhiya/features/voice/data/voice_repository.dart';
 
 class FakeAuthRepository implements AuthRepository {
   FakeAuthRepository({AppUser? user}) : _user = user; // ignore: prefer_initializing_formals
@@ -66,6 +68,7 @@ class FakeHouseholdRepository implements HouseholdRepository {
 const testCategories = [
   Category(id: 'c-leg', slug: 'legumes', nameAr: 'خضرة', sortOrder: 20),
   Category(id: 'c-fruit', slug: 'fruits', nameAr: 'غلة', sortOrder: 10),
+  Category(id: 'c-bouch', slug: 'boucherie', nameAr: 'جزار', sortOrder: 30),
   Category(id: 'c-other', slug: 'other', nameAr: 'حاجات أخرى', sortOrder: 999),
 ];
 
@@ -182,5 +185,36 @@ class FakeProductLookupRepository implements ProductLookupRepository {
     );
     saved.add(p);
     return p;
+  }
+}
+
+class FakeVoiceRecorder implements VoiceRecorder {
+  bool permission = true;
+  bool recording = false;
+
+  @override
+  Future<bool> hasPermission() async => permission;
+  @override
+  Future<void> start() async => recording = true;
+  @override
+  Future<Uint8List> stop() async {
+    recording = false;
+    return wavFromPcm16(Uint8List(32000));
+  }
+
+  @override
+  Future<void> cancel() async => recording = false;
+}
+
+class FakeVoiceRepository implements VoiceRepository {
+  VoiceResult? result;
+  VoiceFailure? failure;
+  final engines = <VoiceEngine>[];
+
+  @override
+  Future<VoiceResult> parse(Uint8List wav, {required VoiceEngine engine}) async {
+    engines.add(engine);
+    if (failure != null) throw failure!;
+    return result ?? const VoiceResult(transcript: '', items: []);
   }
 }

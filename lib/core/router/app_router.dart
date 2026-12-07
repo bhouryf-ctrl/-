@@ -14,6 +14,7 @@ import '../../features/products/presentation/proposals_screen.dart';
 import '../../features/lists/presentation/list_screen.dart';
 import '../../features/lists/presentation/lists_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
+import '../../features/voice/presentation/voice_screen.dart';
 
 abstract final class Routes {
   static const signIn = '/sign-in';
@@ -24,6 +25,7 @@ abstract final class Routes {
   static String list(String id) => '/lists/$id';
   static String newItem(String listId) => '/lists/$listId/items/new';
   static String lookup(String listId) => '/lists/$listId/lookup';
+  static String voice(String listId) => '/lists/$listId/voice';
   static String item(String listId, String itemId) => '/lists/$listId/items/$itemId';
 }
 
@@ -89,6 +91,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                   listId: s.pathParameters['listId']!,
                   draft: s.extra is ItemDraft ? s.extra! as ItemDraft : null,
                 ),
+              ),
+              GoRoute(
+                path: 'voice',
+                builder: (_, s) => VoiceScreen(listId: s.pathParameters['listId']!),
               ),
               GoRoute(
                 path: 'lookup',

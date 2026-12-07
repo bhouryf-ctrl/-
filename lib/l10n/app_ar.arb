@@ -180,5 +180,50 @@
   "productSourceOff": "من Open Food Facts",
   "productSourceWeb": "من الويب",
   "productSourcePhoto": "من التصويرة",
-  "productSourceManual": "مكتوب باليد"
+  "productSourceManual": "مكتوب باليد",
+  "addByVoice": "قول بصوتك",
+  "voiceTitle": "قول بصوتك",
+  "voiceIntro": "اضغط على الميكرو وقول شنوّة تحب تشري",
+  "voiceExample": "مثلاً: نحبك تشري لي 5 كيلو طماطم و كيلو دجاج",
+  "voiceStart": "ابدا التسجيل",
+  "voiceStop": "وفّا",
+  "voiceListening": "نسمع فيك…",
+  "voiceSeconds": "{seconds} ثانية",
+  "@voiceSeconds": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "voiceProcessing": "قاعدين نفهمو…",
+  "voiceHeard": "سمعنا",
+  "voiceAddAll": "زيد الكل",
+  "voiceRetry": "عاود سجّل",
+  "voiceRemoveItem": "نحّي",
+  "voiceNoItems": "ما فهمناش حتى حاجة، عاود قول",
+  "voiceNothingHeard": "ما سمعنا شي، قرّب التليفون وعاود",
+  "voiceUnavailable": "الصوت موش متوفّر توّا",
+  "voiceError": "صار مشكل، عاود جرّب",
+  "voiceMicDenied": "لازم تعطي الإذن للميكرو باش نسمعوك",
+  "voiceAdded": "{count, plural, =1{تزادت حاجة} other{تزادو {count} حوايج}}",
+  "@voiceAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "voiceEngineUsed": "فهمناك بـ {engine}",
+  "@voiceEngineUsed": {
+    "placeholders": {
+      "engine": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsVoiceEngine": "محرّك الصوت",
+  "settingsVoiceEngineHint": "جرّب الزوز واختار اللي يفهمك خير",
+  "engineGoogle": "Google",
+  "engineOpenai": "OpenAI"
 }

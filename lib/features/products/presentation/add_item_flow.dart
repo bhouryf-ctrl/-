@@ -25,7 +25,7 @@ class LookupRequest {
   final ItemDraft draft;
 }
 
-enum _Choice { name, scan, link, photo, form }
+enum _Choice { voice, name, scan, link, photo, form }
 
 /// Ouvre le choix « comment ajouter » puis enchaîne l'action choisie (F04, F05, F16).
 Future<void> startAddItem(BuildContext context, WidgetRef ref, String listId) async {
@@ -40,6 +40,8 @@ Future<void> startAddItem(BuildContext context, WidgetRef ref, String listId) as
   switch (choice) {
     case _Choice.form:
       context.push(Routes.newItem(listId));
+    case _Choice.voice:
+      context.push(Routes.voice(listId));
     case _Choice.name:
       final parsed = parseItemText(text);
       context.push(
@@ -256,6 +258,7 @@ class _AddItemSheetState extends ConsumerState<_AddItemSheet> {
           ]),
           const SizedBox(height: 12),
           const Divider(),
+          option(_Choice.voice, Icons.mic_none, t.addByVoice, AppColors.plum),
           option(_Choice.scan, Icons.qr_code_scanner, t.addByScan, AppColors.green),
           option(_Choice.photo, Icons.photo_camera_outlined, t.addByPhoto, AppColors.coral),
           option(_Choice.link, Icons.link, t.addByLink, AppColors.sky),

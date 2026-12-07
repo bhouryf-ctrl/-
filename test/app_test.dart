@@ -6,6 +6,7 @@ import 'package:alqadhiya/features/auth/data/auth_repository.dart';
 import 'package:alqadhiya/features/households/application/household_providers.dart';
 import 'package:alqadhiya/features/lists/application/lists_providers.dart';
 import 'package:alqadhiya/features/products/application/product_providers.dart';
+import 'package:alqadhiya/features/voice/application/voice_providers.dart';
 import 'package:alqadhiya/l10n/gen/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -20,6 +21,8 @@ Widget appWith({
   FakeHouseholdRepository? households,
   FakeListsRepository? lists,
   FakeProductLookupRepository? lookup,
+  FakeVoiceRepository? voice,
+  FakeVoiceRecorder? recorder,
   Stream<Uri>? links,
 }) =>
     ProviderScope(
@@ -29,6 +32,8 @@ Widget appWith({
         listsRepositoryProvider.overrideWithValue(lists ?? FakeListsRepository()),
         incomingLinksProvider.overrideWithValue(links ?? const Stream.empty()),
         productLookupRepositoryProvider.overrideWithValue(lookup ?? FakeProductLookupRepository()),
+        voiceRepositoryProvider.overrideWithValue(voice ?? FakeVoiceRepository()),
+        voiceRecorderProvider.overrideWithValue(recorder ?? FakeVoiceRecorder()),
       ],
       child: const AlQadhiyaApp(),
     );
