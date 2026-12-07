@@ -3,7 +3,7 @@
 Application de courses partagées pour les couples — Flutter (iOS et Android), Supabase en région UE.
 La spécification complète est dans [`SPEC.md`](SPEC.md).
 
-## État : phase 1 (socle)
+## État : phases 1 et 2
 
 - Projet Flutter, bundle `tn.alqadhiya.app`, nom affiché « القضية ».
 - Interface en tunisien (derja), alphabet arabe, de droite à gauche, police Noto Sans Arabic embarquée.
@@ -11,6 +11,9 @@ La spécification complète est dans [`SPEC.md`](SPEC.md).
 - Riverpod (état), go_router (navigation) ; écrans Connexion, Mes listes, Foyer, Réglages.
 - Connexion par e-mail (Supabase Auth) ; Apple et Google câblés, à activer dans Supabase.
 - Schéma complet avec Row Level Security : `supabase/migrations/`.
+- Phase 2 : création du foyer, invitation par code, lien ou QR code (valable 7 jours), listes et
+  articles synchronisés en temps réel, fiche article complète (F03) avec photo, catégories (F17).
+- Logo : koffa « Sticker pop », nom en Rakkas, fond blanc (`design/logo/`, `assets/brand/`).
 
 ## Lancer sur ton téléphone
 
@@ -38,4 +41,5 @@ Sans ces deux valeurs, l'application démarre quand même : la connexion affiche
 ```bash
 flutter analyze
 flutter test
+supabase/tests/run_local.sh   # migrations + scénarios RLS sur un Postgres 16 local
 ```

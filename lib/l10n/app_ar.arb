@@ -1,10 +1,10 @@
 {
   "@@locale": "ar",
   "@@context": "Textes de l'interface en dialecte tunisien (derja), alphabet arabe. À relire par le porteur de projet.",
-
   "appTitle": "القضية",
-  "@appTitle": {"description": "Nom de l'application"},
-
+  "@appTitle": {
+    "description": "Nom de l'application"
+  },
   "signInTitle": "مرحبا بيك في القضية",
   "signInSubtitle": "القضية متاعكم مع بعضكم، من غير تعب",
   "emailLabel": "الإيميل",
@@ -16,24 +16,130 @@
   "orDivider": "ولّا",
   "continueWithApple": "كمّل بـ Apple",
   "continueWithGoogle": "كمّل بـ Google",
-
   "emailInvalid": "الإيميل هذا موش صحيح",
   "passwordTooShort": "كلمة السر لازم فيها {min} حروف على الأقل",
-  "@passwordTooShort": {"placeholders": {"min": {"type": "int"}}},
+  "@passwordTooShort": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
   "authInvalidCredentials": "الإيميل ولّا كلمة السر موش صحاح، عاود ثبّت",
   "authErrorGeneric": "صارت مشكلة صغيرة، عاود جرّب",
   "checkEmailToConfirm": "بعثنالك إيميل، أكّد منّو حسابك وارجع أدخل",
   "backendNotConfigured": "التطبيق مازال موش مربوط بالسرفور",
-
   "householdTitle": "الدار",
-  "householdPlaceholder": "هنا تعمل داركم ولّا تدخل لدار عندك فيها دعوة، بالرابط ولّا بالـ QR",
-
   "listsTitle": "الليستات متاعي",
   "listsEmpty": "ما عندك حتى ليستة توّا",
   "newList": "ليستة جديدة",
   "comingSoon": "جاية قريب",
-
   "settingsTitle": "الإعدادات",
   "accountSection": "الحساب",
-  "signOut": "أخرج من الحساب"
+  "signOut": "أخرج من الحساب",
+  "householdIntro": "باش تبداو، اعمل داركم ولّا ادخل لدار عندك فيها دعوة",
+  "createHouseholdTitle": "اعمل دار جديدة",
+  "householdNameLabel": "اسم الدار",
+  "householdNameHint": "مثلا: دار سامي و مريم",
+  "createHouseholdButton": "اعمل الدار",
+  "joinHouseholdTitle": "عندك دعوة؟",
+  "inviteCodeLabel": "كود الدعوة",
+  "inviteCodeInvalid": "الكود فيه 8 حروف ولّا أرقام",
+  "joinHouseholdButton": "ادخل للدار",
+  "scanQrButton": "سكاني الـ QR",
+  "scanQrTitle": "وجّه الكاميرا على الـ QR",
+  "pendingInviteBanner": "وصلتك دعوة بالكود {code}",
+  "@pendingInviteBanner": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "householdAlreadyMember": "راك عندك دار ديجا",
+  "inviteNotFound": "الكود هذا ما لقيناهش، ثبّت فيه",
+  "inviteUsed": "الدعوة هذي تستعملت قبل",
+  "inviteExpired": "الدعوة هذي فاتت مدّتها، اطلب وحدة جديدة",
+  "inviteTitle": "استدعي شريكك",
+  "inviteExplanation": "خلّي شريكك يسكاني الـ QR ولّا ابعثلو الرابط. الدعوة صالحة لين {date}.",
+  "@inviteExplanation": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteShareButton": "ابعث الدعوة",
+  "inviteShareMessage": "تعال نقضيو مع بعضنا في القضية 🧺\nالكود: {code}\n{link}",
+  "@inviteShareMessage": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteAction": "استدعي",
+  "newListTitle": "ليستة جديدة",
+  "listTitleLabel": "اسم الليستة",
+  "listTitleHint": "مثلا: قضية السبت",
+  "create": "اعمل",
+  "cancel": "بطّل",
+  "save": "سجّل",
+  "delete": "احذف",
+  "fieldRequired": "لازم تعمّر هذي",
+  "numberInvalid": "اكتب رقم صحيح",
+  "listStatusDraft": "تتحضّر",
+  "listStatusSent": "تبعثت",
+  "listStatusShopping": "القضية بدات",
+  "listStatusDone": "تقضّات",
+  "listEmptyItems": "الليستة فارغة، زيد أول حاجة",
+  "addItem": "زيد حاجة",
+  "itemDeleted": "تفسخت {label}",
+  "@itemDeleted": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "itemSheetNew": "حاجة جديدة",
+  "itemSheetEdit": "بدّل الحاجة",
+  "itemLabel": "شنوّة نشريو؟",
+  "itemLabelHint": "مثلا: طماطم",
+  "itemBrand": "الماركة",
+  "itemVariant": "النوع",
+  "itemVariantHint": "مثلا: بلا ملح، light",
+  "itemSize": "الحجم",
+  "itemSizeHint": "مثلا: 1.5",
+  "itemSizeUnit": "وحدة الحجم",
+  "itemSizeUnitHint": "L، g، ml…",
+  "itemQuantity": "الكمية",
+  "itemUnit": "الوحدة",
+  "itemCategory": "القسم",
+  "itemCriteria": "كيفاش تحبّها؟",
+  "itemCriteriaHint": "مثلا: طماطم حمراء، موش برشا طايبة",
+  "itemNote": "ملاحظة",
+  "itemMaxPrice": "أقصى سوم (دينار)",
+  "itemSubstitution": "كان ما لقاهاش",
+  "itemPhoto": "تصويرة",
+  "itemPhotoAdd": "زيد تصويرة",
+  "itemPhotoCamera": "صوّر",
+  "itemPhotoGallery": "من التصاور",
+  "itemPhotoRemove": "نحّي التصويرة",
+  "itemSectionProduct": "المنتوج",
+  "itemSectionDetails": "التفاصيل",
+  "unitKg": "كيلو",
+  "unitG": "غرام",
+  "unitPiece": "حبّة",
+  "unitL": "لتر",
+  "unitPack": "باكو",
+  "substitutionNone": "ما تبدّلهاش",
+  "substitutionSameBrand": "بدّل بنفس الماركة",
+  "substitutionShopperChoice": "على ذوقك",
+  "uncategorized": "بلا قسم",
+  "loadError": "ما نجمناش نجيبو المعلومات، عاود جرّب",
+  "retry": "عاود"
 }

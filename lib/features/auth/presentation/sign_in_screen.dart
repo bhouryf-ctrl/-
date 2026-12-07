@@ -94,9 +94,14 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Icon(Icons.shopping_basket_outlined,
-                        size: 64, color: theme.colorScheme.primary),
-                    const SizedBox(height: 16),
+                    Center(
+                      child: Image.asset('assets/brand/logo.png',
+                          width: 132, height: 132, excludeFromSemantics: true),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(t.appTitle,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(fontFamily: 'Rakkas', fontSize: 44, height: 1.3)),
                     Text(t.signInTitle,
                         textAlign: TextAlign.center,
                         style: theme.textTheme.headlineSmall),

@@ -70,10 +70,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get householdTitle => 'الدار';
 
   @override
-  String get householdPlaceholder =>
-      'هنا تعمل داركم ولّا تدخل لدار عندك فيها دعوة، بالرابط ولّا بالـ QR';
-
-  @override
   String get listsTitle => 'الليستات متاعي';
 
   @override
@@ -93,4 +89,235 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get signOut => 'أخرج من الحساب';
+
+  @override
+  String get householdIntro =>
+      'باش تبداو، اعمل داركم ولّا ادخل لدار عندك فيها دعوة';
+
+  @override
+  String get createHouseholdTitle => 'اعمل دار جديدة';
+
+  @override
+  String get householdNameLabel => 'اسم الدار';
+
+  @override
+  String get householdNameHint => 'مثلا: دار سامي و مريم';
+
+  @override
+  String get createHouseholdButton => 'اعمل الدار';
+
+  @override
+  String get joinHouseholdTitle => 'عندك دعوة؟';
+
+  @override
+  String get inviteCodeLabel => 'كود الدعوة';
+
+  @override
+  String get inviteCodeInvalid => 'الكود فيه 8 حروف ولّا أرقام';
+
+  @override
+  String get joinHouseholdButton => 'ادخل للدار';
+
+  @override
+  String get scanQrButton => 'سكاني الـ QR';
+
+  @override
+  String get scanQrTitle => 'وجّه الكاميرا على الـ QR';
+
+  @override
+  String pendingInviteBanner(String code) {
+    return 'وصلتك دعوة بالكود $code';
+  }
+
+  @override
+  String get householdAlreadyMember => 'راك عندك دار ديجا';
+
+  @override
+  String get inviteNotFound => 'الكود هذا ما لقيناهش، ثبّت فيه';
+
+  @override
+  String get inviteUsed => 'الدعوة هذي تستعملت قبل';
+
+  @override
+  String get inviteExpired => 'الدعوة هذي فاتت مدّتها، اطلب وحدة جديدة';
+
+  @override
+  String get inviteTitle => 'استدعي شريكك';
+
+  @override
+  String inviteExplanation(String date) {
+    return 'خلّي شريكك يسكاني الـ QR ولّا ابعثلو الرابط. الدعوة صالحة لين $date.';
+  }
+
+  @override
+  String get inviteShareButton => 'ابعث الدعوة';
+
+  @override
+  String inviteShareMessage(String code, String link) {
+    return 'تعال نقضيو مع بعضنا في القضية 🧺\nالكود: $code\n$link';
+  }
+
+  @override
+  String get inviteAction => 'استدعي';
+
+  @override
+  String get newListTitle => 'ليستة جديدة';
+
+  @override
+  String get listTitleLabel => 'اسم الليستة';
+
+  @override
+  String get listTitleHint => 'مثلا: قضية السبت';
+
+  @override
+  String get create => 'اعمل';
+
+  @override
+  String get cancel => 'بطّل';
+
+  @override
+  String get save => 'سجّل';
+
+  @override
+  String get delete => 'احذف';
+
+  @override
+  String get fieldRequired => 'لازم تعمّر هذي';
+
+  @override
+  String get numberInvalid => 'اكتب رقم صحيح';
+
+  @override
+  String get listStatusDraft => 'تتحضّر';
+
+  @override
+  String get listStatusSent => 'تبعثت';
+
+  @override
+  String get listStatusShopping => 'القضية بدات';
+
+  @override
+  String get listStatusDone => 'تقضّات';
+
+  @override
+  String get listEmptyItems => 'الليستة فارغة، زيد أول حاجة';
+
+  @override
+  String get addItem => 'زيد حاجة';
+
+  @override
+  String itemDeleted(String label) {
+    return 'تفسخت $label';
+  }
+
+  @override
+  String get itemSheetNew => 'حاجة جديدة';
+
+  @override
+  String get itemSheetEdit => 'بدّل الحاجة';
+
+  @override
+  String get itemLabel => 'شنوّة نشريو؟';
+
+  @override
+  String get itemLabelHint => 'مثلا: طماطم';
+
+  @override
+  String get itemBrand => 'الماركة';
+
+  @override
+  String get itemVariant => 'النوع';
+
+  @override
+  String get itemVariantHint => 'مثلا: بلا ملح، light';
+
+  @override
+  String get itemSize => 'الحجم';
+
+  @override
+  String get itemSizeHint => 'مثلا: 1.5';
+
+  @override
+  String get itemSizeUnit => 'وحدة الحجم';
+
+  @override
+  String get itemSizeUnitHint => 'L، g، ml…';
+
+  @override
+  String get itemQuantity => 'الكمية';
+
+  @override
+  String get itemUnit => 'الوحدة';
+
+  @override
+  String get itemCategory => 'القسم';
+
+  @override
+  String get itemCriteria => 'كيفاش تحبّها؟';
+
+  @override
+  String get itemCriteriaHint => 'مثلا: طماطم حمراء، موش برشا طايبة';
+
+  @override
+  String get itemNote => 'ملاحظة';
+
+  @override
+  String get itemMaxPrice => 'أقصى سوم (دينار)';
+
+  @override
+  String get itemSubstitution => 'كان ما لقاهاش';
+
+  @override
+  String get itemPhoto => 'تصويرة';
+
+  @override
+  String get itemPhotoAdd => 'زيد تصويرة';
+
+  @override
+  String get itemPhotoCamera => 'صوّر';
+
+  @override
+  String get itemPhotoGallery => 'من التصاور';
+
+  @override
+  String get itemPhotoRemove => 'نحّي التصويرة';
+
+  @override
+  String get itemSectionProduct => 'المنتوج';
+
+  @override
+  String get itemSectionDetails => 'التفاصيل';
+
+  @override
+  String get unitKg => 'كيلو';
+
+  @override
+  String get unitG => 'غرام';
+
+  @override
+  String get unitPiece => 'حبّة';
+
+  @override
+  String get unitL => 'لتر';
+
+  @override
+  String get unitPack => 'باكو';
+
+  @override
+  String get substitutionNone => 'ما تبدّلهاش';
+
+  @override
+  String get substitutionSameBrand => 'بدّل بنفس الماركة';
+
+  @override
+  String get substitutionShopperChoice => 'على ذوقك';
+
+  @override
+  String get uncategorized => 'بلا قسم';
+
+  @override
+  String get loadError => 'ما نجمناش نجيبو المعلومات، عاود جرّب';
+
+  @override
+  String get retry => 'عاود';
 }

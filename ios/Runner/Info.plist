@@ -2,6 +2,12 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>FlutterDeepLinkingEnabled</key>
+	<false/>
+	<key>NSCameraUsageDescription</key>
+	<string>الكاميرا تستعملها باش تسكاني الـ QR متاع الدعوة وتصوّر الحاجات</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>باش تختار تصويرة للحاجة من التصاور متاعك</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>

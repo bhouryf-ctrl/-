@@ -205,12 +205,6 @@ abstract class AppLocalizations {
   /// **'الدار'**
   String get householdTitle;
 
-  /// No description provided for @householdPlaceholder.
-  ///
-  /// In ar, this message translates to:
-  /// **'هنا تعمل داركم ولّا تدخل لدار عندك فيها دعوة، بالرابط ولّا بالـ QR'**
-  String get householdPlaceholder;
-
   /// No description provided for @listsTitle.
   ///
   /// In ar, this message translates to:
@@ -252,6 +246,450 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'أخرج من الحساب'**
   String get signOut;
+
+  /// No description provided for @householdIntro.
+  ///
+  /// In ar, this message translates to:
+  /// **'باش تبداو، اعمل داركم ولّا ادخل لدار عندك فيها دعوة'**
+  String get householdIntro;
+
+  /// No description provided for @createHouseholdTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعمل دار جديدة'**
+  String get createHouseholdTitle;
+
+  /// No description provided for @householdNameLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم الدار'**
+  String get householdNameLabel;
+
+  /// No description provided for @householdNameHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثلا: دار سامي و مريم'**
+  String get householdNameHint;
+
+  /// No description provided for @createHouseholdButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعمل الدار'**
+  String get createHouseholdButton;
+
+  /// No description provided for @joinHouseholdTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'عندك دعوة؟'**
+  String get joinHouseholdTitle;
+
+  /// No description provided for @inviteCodeLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'كود الدعوة'**
+  String get inviteCodeLabel;
+
+  /// No description provided for @inviteCodeInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكود فيه 8 حروف ولّا أرقام'**
+  String get inviteCodeInvalid;
+
+  /// No description provided for @joinHouseholdButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'ادخل للدار'**
+  String get joinHouseholdButton;
+
+  /// No description provided for @scanQrButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'سكاني الـ QR'**
+  String get scanQrButton;
+
+  /// No description provided for @scanQrTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'وجّه الكاميرا على الـ QR'**
+  String get scanQrTitle;
+
+  /// No description provided for @pendingInviteBanner.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصلتك دعوة بالكود {code}'**
+  String pendingInviteBanner(String code);
+
+  /// No description provided for @householdAlreadyMember.
+  ///
+  /// In ar, this message translates to:
+  /// **'راك عندك دار ديجا'**
+  String get householdAlreadyMember;
+
+  /// No description provided for @inviteNotFound.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكود هذا ما لقيناهش، ثبّت فيه'**
+  String get inviteNotFound;
+
+  /// No description provided for @inviteUsed.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدعوة هذي تستعملت قبل'**
+  String get inviteUsed;
+
+  /// No description provided for @inviteExpired.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدعوة هذي فاتت مدّتها، اطلب وحدة جديدة'**
+  String get inviteExpired;
+
+  /// No description provided for @inviteTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'استدعي شريكك'**
+  String get inviteTitle;
+
+  /// No description provided for @inviteExplanation.
+  ///
+  /// In ar, this message translates to:
+  /// **'خلّي شريكك يسكاني الـ QR ولّا ابعثلو الرابط. الدعوة صالحة لين {date}.'**
+  String inviteExplanation(String date);
+
+  /// No description provided for @inviteShareButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابعث الدعوة'**
+  String get inviteShareButton;
+
+  /// No description provided for @inviteShareMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعال نقضيو مع بعضنا في القضية 🧺\nالكود: {code}\n{link}'**
+  String inviteShareMessage(String code, String link);
+
+  /// No description provided for @inviteAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'استدعي'**
+  String get inviteAction;
+
+  /// No description provided for @newListTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليستة جديدة'**
+  String get newListTitle;
+
+  /// No description provided for @listTitleLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم الليستة'**
+  String get listTitleLabel;
+
+  /// No description provided for @listTitleHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثلا: قضية السبت'**
+  String get listTitleHint;
+
+  /// No description provided for @create.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعمل'**
+  String get create;
+
+  /// No description provided for @cancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'بطّل'**
+  String get cancel;
+
+  /// No description provided for @save.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل'**
+  String get save;
+
+  /// No description provided for @delete.
+  ///
+  /// In ar, this message translates to:
+  /// **'احذف'**
+  String get delete;
+
+  /// No description provided for @fieldRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'لازم تعمّر هذي'**
+  String get fieldRequired;
+
+  /// No description provided for @numberInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب رقم صحيح'**
+  String get numberInvalid;
+
+  /// No description provided for @listStatusDraft.
+  ///
+  /// In ar, this message translates to:
+  /// **'تتحضّر'**
+  String get listStatusDraft;
+
+  /// No description provided for @listStatusSent.
+  ///
+  /// In ar, this message translates to:
+  /// **'تبعثت'**
+  String get listStatusSent;
+
+  /// No description provided for @listStatusShopping.
+  ///
+  /// In ar, this message translates to:
+  /// **'القضية بدات'**
+  String get listStatusShopping;
+
+  /// No description provided for @listStatusDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقضّات'**
+  String get listStatusDone;
+
+  /// No description provided for @listEmptyItems.
+  ///
+  /// In ar, this message translates to:
+  /// **'الليستة فارغة، زيد أول حاجة'**
+  String get listEmptyItems;
+
+  /// No description provided for @addItem.
+  ///
+  /// In ar, this message translates to:
+  /// **'زيد حاجة'**
+  String get addItem;
+
+  /// No description provided for @itemDeleted.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفسخت {label}'**
+  String itemDeleted(String label);
+
+  /// No description provided for @itemSheetNew.
+  ///
+  /// In ar, this message translates to:
+  /// **'حاجة جديدة'**
+  String get itemSheetNew;
+
+  /// No description provided for @itemSheetEdit.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدّل الحاجة'**
+  String get itemSheetEdit;
+
+  /// No description provided for @itemLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'شنوّة نشريو؟'**
+  String get itemLabel;
+
+  /// No description provided for @itemLabelHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثلا: طماطم'**
+  String get itemLabelHint;
+
+  /// No description provided for @itemBrand.
+  ///
+  /// In ar, this message translates to:
+  /// **'الماركة'**
+  String get itemBrand;
+
+  /// No description provided for @itemVariant.
+  ///
+  /// In ar, this message translates to:
+  /// **'النوع'**
+  String get itemVariant;
+
+  /// No description provided for @itemVariantHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثلا: بلا ملح، light'**
+  String get itemVariantHint;
+
+  /// No description provided for @itemSize.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحجم'**
+  String get itemSize;
+
+  /// No description provided for @itemSizeHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثلا: 1.5'**
+  String get itemSizeHint;
+
+  /// No description provided for @itemSizeUnit.
+  ///
+  /// In ar, this message translates to:
+  /// **'وحدة الحجم'**
+  String get itemSizeUnit;
+
+  /// No description provided for @itemSizeUnitHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'L، g، ml…'**
+  String get itemSizeUnitHint;
+
+  /// No description provided for @itemQuantity.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكمية'**
+  String get itemQuantity;
+
+  /// No description provided for @itemUnit.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوحدة'**
+  String get itemUnit;
+
+  /// No description provided for @itemCategory.
+  ///
+  /// In ar, this message translates to:
+  /// **'القسم'**
+  String get itemCategory;
+
+  /// No description provided for @itemCriteria.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيفاش تحبّها؟'**
+  String get itemCriteria;
+
+  /// No description provided for @itemCriteriaHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثلا: طماطم حمراء، موش برشا طايبة'**
+  String get itemCriteriaHint;
+
+  /// No description provided for @itemNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة'**
+  String get itemNote;
+
+  /// No description provided for @itemMaxPrice.
+  ///
+  /// In ar, this message translates to:
+  /// **'أقصى سوم (دينار)'**
+  String get itemMaxPrice;
+
+  /// No description provided for @itemSubstitution.
+  ///
+  /// In ar, this message translates to:
+  /// **'كان ما لقاهاش'**
+  String get itemSubstitution;
+
+  /// No description provided for @itemPhoto.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصويرة'**
+  String get itemPhoto;
+
+  /// No description provided for @itemPhotoAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'زيد تصويرة'**
+  String get itemPhotoAdd;
+
+  /// No description provided for @itemPhotoCamera.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوّر'**
+  String get itemPhotoCamera;
+
+  /// No description provided for @itemPhotoGallery.
+  ///
+  /// In ar, this message translates to:
+  /// **'من التصاور'**
+  String get itemPhotoGallery;
+
+  /// No description provided for @itemPhotoRemove.
+  ///
+  /// In ar, this message translates to:
+  /// **'نحّي التصويرة'**
+  String get itemPhotoRemove;
+
+  /// No description provided for @itemSectionProduct.
+  ///
+  /// In ar, this message translates to:
+  /// **'المنتوج'**
+  String get itemSectionProduct;
+
+  /// No description provided for @itemSectionDetails.
+  ///
+  /// In ar, this message translates to:
+  /// **'التفاصيل'**
+  String get itemSectionDetails;
+
+  /// No description provided for @unitKg.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيلو'**
+  String get unitKg;
+
+  /// No description provided for @unitG.
+  ///
+  /// In ar, this message translates to:
+  /// **'غرام'**
+  String get unitG;
+
+  /// No description provided for @unitPiece.
+  ///
+  /// In ar, this message translates to:
+  /// **'حبّة'**
+  String get unitPiece;
+
+  /// No description provided for @unitL.
+  ///
+  /// In ar, this message translates to:
+  /// **'لتر'**
+  String get unitL;
+
+  /// No description provided for @unitPack.
+  ///
+  /// In ar, this message translates to:
+  /// **'باكو'**
+  String get unitPack;
+
+  /// No description provided for @substitutionNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما تبدّلهاش'**
+  String get substitutionNone;
+
+  /// No description provided for @substitutionSameBrand.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدّل بنفس الماركة'**
+  String get substitutionSameBrand;
+
+  /// No description provided for @substitutionShopperChoice.
+  ///
+  /// In ar, this message translates to:
+  /// **'على ذوقك'**
+  String get substitutionShopperChoice;
+
+  /// No description provided for @uncategorized.
+  ///
+  /// In ar, this message translates to:
+  /// **'بلا قسم'**
+  String get uncategorized;
+
+  /// No description provided for @loadError.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما نجمناش نجيبو المعلومات، عاود جرّب'**
+  String get loadError;
+
+  /// No description provided for @retry.
+  ///
+  /// In ar, this message translates to:
+  /// **'عاود'**
+  String get retry;
 }
 
 class _AppLocalizationsDelegate
