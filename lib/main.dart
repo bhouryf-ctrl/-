@@ -4,6 +4,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app.dart';
 import 'core/config/env.dart';
+import 'features/notifications/application/push_providers.dart';
+import 'features/notifications/data/push_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -13,5 +15,9 @@ Future<void> main() async {
       publishableKey: Env.supabasePublishableKey,
     );
   }
-  runApp(const ProviderScope(child: AlQadhiyaApp()));
+  final push = await FirebasePushService.init();
+  runApp(ProviderScope(
+    overrides: [if (push != null) pushServiceProvider.overrideWithValue(push)],
+    child: const AlQadhiyaApp(),
+  ));
 }

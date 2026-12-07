@@ -10,6 +10,7 @@ import '../../../l10n/gen/app_localizations.dart';
 import '../../lists/application/lists_providers.dart';
 import '../../lists/domain/models.dart';
 import '../../lists/presentation/labels.dart';
+import '../../substitutions/application/substitution_providers.dart';
 
 /// Récapitulatif : articles pris, remplacés, manquants.
 class RecapScreen extends ConsumerWidget {
@@ -20,6 +21,7 @@ class RecapScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final subs = ref.watch(latestSubstitutionsProvider(listId));
     return Scaffold(
       appBar: AppBar(title: Text(t.recapTitle)),
       body: AsyncView<List<ListItem>>(
@@ -66,6 +68,10 @@ class RecapScreen extends ConsumerWidget {
                     ListTile(
                       contentPadding: EdgeInsets.zero,
                       title: Text(i.label),
+                      // Ce qui a été pris à la place.
+                      subtitle: status == ItemStatus.substituted && subs[i.id] != null
+                          ? Text(subs[i.id]!.label)
+                          : null,
                       trailing: Text('${formatQuantity(i.quantity)} ${t.unit(i.unit)}'),
                     ),
                 ],

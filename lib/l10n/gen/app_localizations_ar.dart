@@ -636,4 +636,166 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get recapBackToLists => 'رجوع للّيستات';
+
+  @override
+  String get sendList => 'ابعث الليستة';
+
+  @override
+  String get listSentSnack => 'الليستة تبعثت';
+
+  @override
+  String get verdictPropose => 'ابعثها كبديل';
+
+  @override
+  String get substitutionSent => 'بعثنا البديل، نستنّاو الجواب';
+
+  @override
+  String get substitutionWaiting => 'تستنّى في الجواب';
+
+  @override
+  String get detailPropose => 'اقترح بديل';
+
+  @override
+  String get proposeTitle => 'اقترح بديل';
+
+  @override
+  String proposeHint(String item) {
+    return 'شنوّة لقيت في عوض $item؟';
+  }
+
+  @override
+  String get proposeLabel => 'البديل';
+
+  @override
+  String get proposeAddPhoto => 'صوّرو';
+
+  @override
+  String get proposeChangePhoto => 'بدّل التصويرة';
+
+  @override
+  String get proposeSend => 'ابعث';
+
+  @override
+  String get substitutionTitle => 'بديل';
+
+  @override
+  String get substitutionAsked => 'اللي في الليستة';
+
+  @override
+  String get substitutionProposed => 'البديل المقترح';
+
+  @override
+  String get substitutionAccept => 'إيه، خوذها';
+
+  @override
+  String get substitutionRefuse => 'لا، خلّيها';
+
+  @override
+  String substitutionTimeLeft(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'باقي $minutes دقيقة باش تجاوب',
+      few: 'باقي $minutes دقايق باش تجاوب',
+      two: 'باقي دقيقتين باش تجاوب',
+      one: 'باقي دقيقة باش تجاوب',
+      zero: 'أقل من دقيقة باش تجاوب',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String substitutionRuleHint(String rule) {
+    return 'كان ما جاوبتش: $rule';
+  }
+
+  @override
+  String get substitutionAccepted => 'البديل تقبل';
+
+  @override
+  String get substitutionRefused => 'البديل ما تقبلش';
+
+  @override
+  String get substitutionAutoApplied => 'الوقت فات، البديل تقبل حسب القاعدة';
+
+  @override
+  String get substitutionAlreadyDecided => 'البديل هذا تجاوب عليه قبل';
+
+  @override
+  String get substitutionPendingPill => 'بديل يستنّى فيك';
+
+  @override
+  String get settingsNotifications => 'التنبيهات';
+
+  @override
+  String get settingsNotificationsHint =>
+      'ليستة تبعثت، قضية بدات، بديل، قضية كملت';
+
+  @override
+  String get settingsNotificationsUnavailable =>
+      'التنبيهات مازالت موش مربوطة في النسخة هاذي';
+
+  @override
+  String get notificationsDenied =>
+      'التنبيهات مسكّرة في التليفون، تنجم تحلّها من الإعدادات';
+
+  @override
+  String get settingsSubstitutionDelay => 'وقت الجواب على البديل';
+
+  @override
+  String get settingsSubstitutionDelayHint =>
+      'كان ما جاوبتش في الوقت، تتطبّق القاعدة اللي اخترتها للحاجة';
+
+  @override
+  String delayOption(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes دقيقة',
+      few: '$minutes دقايق',
+      two: 'دقيقتين',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pushOpen => 'شوف';
+
+  @override
+  String get pushListSentTitle => 'ليستة جديدة';
+
+  @override
+  String pushListSentBody(String title, String name) {
+    return '$title — من عند $name';
+  }
+
+  @override
+  String get pushShoppingStartedTitle => 'القضية بدات';
+
+  @override
+  String pushShoppingStartedBody(String title, String name) {
+    return '$name في الحانوت توّا: $title';
+  }
+
+  @override
+  String get pushSubstitutionTitle => 'تحب بديل؟';
+
+  @override
+  String pushSubstitutionBody(String item, String proposal) {
+    return 'ما فماش $item. نجيبو $proposal؟';
+  }
+
+  @override
+  String get pushShoppingDoneTitle => 'القضية كملت';
+
+  @override
+  String pushShoppingDoneBody(String title) {
+    return '$title — يعطيكم الصحة! شوف الملخّص';
+  }
+
+  @override
+  String get pushSomeone => 'حد من الدار';
+
+  @override
+  String get genericError => 'صار مشكل، عاود جرّب';
 }

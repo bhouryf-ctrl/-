@@ -1,0 +1,11 @@
+{
+  "pushListSentTitle": "ليستة جديدة",
+  "pushListSentBody": "{title} — من عند {name}",
+  "pushShoppingStartedTitle": "القضية بدات",
+  "pushShoppingStartedBody": "{name} في الحانوت توّا: {title}",
+  "pushSubstitutionTitle": "تحب بديل؟",
+  "pushSubstitutionBody": "ما فماش {item}. نجيبو {proposal}؟",
+  "pushShoppingDoneTitle": "القضية كملت",
+  "pushShoppingDoneBody": "{title} — يعطيكم الصحة! شوف الملخّص",
+  "pushSomeone": "حد من الدار"
+}

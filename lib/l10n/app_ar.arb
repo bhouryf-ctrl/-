@@ -291,5 +291,113 @@
   "recapSubstituted": "تبدّلت",
   "recapMissing": "ما تلقاتش",
   "recapPending": "ما تعلّمتش",
-  "recapBackToLists": "رجوع للّيستات"
+  "recapBackToLists": "رجوع للّيستات",
+  "sendList": "ابعث الليستة",
+  "listSentSnack": "الليستة تبعثت",
+  "verdictPropose": "ابعثها كبديل",
+  "substitutionSent": "بعثنا البديل، نستنّاو الجواب",
+  "substitutionWaiting": "تستنّى في الجواب",
+  "detailPropose": "اقترح بديل",
+  "proposeTitle": "اقترح بديل",
+  "proposeHint": "شنوّة لقيت في عوض {item}؟",
+  "@proposeHint": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "proposeLabel": "البديل",
+  "proposeAddPhoto": "صوّرو",
+  "proposeChangePhoto": "بدّل التصويرة",
+  "proposeSend": "ابعث",
+  "substitutionTitle": "بديل",
+  "substitutionAsked": "اللي في الليستة",
+  "substitutionProposed": "البديل المقترح",
+  "substitutionAccept": "إيه، خوذها",
+  "substitutionRefuse": "لا، خلّيها",
+  "substitutionTimeLeft": "{minutes, plural, =0{أقل من دقيقة باش تجاوب} =1{باقي دقيقة باش تجاوب} =2{باقي دقيقتين باش تجاوب} few{باقي {minutes} دقايق باش تجاوب} other{باقي {minutes} دقيقة باش تجاوب}}",
+  "@substitutionTimeLeft": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "substitutionRuleHint": "كان ما جاوبتش: {rule}",
+  "@substitutionRuleHint": {
+    "placeholders": {
+      "rule": {
+        "type": "String"
+      }
+    }
+  },
+  "substitutionAccepted": "البديل تقبل",
+  "substitutionRefused": "البديل ما تقبلش",
+  "substitutionAutoApplied": "الوقت فات، البديل تقبل حسب القاعدة",
+  "substitutionAlreadyDecided": "البديل هذا تجاوب عليه قبل",
+  "substitutionPendingPill": "بديل يستنّى فيك",
+  "settingsNotifications": "التنبيهات",
+  "settingsNotificationsHint": "ليستة تبعثت، قضية بدات، بديل، قضية كملت",
+  "settingsNotificationsUnavailable": "التنبيهات مازالت موش مربوطة في النسخة هاذي",
+  "notificationsDenied": "التنبيهات مسكّرة في التليفون، تنجم تحلّها من الإعدادات",
+  "settingsSubstitutionDelay": "وقت الجواب على البديل",
+  "settingsSubstitutionDelayHint": "كان ما جاوبتش في الوقت، تتطبّق القاعدة اللي اخترتها للحاجة",
+  "delayOption": "{minutes, plural, =2{دقيقتين} few{{minutes} دقايق} other{{minutes} دقيقة}}",
+  "@delayOption": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "pushOpen": "شوف",
+  "pushListSentTitle": "ليستة جديدة",
+  "pushListSentBody": "{title} — من عند {name}",
+  "@pushListSentBody": {
+    "description": "Notification envoyée par le serveur (Edge Function notify).",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pushShoppingStartedTitle": "القضية بدات",
+  "pushShoppingStartedBody": "{name} في الحانوت توّا: {title}",
+  "@pushShoppingStartedBody": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pushSubstitutionTitle": "تحب بديل؟",
+  "pushSubstitutionBody": "ما فماش {item}. نجيبو {proposal}؟",
+  "@pushSubstitutionBody": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "proposal": {
+        "type": "String"
+      }
+    }
+  },
+  "pushShoppingDoneTitle": "القضية كملت",
+  "pushShoppingDoneBody": "{title} — يعطيكم الصحة! شوف الملخّص",
+  "@pushShoppingDoneBody": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "pushSomeone": "حد من الدار",
+  "genericError": "صار مشكل، عاود جرّب"
 }

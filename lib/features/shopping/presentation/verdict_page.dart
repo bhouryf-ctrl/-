@@ -8,7 +8,7 @@ import '../application/shopping_providers.dart';
 import '../domain/verdict.dart';
 
 /// Ce que l'acheteur décide après le verdict.
-enum VerdictAction { putInBasket, rescan, back }
+enum VerdictAction { putInBasket, propose, rescan, back }
 
 Color verdictColor(Verdict v) => switch (v) {
       Verdict.match => AppColors.green,
@@ -18,8 +18,11 @@ Color verdictColor(Verdict v) => switch (v) {
 
 /// Résultat du scan en plein écran : couleur, icône, texte, son et vibration (F06).
 class VerdictPage extends ConsumerStatefulWidget {
-  const VerdictPage({super.key, required this.outcome});
+  const VerdictPage({super.key, required this.outcome, this.canPropose = false});
   final ScanOutcome outcome;
+
+  /// Le produit scanné peut être proposé comme remplacement (F08).
+  final bool canPropose;
 
   @override
   ConsumerState<VerdictPage> createState() => _VerdictPageState();
@@ -93,11 +96,21 @@ class _VerdictPageState extends ConsumerState<VerdictPage> {
                 color: onColor,
                 onPressed: () => Navigator.of(context).pop(VerdictAction.putInBasket),
               ),
+            if (o.verdict != Verdict.match && widget.canPropose) ...[
+              _Action(
+                key: const Key('verdictPropose'),
+                label: t.verdictPropose,
+                filled: true,
+                color: onColor,
+                onPressed: () => Navigator.of(context).pop(VerdictAction.propose),
+              ),
+              const SizedBox(height: 10),
+            ],
             if (o.verdict != Verdict.match)
               _Action(
                 key: const Key('verdictRescan'),
                 label: t.verdictRescan,
-                filled: true,
+                filled: !widget.canPropose,
                 color: onColor,
                 onPressed: () => Navigator.of(context).pop(VerdictAction.rescan),
               ),

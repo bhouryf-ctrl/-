@@ -6,7 +6,9 @@ import 'package:alqadhiya/features/auth/data/auth_repository.dart';
 import 'package:alqadhiya/features/households/application/household_providers.dart';
 import 'package:alqadhiya/features/lists/application/lists_providers.dart';
 import 'package:alqadhiya/features/products/application/product_providers.dart';
+import 'package:alqadhiya/features/notifications/application/push_providers.dart';
 import 'package:alqadhiya/features/shopping/application/shopping_providers.dart';
+import 'package:alqadhiya/features/substitutions/application/substitution_providers.dart';
 import 'package:alqadhiya/features/voice/application/voice_providers.dart';
 import 'package:alqadhiya/l10n/gen/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -28,6 +30,9 @@ Widget appWith({
   FakeVerdictFeedback? feedback,
   FakeScreenAwake? awake,
   Stream<Uri>? links,
+  FakeSubstitutionsRepository? substitutions,
+  FakePushService? push,
+  FakePushTokenStore? tokens,
 }) =>
     ProviderScope(
       overrides: [
@@ -42,6 +47,10 @@ Widget appWith({
         barcodeScannerProvider.overrideWithValue((_) async => (scans?.isEmpty ?? true) ? null : scans!.removeAt(0)),
         verdictFeedbackProvider.overrideWithValue(feedback ?? FakeVerdictFeedback()),
         screenAwakeProvider.overrideWithValue(awake ?? FakeScreenAwake()),
+        substitutionsRepositoryProvider
+            .overrideWithValue(substitutions ?? FakeSubstitutionsRepository(lists ?? FakeListsRepository())),
+        if (push != null) pushServiceProvider.overrideWithValue(push),
+        pushTokenStoreProvider.overrideWithValue(tokens ?? FakePushTokenStore()),
       ],
       child: const AlQadhiyaApp(),
     );

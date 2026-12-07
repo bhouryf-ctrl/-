@@ -45,7 +45,15 @@ abstract interface class HouseholdRepository {
   Future<String> createHousehold(String name);
   Future<Invitation> createInvitation();
   Future<String> acceptInvitation(String code);
+
+  /// Délai de réponse à un remplacement, en minutes (2, 5, 10 ou 15).
+  Future<int> substitutionDelay(String householdId);
+  Future<void> setSubstitutionDelay(String householdId, int minutes);
 }
+
+/// Délais proposés dans les réglages ; 5 minutes par défaut.
+const substitutionDelays = [2, 5, 10, 15];
+const defaultSubstitutionDelay = 5;
 
 class SupabaseHouseholdRepository implements HouseholdRepository {
   SupabaseHouseholdRepository(this._db);
@@ -73,6 +81,20 @@ class SupabaseHouseholdRepository implements HouseholdRepository {
   @override
   Future<String> acceptInvitation(String code) =>
       _rpc<String>('accept_invitation', {'p_code': code});
+
+  @override
+  Future<int> substitutionDelay(String householdId) async {
+    final row = await _db
+        .from('households')
+        .select('substitution_delay_minutes')
+        .eq('id', householdId)
+        .maybeSingle();
+    return (row?['substitution_delay_minutes'] as num?)?.toInt() ?? defaultSubstitutionDelay;
+  }
+
+  @override
+  Future<void> setSubstitutionDelay(String householdId, int minutes) =>
+      _db.from('households').update({'substitution_delay_minutes': minutes}).eq('id', householdId);
 
   Future<T> _rpc<T>(String fn, Map<String, dynamic>? params) async {
     try {

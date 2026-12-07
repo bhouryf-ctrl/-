@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
+import 'features/notifications/presentation/push_listener.dart';
 import 'l10n/gen/app_localizations.dart';
 
 /// Langue unique de l'application : tunisien, alphabet arabe.
@@ -30,6 +31,7 @@ class AlQadhiyaApp extends ConsumerWidget {
         GlobalCupertinoLocalizations.delegate,
       ],
       routerConfig: ref.watch(routerProvider),
+      builder: (context, child) => PushListener(child: child ?? const SizedBox.shrink()),
     );
   }
 }

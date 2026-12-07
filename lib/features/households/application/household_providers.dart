@@ -38,3 +38,10 @@ class PendingInviteCode extends Notifier<String?> {
 
 final pendingInviteCodeProvider =
     NotifierProvider<PendingInviteCode, String?>(PendingInviteCode.new);
+
+/// Délai de réponse aux remplacements du foyer (F09).
+final substitutionDelayProvider = FutureProvider<int>((ref) async {
+  final householdId = await ref.watch(householdIdProvider.future);
+  if (householdId == null) return defaultSubstitutionDelay;
+  return ref.watch(householdRepositoryProvider).substitutionDelay(householdId);
+});

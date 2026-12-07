@@ -1254,6 +1254,258 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'رجوع للّيستات'**
   String get recapBackToLists;
+
+  /// No description provided for @sendList.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابعث الليستة'**
+  String get sendList;
+
+  /// No description provided for @listSentSnack.
+  ///
+  /// In ar, this message translates to:
+  /// **'الليستة تبعثت'**
+  String get listSentSnack;
+
+  /// No description provided for @verdictPropose.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابعثها كبديل'**
+  String get verdictPropose;
+
+  /// No description provided for @substitutionSent.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعثنا البديل، نستنّاو الجواب'**
+  String get substitutionSent;
+
+  /// No description provided for @substitutionWaiting.
+  ///
+  /// In ar, this message translates to:
+  /// **'تستنّى في الجواب'**
+  String get substitutionWaiting;
+
+  /// No description provided for @detailPropose.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقترح بديل'**
+  String get detailPropose;
+
+  /// No description provided for @proposeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقترح بديل'**
+  String get proposeTitle;
+
+  /// No description provided for @proposeHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'شنوّة لقيت في عوض {item}؟'**
+  String proposeHint(String item);
+
+  /// No description provided for @proposeLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'البديل'**
+  String get proposeLabel;
+
+  /// No description provided for @proposeAddPhoto.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوّرو'**
+  String get proposeAddPhoto;
+
+  /// No description provided for @proposeChangePhoto.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدّل التصويرة'**
+  String get proposeChangePhoto;
+
+  /// No description provided for @proposeSend.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابعث'**
+  String get proposeSend;
+
+  /// No description provided for @substitutionTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'بديل'**
+  String get substitutionTitle;
+
+  /// No description provided for @substitutionAsked.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللي في الليستة'**
+  String get substitutionAsked;
+
+  /// No description provided for @substitutionProposed.
+  ///
+  /// In ar, this message translates to:
+  /// **'البديل المقترح'**
+  String get substitutionProposed;
+
+  /// No description provided for @substitutionAccept.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيه، خوذها'**
+  String get substitutionAccept;
+
+  /// No description provided for @substitutionRefuse.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا، خلّيها'**
+  String get substitutionRefuse;
+
+  /// No description provided for @substitutionTimeLeft.
+  ///
+  /// In ar, this message translates to:
+  /// **'{minutes, plural, =0{أقل من دقيقة باش تجاوب} =1{باقي دقيقة باش تجاوب} =2{باقي دقيقتين باش تجاوب} few{باقي {minutes} دقايق باش تجاوب} other{باقي {minutes} دقيقة باش تجاوب}}'**
+  String substitutionTimeLeft(int minutes);
+
+  /// No description provided for @substitutionRuleHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'كان ما جاوبتش: {rule}'**
+  String substitutionRuleHint(String rule);
+
+  /// No description provided for @substitutionAccepted.
+  ///
+  /// In ar, this message translates to:
+  /// **'البديل تقبل'**
+  String get substitutionAccepted;
+
+  /// No description provided for @substitutionRefused.
+  ///
+  /// In ar, this message translates to:
+  /// **'البديل ما تقبلش'**
+  String get substitutionRefused;
+
+  /// No description provided for @substitutionAutoApplied.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوقت فات، البديل تقبل حسب القاعدة'**
+  String get substitutionAutoApplied;
+
+  /// No description provided for @substitutionAlreadyDecided.
+  ///
+  /// In ar, this message translates to:
+  /// **'البديل هذا تجاوب عليه قبل'**
+  String get substitutionAlreadyDecided;
+
+  /// No description provided for @substitutionPendingPill.
+  ///
+  /// In ar, this message translates to:
+  /// **'بديل يستنّى فيك'**
+  String get substitutionPendingPill;
+
+  /// No description provided for @settingsNotifications.
+  ///
+  /// In ar, this message translates to:
+  /// **'التنبيهات'**
+  String get settingsNotifications;
+
+  /// No description provided for @settingsNotificationsHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليستة تبعثت، قضية بدات، بديل، قضية كملت'**
+  String get settingsNotificationsHint;
+
+  /// No description provided for @settingsNotificationsUnavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'التنبيهات مازالت موش مربوطة في النسخة هاذي'**
+  String get settingsNotificationsUnavailable;
+
+  /// No description provided for @notificationsDenied.
+  ///
+  /// In ar, this message translates to:
+  /// **'التنبيهات مسكّرة في التليفون، تنجم تحلّها من الإعدادات'**
+  String get notificationsDenied;
+
+  /// No description provided for @settingsSubstitutionDelay.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقت الجواب على البديل'**
+  String get settingsSubstitutionDelay;
+
+  /// No description provided for @settingsSubstitutionDelayHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'كان ما جاوبتش في الوقت، تتطبّق القاعدة اللي اخترتها للحاجة'**
+  String get settingsSubstitutionDelayHint;
+
+  /// No description provided for @delayOption.
+  ///
+  /// In ar, this message translates to:
+  /// **'{minutes, plural, =2{دقيقتين} few{{minutes} دقايق} other{{minutes} دقيقة}}'**
+  String delayOption(int minutes);
+
+  /// No description provided for @pushOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'شوف'**
+  String get pushOpen;
+
+  /// No description provided for @pushListSentTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليستة جديدة'**
+  String get pushListSentTitle;
+
+  /// Notification envoyée par le serveur (Edge Function notify).
+  ///
+  /// In ar, this message translates to:
+  /// **'{title} — من عند {name}'**
+  String pushListSentBody(String title, String name);
+
+  /// No description provided for @pushShoppingStartedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'القضية بدات'**
+  String get pushShoppingStartedTitle;
+
+  /// No description provided for @pushShoppingStartedBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} في الحانوت توّا: {title}'**
+  String pushShoppingStartedBody(String title, String name);
+
+  /// No description provided for @pushSubstitutionTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحب بديل؟'**
+  String get pushSubstitutionTitle;
+
+  /// No description provided for @pushSubstitutionBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما فماش {item}. نجيبو {proposal}؟'**
+  String pushSubstitutionBody(String item, String proposal);
+
+  /// No description provided for @pushShoppingDoneTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'القضية كملت'**
+  String get pushShoppingDoneTitle;
+
+  /// No description provided for @pushShoppingDoneBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'{title} — يعطيكم الصحة! شوف الملخّص'**
+  String pushShoppingDoneBody(String title);
+
+  /// No description provided for @pushSomeone.
+  ///
+  /// In ar, this message translates to:
+  /// **'حد من الدار'**
+  String get pushSomeone;
+
+  /// No description provided for @genericError.
+  ///
+  /// In ar, this message translates to:
+  /// **'صار مشكل، عاود جرّب'**
+  String get genericError;
 }
 
 class _AppLocalizationsDelegate

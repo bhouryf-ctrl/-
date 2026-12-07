@@ -3,7 +3,7 @@
 Application de courses partagées pour les couples — Flutter (iOS et Android), Supabase en région UE.
 La spécification complète est dans [`SPEC.md`](SPEC.md).
 
-## État : phases 1 à 5
+## État : phases 1 à 6
 
 - Projet Flutter, bundle `tn.alqadhiya.app`, nom affiché « القضية ».
 - Interface en tunisien (derja), alphabet arabe, de droite à gauche, police Readex Pro embarquée.
@@ -23,18 +23,24 @@ La spécification complète est dans [`SPEC.md`](SPEC.md).
   unité en gros (F16). Scan de vérification (F06) : vert « هي هي! », orange « قريبة » (même marque,
   autre format ou variante), rouge « منتوج آخر », avec son et vibration. Articles sans code-barres :
   photo de référence et critères, coche à la main (F07). Fin des courses → récapitulatif.
+- Phase 6 : bouton « ابعث الليستة ». En rayon, un produit orange ou rouge s'envoie comme « بديل »
+  (ou une proposition à la main, avec photo, depuis la fiche) (F08). Le demandeur répond en un geste
+  « إيه، خوذها » / « لا، خلّيها ». Sans réponse dans le délai du foyer (2, 5, 10 ou 15 min, 5 par
+  défaut), le serveur applique la règle de l'article toutes les minutes (F09). Notifications push
+  Firebase (F10) : liste envoyée, courses commencées, remplacement demandé, courses terminées.
 - Logo : koffa « Sticker pop », nom en Rakkas, fond blanc (`design/logo/`, `assets/brand/`).
 
 ## Lancer sur ton téléphone
 
 ```bash
 flutter pub get
-flutter run \
-  --dart-define=SUPABASE_URL=https://<ton-projet>.supabase.co \
-  --dart-define=SUPABASE_PUBLISHABLE_KEY=<clé publique>
+cp config/firebase.example.json config/firebase.json   # puis remplis les valeurs
+flutter run --dart-define-from-file=config/firebase.json
 ```
 
-Sans ces deux valeurs, l'application démarre quand même : la connexion affiche
+`config/firebase.json` contient seulement des valeurs publiques (URL et clé publique Supabase,
+identifiants Firebase) ; il n'est pas versionné. Sans les valeurs Firebase, tout marche sauf les
+notifications. Sans les valeurs Supabase, l'application démarre quand même : la connexion affiche
 « التطبيق مازال موش مربوط بالسرفور ».
 
 ## Brancher Supabase
@@ -52,11 +58,35 @@ Sans ces deux valeurs, l'application démarre quand même : la connexion affiche
    puis `supabase functions deploy parse-voice`. Google passe par `eu-speech.googleapis.com` ;
    pour OpenAI avec résidence des données UE, ajoute `OPENAI_BASE_URL=https://eu.api.openai.com/v1`.
 
+8. Remplacements : rien à faire si l'extension `pg_cron` est disponible (la migration planifie
+   `apply_expired_substitutions()` chaque minute). Sinon : Database → Extensions → active `pg_cron`,
+   puis relance la dernière migration.
+
+## Brancher les notifications (Firebase)
+
+1. Crée un projet sur console.firebase.google.com, puis ajoute une app Android
+   (`tn.alqadhiya.app`) et une app iOS (même identifiant).
+2. Recopie dans `config/firebase.json` les valeurs de `google-services.json` et de
+   `GoogleService-Info.plist` (voir `config/firebase.example.json`). Pas besoin de mettre ces
+   fichiers dans le projet.
+3. iOS : dans Apple Developer, crée une clé APNs (.p8) et ajoute-la dans Firebase → Paramètres du
+   projet → Cloud Messaging. Dans Xcode, vérifie que la capability « Push Notifications » est bien
+   là (le fichier `Runner.entitlements` est déjà dans le projet). Les notifications iOS ne marchent
+   que sur un vrai iPhone.
+4. Firebase → Paramètres du projet → Comptes de service → « Générer une nouvelle clé privée ».
+   Puis, sans jamais mettre ce fichier dans l'app :
+   `supabase secrets set FCM_SERVICE_ACCOUNT="$(cat compte-de-service.json)" NOTIFY_WEBHOOK_SECRET=<un long mot de passe au hasard>`
+   et `supabase functions deploy notify --no-verify-jwt`.
+5. Supabase → Database → Webhooks → nouveau webhook sur la table `notification_events`,
+   événement **Insert**, type HTTP Request en POST vers
+   `https://<ton-projet>.supabase.co/functions/v1/notify`, avec l'en-tête
+   `x-notify-secret: <le même mot de passe>`.
+
 ## Vérifications
 
 ```bash
 flutter analyze
 flutter test
-supabase/tests/run_local.sh   # migrations + scénarios RLS sur un Postgres 16 local (9 refus attendus)
-cd supabase/functions && deno test tests/   # Edge Functions lookup-product et parse-voice
+supabase/tests/run_local.sh   # migrations + scénarios RLS sur un Postgres 16 local (16 refus attendus)
+cd supabase/functions && deno test tests/   # Edge Functions lookup-product, parse-voice et notify
 ```

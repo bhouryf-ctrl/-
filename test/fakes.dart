@@ -8,6 +8,10 @@ import 'package:alqadhiya/features/lists/domain/models.dart';
 import 'package:alqadhiya/features/products/data/product_lookup_repository.dart';
 import 'package:alqadhiya/features/shopping/application/shopping_providers.dart';
 import 'package:alqadhiya/features/shopping/domain/verdict.dart';
+import 'package:alqadhiya/features/notifications/data/push_service.dart';
+import 'package:alqadhiya/features/notifications/data/push_token_store.dart';
+import 'package:alqadhiya/features/substitutions/data/substitutions_repository.dart';
+import 'package:alqadhiya/features/substitutions/domain/substitution.dart';
 import 'package:alqadhiya/features/voice/data/voice_recorder.dart';
 import 'package:alqadhiya/features/voice/data/voice_repository.dart';
 
@@ -58,6 +62,14 @@ class FakeHouseholdRepository implements HouseholdRepository {
   @override
   Future<Invitation> createInvitation() async =>
       Invitation(code: 'XYZW2345', expiresAt: DateTime.utc(2026, 12, 14));
+
+  int delay = 5;
+
+  @override
+  Future<int> substitutionDelay(String householdId) async => delay;
+
+  @override
+  Future<void> setSubstitutionDelay(String householdId, int minutes) async => delay = minutes;
 
   @override
   Future<String> acceptInvitation(String code) async {
@@ -260,4 +272,110 @@ class FakeScreenAwake implements ScreenAwake {
   bool on = false;
   @override
   Future<void> keepOn(bool value) async => on = value;
+}
+
+/// Imite le serveur : échéance selon le délai du foyer, décision qui met l'article à jour.
+class FakeSubstitutionsRepository implements SubstitutionsRepository {
+  FakeSubstitutionsRepository(this.lists, {this.delayMinutes = 5});
+  final FakeListsRepository lists;
+  final int delayMinutes;
+  final subs = <Substitution>[];
+  final _ctrl = StreamController<void>.broadcast();
+  int _seq = 0;
+
+  @override
+  Stream<List<Substitution>> watchForList(String listId) async* {
+    List<Substitution> mine() => subs.where((s) => s.listId == listId).toList();
+    yield mine();
+    await for (final _ in _ctrl.stream) {
+      yield mine();
+    }
+  }
+
+  @override
+  Future<void> propose(SubstitutionProposal p) async {
+    if (subs.any((s) => s.itemId == p.itemId && s.isPending)) {
+      throw const SubstitutionFailure(SubstitutionFailureKind.alreadyPending);
+    }
+    final item = lists.items.firstWhere((i) => i.id == p.itemId);
+    final now = DateTime.now();
+    subs.add(Substitution(
+      id: 's${++_seq}',
+      itemId: p.itemId,
+      listId: item.listId,
+      productId: p.productId,
+      label: p.label,
+      brand: p.brand,
+      photo: p.photo,
+      status: SubstitutionStatus.pending,
+      createdAt: now,
+      expiresAt: now.add(Duration(minutes: delayMinutes)),
+    ));
+    _ctrl.add(null);
+  }
+
+  void _set(String id, SubstitutionStatus status) {
+    final i = subs.indexWhere((s) => s.id == id);
+    final s = subs[i];
+    subs[i] = Substitution(
+      id: s.id, itemId: s.itemId, listId: s.listId, productId: s.productId, label: s.label, brand: s.brand,
+      photo: s.photo, status: status, createdAt: s.createdAt, expiresAt: s.expiresAt, decidedAt: DateTime.now(),
+    );
+    _ctrl.add(null);
+  }
+
+  @override
+  Future<void> decide(String substitutionId, {required bool accept}) async {
+    final s = subs.firstWhere((x) => x.id == substitutionId);
+    if (!s.isPending) throw const SubstitutionFailure(SubstitutionFailureKind.alreadyDecided);
+    _set(substitutionId, accept ? SubstitutionStatus.accepted : SubstitutionStatus.refused);
+    await lists.setItemStatus(s.itemId, accept ? ItemStatus.substituted : ItemStatus.pending);
+  }
+
+  /// La règle « كيف ما تشوف » passe à l'échéance (fait par pg_cron sur le serveur).
+  Future<void> autoApply(String substitutionId) async {
+    final s = subs.firstWhere((x) => x.id == substitutionId);
+    _set(substitutionId, SubstitutionStatus.autoApplied);
+    await lists.setItemStatus(s.itemId, ItemStatus.substituted);
+  }
+}
+
+class FakePushService implements PushService {
+  FakePushService({this.permission = PushPermission.granted, this.initialNotice});
+  PushPermission permission;
+  PushNotice? initialNotice;
+  String deviceToken = 'tok-1';
+  int permissionRequests = 0;
+  bool deleted = false;
+  final foregroundCtrl = StreamController<PushNotice>.broadcast();
+  final openedCtrl = StreamController<PushNotice>.broadcast();
+  final refreshCtrl = StreamController<String>.broadcast();
+
+  @override
+  bool get available => true;
+  @override
+  Future<PushPermission> requestPermission() async {
+    permissionRequests++;
+    return permission;
+  }
+
+  @override
+  Future<String?> token() async => deviceToken;
+  @override
+  Stream<String> get tokenRefresh => refreshCtrl.stream;
+  @override
+  Stream<PushNotice> get foreground => foregroundCtrl.stream;
+  @override
+  Stream<PushNotice> get opened => openedCtrl.stream;
+  @override
+  Future<PushNotice?> initial() async => initialNotice;
+  @override
+  Future<void> deleteToken() async => deleted = true;
+}
+
+class FakePushTokenStore implements PushTokenStore {
+  final saved = <String?>[];
+  String? get current => saved.isEmpty ? null : saved.last;
+  @override
+  Future<void> save(String? token) async => saved.add(token);
 }

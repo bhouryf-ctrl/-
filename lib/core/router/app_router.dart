@@ -17,6 +17,7 @@ import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/voice/presentation/voice_screen.dart';
 import '../../features/shopping/presentation/recap_screen.dart';
 import '../../features/shopping/presentation/shopping_screen.dart';
+import '../../features/substitutions/presentation/substitution_screen.dart';
 
 abstract final class Routes {
   static const signIn = '/sign-in';
@@ -30,6 +31,7 @@ abstract final class Routes {
   static String voice(String listId) => '/lists/$listId/voice';
   static String shopping(String listId) => '/lists/$listId/shopping';
   static String recap(String listId) => '/lists/$listId/recap';
+  static String substitution(String listId, String subId) => '/lists/$listId/substitutions/$subId';
   static String item(String listId, String itemId) => '/lists/$listId/items/$itemId';
 }
 
@@ -103,6 +105,13 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: 'recap',
                 builder: (_, s) => RecapScreen(listId: s.pathParameters['listId']!),
+              ),
+              GoRoute(
+                path: 'substitutions/:subId',
+                builder: (_, s) => SubstitutionScreen(
+                  listId: s.pathParameters['listId']!,
+                  substitutionId: s.pathParameters['subId']!,
+                ),
               ),
               GoRoute(
                 path: 'voice',

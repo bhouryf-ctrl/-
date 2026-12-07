@@ -85,3 +85,88 @@ insert into products (household_id, name, source) values (my_household_id(), 'we
 select 'a1 voit les fiches 6194002410107: ' || count(*) from products where barcode = '6194002410107';
 set request.jwt.claim.sub = '33333333-3333-3333-3333-333333333333';
 select 'b1 voit les fiches 6194002410107: ' || count(*) from products where barcode = '6194002410107';
+
+\echo '== remplacements et notifications (phase 6)'
+reset role;
+update profiles set display_name = 'Amel' where id = '11111111-1111-1111-1111-111111111111';
+insert into products (household_id, name, brand, source)
+  select household_id, 'ماء 0.5', 'Safia', 'manual' from profiles where id = '11111111-1111-1111-1111-111111111111';
+-- a1 (demandeur) crée deux articles ; a2 fera les courses.
+set role authenticated;
+set request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
+update households set substitution_delay_minutes = 2;
+select 'délai 7 min refusé:';
+update households set substitution_delay_minutes = 7;
+insert into list_items (list_id, label, created_by, substitution_rule, product_id)
+  select l.id, 'Safia 1.5', auth.uid(), 'same_brand', p.id from shopping_lists l, products p
+  where p.name = 'ماء' and p.source = 'manual';
+insert into list_items (list_id, label, created_by, substitution_rule)
+  select l.id, 'Yaourt', auth.uid(), 'none' from shopping_lists l;
+insert into list_items (list_id, label, created_by, substitution_rule)
+  select l.id, 'Pain', auth.uid(), 'shopper_choice' from shopping_lists l;
+update shopping_lists set status = 'sent';
+set request.jwt.claim.sub = '22222222-2222-2222-2222-222222222222';
+update shopping_lists set status = 'shopping', shopper_id = auth.uid();
+
+\echo '-- a2 propose trois remplacements'
+insert into substitutions (item_id, proposed_product_id, proposed_label, status)
+  select i.id, p.id, 'Safia 0.5', 'accepted' from list_items i, products p
+  where i.label = 'Safia 1.5' and p.name = 'ماء 0.5';
+insert into substitutions (item_id, proposed_label)
+  select id, 'Yaourt Délice' from list_items where label = 'Yaourt';
+insert into substitutions (item_id, proposed_label)
+  select id, 'Pain complet' from list_items where label = 'Pain';
+select 'statut forcé par le serveur: ' || string_agg(distinct status, ',') from substitutions;
+select 'liste recopiée: ' || bool_and(list_id is not null) from substitutions;
+select 'marque lue du produit: ' || proposed_brand from substitutions where proposed_label = 'Safia 0.5';
+select 'échéance 2 min: ' || bool_and(expires_at - created_at = interval '2 minutes') from substitutions;
+select 'deuxième proposition en attente refusée:';
+insert into substitutions (item_id, proposed_label) select id, 'x' from list_items where label = 'Pain';
+select 'a2 modifie une proposition directement:';
+update substitutions set status = 'accepted';
+
+\echo '-- b1 ne voit ni ne décide'
+set request.jwt.claim.sub = '33333333-3333-3333-3333-333333333333';
+select 'b1 voit propositions: ' || count(*) from substitutions;
+select decide_substitution((select id from substitutions limit 1), true);
+
+\echo '-- a1 refuse le yaourt'
+reset role;
+select id as yaourt_sub from substitutions where proposed_label = 'Yaourt Délice' \gset
+set role authenticated;
+set request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
+select 'décision: ' || decide_substitution(:'yaourt_sub', false);
+select 'yaourt: ' || status from list_items where label = 'Yaourt';
+select 'deuxième décision:';
+select decide_substitution(:'yaourt_sub', true);
+
+\echo '-- échéance dépassée : la règle s''applique'
+reset role;
+update substitutions set expires_at = now() - interval '1 second' where status = 'pending';
+select 'appliquées: ' || apply_expired_substitutions();
+select label || ': ' || i.status || ' / ' || s.status from list_items i join substitutions s on s.item_id = i.id
+  where i.label in ('Safia 1.5', 'Pain') order by label;
+-- Même marque mais l'article n'a pas de marque → refusée.
+set role authenticated;
+set request.jwt.claim.sub = '22222222-2222-2222-2222-222222222222';
+update list_items set status = 'pending' where label = 'Yaourt';
+update list_items set substitution_rule = 'same_brand' where label = 'Yaourt';
+insert into substitutions (item_id, proposed_label, proposed_brand) select id, 'Yaourt', 'Délice' from list_items where label = 'Yaourt';
+reset role;
+update substitutions set expires_at = now() - interval '1 second' where status = 'pending';
+select 'appliquées: ' || apply_expired_substitutions();
+select 'yaourt sans marque: ' || status from list_items where label = 'Yaourt';
+set role authenticated;
+select 'a2 lance la règle lui-même:';
+select apply_expired_substitutions();
+
+\echo '-- fin des courses et événements'
+update shopping_lists set status = 'done';
+reset role;
+select kind || ' → ' || (select string_agg(left(r::text, 2), ',') from unnest(recipients) r)
+  || ' (par ' || left(actor_id::text, 2) || ')'
+  from notification_events order by created_at, kind;
+set role authenticated;
+set request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
+select 'a1 lit les événements:';
+select count(*) from notification_events;

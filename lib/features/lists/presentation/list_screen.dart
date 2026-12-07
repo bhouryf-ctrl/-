@@ -14,6 +14,9 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/sticker.dart';
 import '../../products/presentation/add_item_flow.dart';
 import '../../products/presentation/product_widgets.dart';
+import '../../substitutions/application/substitution_providers.dart';
+import '../../substitutions/domain/substitution.dart';
+import '../../substitutions/presentation/substitution_widgets.dart';
 
 /// Liste côté demandeur : articles groupés par catégorie, en temps réel.
 class ListScreen extends ConsumerWidget {
@@ -43,6 +46,14 @@ class ListScreen extends ConsumerWidget {
       if (context.mounted) context.push(Routes.shopping(listId));
     }
     final categories = ref.watch(categoriesProvider).value ?? const <Category>[];
+    final subs = ref.watch(latestSubstitutionsProvider(listId));
+
+    Future<void> sendList() async {
+      await ref.read(listsRepositoryProvider).setListStatus(listId, ListStatus.sent);
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.listSentSnack)));
+      }
+    }
 
     return Scaffold(
       appBar: AppBar(
@@ -86,8 +97,22 @@ class ListScreen extends ConsumerWidget {
                   ]),
                 ),
                 for (final item in catItems)
-                  Padding(padding: const EdgeInsets.only(bottom: 12), child: _ItemTile(item: item)),
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: _ItemTile(item: item, substitution: subs[item.id]),
+                  ),
               ],
+              if (status == ListStatus.draft)
+                Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: FilledButton.icon(
+                    key: const Key('sendList'),
+                    style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+                    onPressed: sendList,
+                    icon: const Icon(Icons.send_rounded),
+                    label: Text(t.sendList),
+                  ),
+                ),
             ],
           );
         },
@@ -103,8 +128,9 @@ class ListScreen extends ConsumerWidget {
 }
 
 class _ItemTile extends ConsumerWidget {
-  const _ItemTile({required this.item});
+  const _ItemTile({required this.item, this.substitution});
   final ListItem item;
+  final Substitution? substitution;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -146,6 +172,16 @@ class _ItemTile extends ConsumerWidget {
               if (details.isNotEmpty)
                 Text(details, style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant)),
+              if (substitution != null && substitution!.status != SubstitutionStatus.refused)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: InkWell(
+                    key: Key('subPill-${item.id}'),
+                    borderRadius: BorderRadius.circular(99),
+                    onTap: () => context.push(Routes.substitution(item.listId, substitution!.id)),
+                    child: SubstitutionPill(substitution: substitution!, forRequester: true),
+                  ),
+                ),
             ]),
           ),
           if (item.photoPath != null)

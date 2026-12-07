@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -12,6 +13,11 @@ import '../../lists/domain/models.dart';
 import '../../lists/presentation/labels.dart';
 import '../../products/application/product_providers.dart';
 import '../../products/presentation/product_widgets.dart';
+import '../../households/application/household_providers.dart';
+import '../../substitutions/application/substitution_providers.dart';
+import '../../substitutions/data/substitutions_repository.dart';
+import '../../substitutions/domain/substitution.dart';
+import '../../substitutions/presentation/substitution_widgets.dart';
 import '../application/shopping_providers.dart';
 import '../domain/verdict.dart';
 import 'verdict_page.dart';
@@ -75,6 +81,7 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
     final itemsValue = ref.watch(listItemsProvider(widget.listId));
     final items = itemsValue.value ?? const <ListItem>[];
     final remaining = items.where((i) => i.status == ItemStatus.pending).length;
+    final subs = ref.watch(latestSubstitutionsProvider(widget.listId));
 
     return Scaffold(
       appBar: AppBar(
@@ -120,7 +127,7 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
                 ])
                   Padding(
                     padding: const EdgeInsets.only(bottom: 12),
-                    child: _ShopTile(item: item, onOpen: () => _openItem(item)),
+                    child: _ShopTile(item: item, substitution: subs[item.id], onOpen: () => _openItem(item)),
                   ),
               ],
             ],
@@ -203,14 +210,49 @@ Future<void> runVerificationScan(BuildContext context, WidgetRef ref, {required 
           .catchError((Object _) {});
     }
     if (!context.mounted) return;
+    final target0 = outcome.item;
+    final canPropose = target0 != null &&
+        target0.status == ItemStatus.pending &&
+        scanned != null &&
+        !(ref.read(latestSubstitutionsProvider(listId))[target0.id]?.isPending ?? false);
     final action = await navigator.push<VerdictAction>(
-      MaterialPageRoute(fullscreenDialog: true, builder: (_) => VerdictPage(outcome: outcome)),
+      MaterialPageRoute(
+        fullscreenDialog: true,
+        builder: (_) => VerdictPage(outcome: outcome, canPropose: canPropose),
+      ),
     );
     if (action == VerdictAction.putInBasket && outcome.item?.id != null) {
       await repo.setItemStatus(outcome.item!.id!, ItemStatus.found);
     }
+    if (action == VerdictAction.propose && canPropose && context.mounted) {
+      await sendProposal(
+        context,
+        ref,
+        SubstitutionProposal(
+          itemId: target0.id!,
+          label: scanned.describe(),
+          productId: scanned.id,
+          brand: scanned.brand,
+          photo: scanned.imageUrl,
+        ),
+      );
+    }
     if (action != VerdictAction.rescan) return;
   }
+}
+
+/// Envoie une proposition de remplacement et le dit gentiment à l'acheteur.
+Future<void> sendProposal(BuildContext context, WidgetRef ref, SubstitutionProposal p) async {
+  final t = AppLocalizations.of(context);
+  final messenger = ScaffoldMessenger.of(context);
+  String text;
+  try {
+    await ref.read(substitutionsRepositoryProvider).propose(p);
+    text = t.substitutionSent;
+  } on SubstitutionFailure catch (e) {
+    text = e.kind == SubstitutionFailureKind.alreadyPending ? t.substitutionWaiting : t.genericError;
+  }
+  messenger.showSnackBar(SnackBar(content: Text(text)));
 }
 
 /// Photo de référence de l'article : sa propre photo, sinon celle du produit.
@@ -232,8 +274,9 @@ class ItemPhoto extends ConsumerWidget {
 }
 
 class _ShopTile extends ConsumerWidget {
-  const _ShopTile({required this.item, required this.onOpen});
+  const _ShopTile({required this.item, required this.onOpen, this.substitution});
   final ListItem item;
+  final Substitution? substitution;
   final VoidCallback onOpen;
 
   @override
@@ -269,6 +312,11 @@ class _ShopTile extends ConsumerWidget {
                 Padding(
                   padding: const EdgeInsets.only(top: 4),
                   child: Pill(label: t.itemStatusMissing, color: AppColors.coral),
+                )
+              else if (substitution != null && substitution!.status != SubstitutionStatus.refused)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: SubstitutionPill(substitution: substitution!),
                 ),
             ]),
           ),
@@ -321,6 +369,8 @@ class ItemDetailSheet extends ConsumerWidget {
     final theme = Theme.of(context);
     final item = ref.watch(listItemsProvider(listId)).value?.where((i) => i.id == itemId).firstOrNull;
     if (item == null) return const SizedBox(height: 200);
+    final sub = ref.watch(latestSubstitutionsProvider(listId))[itemId];
+    final waiting = sub?.isPending ?? false;
     final details = productDetailsLine(item.product);
     final repo = ref.read(listsRepositoryProvider);
     Future<void> set(ItemStatus s) async {
@@ -366,6 +416,33 @@ class ItemDetailSheet extends ConsumerWidget {
             ),
             const SizedBox(height: 10),
           ],
+          if (sub != null && sub.status != SubstitutionStatus.refused) ...[
+            Row(children: [
+              SubstitutionPill(substitution: sub),
+              const SizedBox(width: 8),
+              Expanded(child: Text(sub.label, style: theme.textTheme.bodyMedium)),
+            ]),
+            const SizedBox(height: 12),
+          ],
+          if (item.status == ItemStatus.pending && !waiting) ...[
+            OutlinedButton.icon(
+              key: const Key('detailPropose'),
+              onPressed: () async {
+                final messengerContext = Navigator.of(context).context;
+                final proposal = await showDialog<SubstitutionProposal>(
+                  context: context,
+                  builder: (_) => ProposeDialog(item: item),
+                );
+                if (proposal != null && messengerContext.mounted) {
+                  if (context.mounted) Navigator.of(context).pop();
+                  if (messengerContext.mounted) await sendProposal(messengerContext, ref, proposal);
+                }
+              },
+              icon: const Icon(Icons.swap_horiz_rounded),
+              label: Text(t.detailPropose),
+            ),
+            const SizedBox(height: 10),
+          ],
           if (item.status == ItemStatus.pending) ...[
             FilledButton.icon(
               key: const Key('detailFound'),
@@ -388,6 +465,89 @@ class ItemDetailSheet extends ConsumerWidget {
             ),
         ]),
       ),
+    );
+  }
+}
+
+/// Proposition faite à la main depuis la fiche : un nom et, si on veut, une photo.
+class ProposeDialog extends ConsumerStatefulWidget {
+  const ProposeDialog({super.key, required this.item});
+  final ListItem item;
+
+  @override
+  ConsumerState<ProposeDialog> createState() => _ProposeDialogState();
+}
+
+class _ProposeDialogState extends ConsumerState<ProposeDialog> {
+  final _label = TextEditingController();
+  String? _photo;
+  bool _uploading = false;
+
+  @override
+  void dispose() {
+    _label.dispose();
+    super.dispose();
+  }
+
+  Future<void> _takePhoto() async {
+    final file = await ImagePicker().pickImage(source: ImageSource.camera, maxWidth: 1280, imageQuality: 80);
+    if (file == null) return;
+    final householdId = ref.read(householdIdProvider).value;
+    if (householdId == null) return;
+    setState(() => _uploading = true);
+    try {
+      final path = await ref.read(listsRepositoryProvider).uploadPhoto(householdId, await file.readAsBytes());
+      if (mounted) setState(() => _photo = path);
+    } catch (_) {
+      // Sans photo, la proposition reste possible.
+    } finally {
+      if (mounted) setState(() => _uploading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final ready = _label.text.trim().isNotEmpty && !_uploading;
+    return AlertDialog(
+      title: Text(t.proposeTitle),
+      content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text(t.proposeHint(widget.item.label)),
+        const SizedBox(height: 12),
+        TextField(
+          key: const Key('proposeLabel'),
+          controller: _label,
+          autofocus: true,
+          decoration: InputDecoration(labelText: t.proposeLabel),
+          onChanged: (_) => setState(() {}),
+        ),
+        const SizedBox(height: 12),
+        Row(children: [
+          if (_photo != null) ...[SubstitutionPhoto(photo: _photo, size: 56, radius: 10), const SizedBox(width: 10)],
+          TextButton.icon(
+            key: const Key('proposePhoto'),
+            onPressed: _uploading ? null : _takePhoto,
+            icon: _uploading
+                ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                : const Icon(Icons.photo_camera_outlined),
+            label: Text(_photo == null ? t.proposeAddPhoto : t.proposeChangePhoto),
+          ),
+        ]),
+      ]),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(t.cancel)),
+        FilledButton(
+          key: const Key('proposeSend'),
+          onPressed: ready
+              ? () => Navigator.of(context).pop(SubstitutionProposal(
+                    itemId: widget.item.id!,
+                    label: _label.text.trim(),
+                    photo: _photo,
+                  ))
+              : null,
+          child: Text(t.proposeSend),
+        ),
+      ],
     );
   }
 }
