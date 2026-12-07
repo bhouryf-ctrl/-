@@ -1,6 +1,6 @@
 # Publication sur l'App Store et Google Play
 
-Tout ce qu'il faut pour publier Al-Qadhiya. Les champs à compléter sont marqués **À REMPLIR**.
+Tout ce qu'il faut pour publier Al-Qadhiya. La politique de confidentialité est complète ; il reste à la mettre en ligne.
 
 | Fichier | Contenu |
 | --- | --- |
@@ -18,7 +18,7 @@ Réglages communs : catégorie **Shopping** (App Store : « Shopping » ; Google
 
 ## 1. Avant tout
 
-1. Remplir les **À REMPLIR** de `privacy/index.html` (responsable, adresse, e-mail, garanties de transfert hors UE, durée des sauvegardes Supabase, autorité de contrôle), puis l'héberger sur une adresse publique en HTTPS.
+1. Héberger `privacy/index.html` sur une adresse publique en HTTPS (par exemple GitHub Pages ou Netlify, gratuits).
 2. Pays de diffusion : **monde entier** (Play Console : « Pays/régions » → tous ; App Store Connect : « Prix et disponibilité » → tous les pays).
 3. Pour l'instant, deux comptes réels : Fares et sa femme, dans le même foyer, pour les tests sur téléphone. **Au moment d'envoyer en vérification**, Apple et Google demandent un identifiant et un mot de passe à utiliser : créer alors un compte dédié (e-mail et mot de passe, déjà dans un foyer avec une liste remplie) plutôt que de donner un compte personnel, et le noter dans « Informations pour la vérification » (Apple) et « Accès aux applications » (Google).
 4. Vérifier que Supabase (région UE) et Firebase sont branchés comme indiqué dans le README principal, et que les Edge Functions sont déployées avec leurs secrets.
@@ -58,13 +58,23 @@ flutter build ipa --release --dart-define-from-file=config/firebase.json
 
 4. Dans App Store Connect : créer l'app, remplir les fiches arabe et française, la confidentialité (`donnees.md`), l'URL de la politique, le compte de test, puis envoyer en vérification. Le chiffrement est déjà déclaré (`ITSAppUsesNonExemptEncryption = false`).
 
-## 4. Numéro de version
+## 4. Sauvegardes
+
+L'offre gratuite de Supabase ne garde aucune sauvegarde gérée. Pour ne pas perdre les données en cas d'erreur, faire de temps en temps une copie soi-même :
+
+```sh
+supabase db dump --linked -f sauvegarde-$(date +%F).sql
+```
+
+Si vous passez à l'offre Pro (sauvegardes de 7 jours), mettre à jour la section 5 de la politique de confidentialité.
+
+## 5. Numéro de version
 
 La version est dans `pubspec.yaml` : `version: 1.0.0+1` (nom visible + numéro de build). À chaque envoi sur un store, augmenter le numéro après le `+` (1.0.0+2, 1.0.0+3…), et le nom visible pour une nouvelle version publique (1.0.1+4…).
 
-## 5. Liste de vérification avant envoi
+## 6. Liste de vérification avant envoi
 
-- [ ] Politique de confidentialité remplie et en ligne
+- [ ] Politique de confidentialité en ligne
 - [ ] Compte de test créé, avec foyer et liste
 - [ ] Les deux téléphones reçoivent bien les notifications en version release
 - [ ] Connexion e-mail, Apple et Google testée en version release
