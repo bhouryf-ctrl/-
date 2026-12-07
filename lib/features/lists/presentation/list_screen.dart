@@ -37,7 +37,7 @@ class ListScreen extends ConsumerWidget {
           final groups = groupByCategory(items, categories);
           final order = [for (final c in categories) c.id];
           Color colorOf(Category? c) => c == null
-              ? const Color(0xFFDADADA)
+              ? AppColors.muted
               : AppColors.categoryPalette[order.indexOf(c.id) % AppColors.categoryPalette.length];
           return ListView(
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 120),
@@ -86,7 +86,7 @@ class _ItemTile extends ConsumerWidget {
       key: ValueKey(item.id),
       direction: DismissDirection.endToStart,
       background: Container(
-        decoration: BoxDecoration(color: AppColors.coral, borderRadius: BorderRadius.circular(22)),
+        decoration: BoxDecoration(color: AppColors.coral, borderRadius: BorderRadius.circular(20)),
         alignment: AlignmentDirectional.centerEnd,
         padding: const EdgeInsets.symmetric(horizontal: 24),
         child: const Icon(Icons.delete_outline, color: Colors.white),
@@ -97,8 +97,8 @@ class _ItemTile extends ConsumerWidget {
             .showSnackBar(SnackBar(content: Text(t.itemDeleted(item.label))));
       },
       child: StickerBox(
-        shadow: 3,
-        padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
+        shadow: 1,
+        padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
         onTap: () => context.push(Routes.item(item.listId, item.id!)),
         child: Row(children: [
           Expanded(
@@ -129,18 +129,15 @@ class _QuantityBubble extends StatelessWidget {
     return Container(
       constraints: const BoxConstraints(minWidth: 64),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: ShapeDecoration(
-        color: AppColors.straw,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: AppColors.ink, width: 1.8),
-        ),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.primaryContainer,
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Text(quantity, style: const TextStyle(fontFamily: AppTheme.display, fontWeight: FontWeight.w700,
-            fontSize: 18, height: 1.3, color: AppColors.ink)),
-        Text(unit, style: const TextStyle(fontFamily: AppTheme.body, fontWeight: FontWeight.w800,
-            fontSize: 13, height: 1, color: AppColors.ink)),
+        Text(quantity, style: TextStyle(fontFamily: AppTheme.font, fontWeight: FontWeight.w700,
+            fontSize: 17, height: 1.3, color: Theme.of(context).colorScheme.onPrimaryContainer)),
+        Text(unit, style: TextStyle(fontFamily: AppTheme.font, fontWeight: FontWeight.w500,
+            fontSize: 12, height: 1.1, color: Theme.of(context).colorScheme.onPrimaryContainer)),
       ]),
     );
   }

@@ -98,9 +98,10 @@ class _HouseholdScreenState extends ConsumerState<HouseholdScreen> {
             const SizedBox(height: 24),
             Form(
               key: _codeForm,
-              child: Card(
+              child: StickerBox(
+                padding: EdgeInsets.zero,
                 child: Padding(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(18),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                     Text(t.joinHouseholdTitle, style: theme.textTheme.titleLarge),
                     const SizedBox(height: 12),
@@ -131,9 +132,10 @@ class _HouseholdScreenState extends ConsumerState<HouseholdScreen> {
             const SizedBox(height: 16),
             Form(
               key: _nameForm,
-              child: Card(
+              child: StickerBox(
+                padding: EdgeInsets.zero,
                 child: Padding(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(18),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                     Text(t.createHouseholdTitle, style: theme.textTheme.titleLarge),
                     const SizedBox(height: 12),

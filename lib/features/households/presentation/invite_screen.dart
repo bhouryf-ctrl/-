@@ -54,7 +54,7 @@ class InviteScreen extends ConsumerWidget {
                 key: const Key('inviteCodeText'),
                 textAlign: TextAlign.center,
                 textDirection: TextDirection.ltr,
-                style: theme.textTheme.headlineMedium?.copyWith(letterSpacing: 6, color: AppColors.coral),
+                style: theme.textTheme.headlineMedium?.copyWith(letterSpacing: 6, color: AppColors.green),
               ),
               const SizedBox(height: 24),
               FilledButton.icon(

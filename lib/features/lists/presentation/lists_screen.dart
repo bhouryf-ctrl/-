@@ -62,7 +62,7 @@ class ListsScreen extends ConsumerWidget {
             : ListView.separated(
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 120),
                 itemCount: lists.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 16),
+                separatorBuilder: (_, _) => const SizedBox(height: 12),
                 itemBuilder: (context, i) => _ListCard(list: lists[i], index: i),
               ),
       ),
@@ -80,7 +80,7 @@ Color listStatusColor(ListStatus s) => switch (s) {
       ListStatus.draft => AppColors.straw,
       ListStatus.sent => AppColors.sky,
       ListStatus.shopping => AppColors.green,
-      ListStatus.done => const Color(0xFFDADADA),
+      ListStatus.done => AppColors.muted,
     };
 
 class _ListCard extends StatelessWidget {
@@ -98,13 +98,10 @@ class _ListCard extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       child: Row(children: [
         Container(
-          width: 52,
-          height: 52,
-          decoration: ShapeDecoration(
-            color: accent,
-            shape: const CircleBorder(side: BorderSide(color: AppColors.ink, width: 2)),
-          ),
-          child: const Icon(Icons.shopping_basket_rounded, color: AppColors.ink, size: 28),
+          width: 48,
+          height: 48,
+          decoration: BoxDecoration(color: accent.withValues(alpha: .12), borderRadius: BorderRadius.circular(14)),
+          child: Icon(Icons.shopping_basket_rounded, color: accent, size: 26),
         ),
         const SizedBox(width: 14),
         Expanded(
@@ -114,7 +111,7 @@ class _ListCard extends StatelessWidget {
             Pill(label: t.listStatus(list.status), color: listStatusColor(list.status)),
           ]),
         ),
-        const Icon(Icons.chevron_left_rounded, size: 30),
+        Icon(Icons.chevron_left_rounded, size: 26, color: theme.colorScheme.onSurfaceVariant),
       ]),
     );
   }

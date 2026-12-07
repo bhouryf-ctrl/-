@@ -2,15 +2,15 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 
-/// Carte façon autocollant : contour encre et ombre décalée sans flou.
+/// Carte blanche à ombre douce (le nom est conservé pour limiter les changements).
 class StickerBox extends StatelessWidget {
   const StickerBox({
     super.key,
     required this.child,
     this.color,
     this.padding = const EdgeInsets.all(16),
-    this.radius = 22,
-    this.shadow = 4,
+    this.radius = 20,
+    this.shadow = 1,
     this.onTap,
   });
 
@@ -18,24 +18,23 @@ class StickerBox extends StatelessWidget {
   final Color? color;
   final EdgeInsetsGeometry padding;
   final double radius;
+
+  /// 0 : sans ombre (encart teinté), sinon ombre douce.
   final double shadow;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    final ink = Theme.of(context).colorScheme.outline;
-    final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(radius),
-      side: BorderSide(color: ink, width: 2),
-    );
-    return Container(
-      decoration: ShapeDecoration(
-        shape: shape,
-        shadows: [BoxShadow(color: ink, offset: Offset(0, shadow))],
+    final r = BorderRadius.circular(radius);
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: r,
+        boxShadow: shadow == 0 || dark ? null : AppTheme.cardShadow,
       ),
       child: Material(
         color: color ?? Theme.of(context).colorScheme.surface,
-        shape: shape,
+        borderRadius: r,
         clipBehavior: Clip.antiAlias,
         child: InkWell(onTap: onTap, child: Padding(padding: padding, child: child)),
       ),
@@ -43,7 +42,7 @@ class StickerBox extends StatelessWidget {
   }
 }
 
-/// Pastille colorée (catégorie, statut).
+/// Pastille teintée : fond clair de la couleur, texte dans la couleur foncée.
 class Pill extends StatelessWidget {
   const Pill({super.key, required this.label, required this.color, this.icon});
   final String label;
@@ -52,17 +51,13 @@ class Pill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dark = color.computeLuminance() < .45;
-    final fg = dark ? Colors.white : AppColors.ink;
+    final fg = Color.lerp(color, Colors.black, .28)!;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
-      decoration: ShapeDecoration(
-        color: color,
-        shape: const StadiumBorder(side: BorderSide(color: AppColors.ink, width: 1.6)),
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+      decoration: BoxDecoration(color: color.withValues(alpha: .13), borderRadius: BorderRadius.circular(99)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        if (icon != null) ...[Icon(icon, size: 16, color: fg), const SizedBox(width: 4)],
-        Text(label, style: TextStyle(fontFamily: AppTheme.body, fontWeight: FontWeight.w800, fontSize: 14, color: fg)),
+        if (icon != null) ...[Icon(icon, size: 14, color: fg), const SizedBox(width: 4)],
+        Text(label, style: TextStyle(fontFamily: AppTheme.font, fontWeight: FontWeight.w600, fontSize: 12.5, color: fg)),
       ]),
     );
   }

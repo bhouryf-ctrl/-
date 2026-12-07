@@ -155,18 +155,11 @@ class _ItemSheetScreenState extends ConsumerState<ItemSheetScreen> {
     final decimalKeyboard = const TextInputType.numberWithOptions(decimal: true);
     final decimalFilter = [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))];
     Widget section(String title, Color color) => Padding(
-          padding: const EdgeInsets.only(top: 28, bottom: 12),
+          padding: const EdgeInsets.only(top: 28, bottom: 14),
           child: Row(children: [
-            Container(
-              width: 14,
-              height: 14,
-              decoration: ShapeDecoration(
-                color: color,
-                shape: const CircleBorder(side: BorderSide(color: AppColors.ink, width: 1.6)),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Text(title, style: theme.textTheme.titleLarge),
+            Container(width: 4, height: 18, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(2))),
+            const SizedBox(width: 10),
+            Text(title, style: theme.textTheme.titleMedium),
           ]),
         );
     const gap = SizedBox(height: 12);
@@ -258,7 +251,7 @@ class _ItemSheetScreenState extends ConsumerState<ItemSheetScreen> {
               onPick: _pickPhoto,
               onRemove: () => setState(() => _photoPath = null),
             ),
-            section(t.itemSectionDetails, AppColors.sun),
+            section(t.itemSectionDetails, AppColors.straw),
             TextFormField(
               controller: _criteria,
               maxLines: 2,

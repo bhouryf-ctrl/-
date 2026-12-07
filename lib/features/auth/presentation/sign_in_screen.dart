@@ -151,7 +151,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                     if (_message != null) ...[
                       const SizedBox(height: 8),
                       StickerBox(
-                        color: AppColors.straw,
+                        color: AppColors.greenTint,
                         shadow: 0,
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                         child: Text(_message!,

@@ -67,18 +67,14 @@ flutter:
   uses-material-design: true
   generate: true
   fonts:
-    - family: Baloo
+    - family: ReadexPro
       fonts:
-        - asset: assets/fonts/BalooBhaijaan2-Regular.ttf
-        - asset: assets/fonts/BalooBhaijaan2-SemiBold.ttf
+        - asset: assets/fonts/ReadexPro-Regular.ttf
+        - asset: assets/fonts/ReadexPro-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/ReadexPro-SemiBold.ttf
           weight: 600
-        - asset: assets/fonts/BalooBhaijaan2-ExtraBold.ttf
-          weight: 800
-    - family: Lemonada
-      fonts:
-        - asset: assets/fonts/Lemonada-SemiBold.ttf
-          weight: 600
-        - asset: assets/fonts/Lemonada-Bold.ttf
+        - asset: assets/fonts/ReadexPro-Bold.ttf
           weight: 700
   assets:
     - assets/brand/
