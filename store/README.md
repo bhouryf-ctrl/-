@@ -19,8 +19,8 @@ Réglages communs : catégorie **Shopping** (App Store : « Shopping » ; Google
 ## 1. Avant tout
 
 1. Remplir les **À REMPLIR** de `privacy/index.html` (responsable, adresse, e-mail, garanties de transfert hors UE, durée des sauvegardes Supabase, autorité de contrôle), puis l'héberger sur une adresse publique en HTTPS.
-2. Choisir les pays de diffusion (Tunisie seulement, ou plus large).
-3. Créer un **compte de test** pour les équipes de vérification d'Apple et Google : un e-mail et un mot de passe, déjà dans un foyer avec une liste remplie. Le noter dans « Informations pour la vérification » (Apple) et « Accès aux applications » (Google).
+2. Pays de diffusion : **monde entier** (Play Console : « Pays/régions » → tous ; App Store Connect : « Prix et disponibilité » → tous les pays).
+3. Pour l'instant, deux comptes réels : Fares et sa femme, dans le même foyer, pour les tests sur téléphone. **Au moment d'envoyer en vérification**, Apple et Google demandent un identifiant et un mot de passe à utiliser : créer alors un compte dédié (e-mail et mot de passe, déjà dans un foyer avec une liste remplie) plutôt que de donner un compte personnel, et le noter dans « Informations pour la vérification » (Apple) et « Accès aux applications » (Google).
 4. Vérifier que Supabase (région UE) et Firebase sont branchés comme indiqué dans le README principal, et que les Edge Functions sont déployées avec leurs secrets.
 
 ## 2. Android (Google Play)
