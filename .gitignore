@@ -49,3 +49,7 @@ app.*.map.json
 
 # Configuration Firebase locale (valeurs publiques, mais propres à ton projet)
 config/firebase.json
+
+# Sorties de compilation Android et tests de captures temporaires
+/android/build/
+/test/zz_*
