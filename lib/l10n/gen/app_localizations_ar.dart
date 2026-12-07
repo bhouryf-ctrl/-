@@ -98,7 +98,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get createHouseholdTitle => 'اعمل دار جديدة';
 
   @override
-  String get householdNameLabel => 'اسم الدار';
+  String get householdNameLabel => 'إسم الدار';
 
   @override
   String get householdNameHint => 'مثلا: دار سامي و مريم';
@@ -798,4 +798,133 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get genericError => 'صار مشكل، عاود جرّب';
+
+  @override
+  String get offlineBanner => 'ما فماش إنترنت، نبعثو كي ترجع';
+
+  @override
+  String offlinePending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تبديلة تستنّى',
+      few: '$count تبديلات يستنّاو',
+      two: 'زوز تبديلات يستنّاو',
+      one: 'تبديلة وحدة تستنّى',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get offlineUnavailable =>
+      'هاذي يلزمها إنترنت، جرّبها كي ترجع الكونكسيون';
+
+  @override
+  String get addFromFavorites => 'اللي نشريو ديما';
+
+  @override
+  String get favoritesTitle => 'اللي نشريو ديما';
+
+  @override
+  String get favoritesEmpty => 'مازال ما شرينا حتى شي';
+
+  @override
+  String get favoritesEmptyHint =>
+      'كي تكمّل قضية، الحاجات اللي تشرات يظهرو هوني';
+
+  @override
+  String favoriteAdded(String label) {
+    return '$label تزادت';
+  }
+
+  @override
+  String get favoriteInList => 'موجودة في الليستة';
+
+  @override
+  String favoriteRemoved(String label) {
+    return '$label تنحّات من هوني';
+  }
+
+  @override
+  String favoriteTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تشرات $count مرّة',
+      few: 'تشرات $count مرّات',
+      two: 'تشرات مرّتين',
+      one: 'تشرات مرّة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get undo => 'رجّع';
+
+  @override
+  String get displayNameLabel => 'إسمك';
+
+  @override
+  String get displayNameHint => 'باش يعرفو في الدار شكون بعث';
+
+  @override
+  String get displayNameEmpty => 'ما عطيتش إسمك';
+
+  @override
+  String get householdSection => 'الدار';
+
+  @override
+  String get householdMembers => 'اللي في الدار';
+
+  @override
+  String memberYou(String name) {
+    return '$name (إنت)';
+  }
+
+  @override
+  String get memberUnnamed => 'بلا إسم';
+
+  @override
+  String get dataSection => 'المعطيات متاعك';
+
+  @override
+  String get exportData => 'خوذ نسخة من المعطيات متاعك';
+
+  @override
+  String get exportDataHint => 'ملف فيه الليستات والحاجات الكل';
+
+  @override
+  String get exportSubject => 'المعطيات متاعي في القضية';
+
+  @override
+  String get deleteAccount => 'فسّخ الحساب';
+
+  @override
+  String get deleteAccountHint => 'الحساب والإسم متاعك يتفسخو';
+
+  @override
+  String get deleteConfirmTitle => 'متأكّد؟';
+
+  @override
+  String get deleteConfirmBodyShared =>
+      'الحساب متاعك يتفسخ. الدار والليستات يقعدو للّي معاك.';
+
+  @override
+  String get deleteConfirmBodyAlone =>
+      'إنت وحدك في الدار: الحساب، الدار، الليستات والتصاور الكل يتفسخو.';
+
+  @override
+  String get continueLabel => 'كمّل';
+
+  @override
+  String get deleteFinalTitle => 'آخر سؤال';
+
+  @override
+  String get deleteFinalBody => 'ما تنجمش ترجّعو بعد. نفسخو الحساب توّا؟';
+
+  @override
+  String get deleteFinalConfirm => 'إيه، فسّخ';
+
+  @override
+  String get appSection => 'التطبيق';
 }

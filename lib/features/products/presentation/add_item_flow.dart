@@ -24,7 +24,10 @@ class LookupRequest {
   final ItemDraft draft;
 }
 
-enum _Choice { voice, name, scan, link, photo, form }
+enum _Choice { favorites, voice, name, scan, link, photo, form }
+
+/// Ajouts qui ont besoin d'internet (recherche, voix, lecture de photo).
+const _needsNetwork = {_Choice.voice, _Choice.name, _Choice.link, _Choice.photo};
 
 /// Ouvre le choix « comment ajouter » puis enchaîne l'action choisie (F04, F05, F16).
 Future<void> startAddItem(BuildContext context, WidgetRef ref, String listId) async {
@@ -36,7 +39,14 @@ Future<void> startAddItem(BuildContext context, WidgetRef ref, String listId) as
   );
   if (result == null || !context.mounted) return;
   final (choice, text) = result;
+  if (_needsNetwork.contains(choice) && !ref.read(onlineProvider)) {
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).offlineUnavailable)));
+    return;
+  }
   switch (choice) {
+    case _Choice.favorites:
+      context.push(Routes.favorites(listId));
     case _Choice.form:
       context.push(Routes.newItem(listId));
     case _Choice.voice:
@@ -83,19 +93,30 @@ Future<void> _scan(BuildContext context, WidgetRef ref, String listId) async {
   );
   ItemDraft draft;
   try {
-    final product = await ref.read(productLookupRepositoryProvider).byBarcode(code);
+    // Produit déjà connu du foyer : pas besoin d'internet.
+    final known = await ref.read(listsRepositoryProvider).productByBarcode(code);
+    final product = known ??
+        (ref.read(onlineProvider)
+            ? await ref.read(productLookupRepositoryProvider).byBarcode(code)
+            : throw const _Offline());
     draft = ItemDraft(label: product.name ?? '', product: product);
   } catch (e) {
     messenger.showSnackBar(SnackBar(
-      content: Text(e is LookupFailure && e.kind == LookupFailureKind.notFound
-          ? t.lookupNotFoundBarcode
-          : lookupFailureText(t, e)),
+      content: Text(switch (e) {
+        _Offline() => t.offlineUnavailable,
+        LookupFailure(kind: LookupFailureKind.notFound) => t.lookupNotFoundBarcode,
+        _ => lookupFailureText(t, e),
+      }),
     ));
     draft = const ItemDraft();
   } finally {
     navigator.pop();
   }
   if (context.mounted) context.push(Routes.newItem(listId), extra: draft);
+}
+
+class _Offline implements Exception {
+  const _Offline();
 }
 
 Future<String?> _askLink(BuildContext context) =>
@@ -255,6 +276,7 @@ class _AddItemSheetState extends ConsumerState<_AddItemSheet> {
           ]),
           const SizedBox(height: 12),
           const Divider(),
+          option(_Choice.favorites, Icons.history_rounded, t.addFromFavorites, AppColors.green),
           option(_Choice.voice, Icons.mic_none, t.addByVoice, AppColors.plum),
           option(_Choice.scan, Icons.qr_code_scanner, t.addByScan, AppColors.green),
           option(_Choice.photo, Icons.photo_camera_outlined, t.addByPhoto, AppColors.coral),

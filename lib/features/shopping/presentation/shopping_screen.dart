@@ -183,9 +183,12 @@ Future<void> runVerificationScan(BuildContext context, WidgetRef ref, {required 
     final items = ref.read(listItemsProvider(listId)).value ?? const <ListItem>[];
 
     // Réponse immédiate quand le code est celui d'un article de la liste.
-    final local = items.where((i) => i.product.barcode == code).firstOrNull?.product;
+    final local = items.where((i) => i.product.barcode == code).firstOrNull?.product ??
+        await repo.productByBarcode(code).catchError((Object _) => null);
+    if (!context.mounted) return;
     ProductDetails? scanned = local;
-    if (local == null && !(target != null && target.product.barcode == code)) {
+    // Sans réseau, la comparaison se fait sur les produits déjà connus (SPEC.md).
+    if (local == null && ref.read(onlineProvider) && !(target != null && target.product.barcode == code)) {
       showDialog<void>(
         context: context,
         barrierDismissible: false,
@@ -245,6 +248,10 @@ Future<void> runVerificationScan(BuildContext context, WidgetRef ref, {required 
 Future<void> sendProposal(BuildContext context, WidgetRef ref, SubstitutionProposal p) async {
   final t = AppLocalizations.of(context);
   final messenger = ScaffoldMessenger.of(context);
+  if (!ref.read(onlineProvider)) {
+    messenger.showSnackBar(SnackBar(content: Text(t.offlineUnavailable)));
+    return;
+  }
   String text;
   try {
     await ref.read(substitutionsRepositoryProvider).propose(p);

@@ -262,7 +262,7 @@ abstract class AppLocalizations {
   /// No description provided for @householdNameLabel.
   ///
   /// In ar, this message translates to:
-  /// **'اسم الدار'**
+  /// **'إسم الدار'**
   String get householdNameLabel;
 
   /// No description provided for @householdNameHint.
@@ -1506,6 +1506,204 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'صار مشكل، عاود جرّب'**
   String get genericError;
+
+  /// No description provided for @offlineBanner.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما فماش إنترنت، نبعثو كي ترجع'**
+  String get offlineBanner;
+
+  /// No description provided for @offlinePending.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{تبديلة وحدة تستنّى} =2{زوز تبديلات يستنّاو} few{{count} تبديلات يستنّاو} other{{count} تبديلة تستنّى}}'**
+  String offlinePending(int count);
+
+  /// No description provided for @offlineUnavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'هاذي يلزمها إنترنت، جرّبها كي ترجع الكونكسيون'**
+  String get offlineUnavailable;
+
+  /// No description provided for @addFromFavorites.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللي نشريو ديما'**
+  String get addFromFavorites;
+
+  /// No description provided for @favoritesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللي نشريو ديما'**
+  String get favoritesTitle;
+
+  /// No description provided for @favoritesEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'مازال ما شرينا حتى شي'**
+  String get favoritesEmpty;
+
+  /// No description provided for @favoritesEmptyHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'كي تكمّل قضية، الحاجات اللي تشرات يظهرو هوني'**
+  String get favoritesEmptyHint;
+
+  /// No description provided for @favoriteAdded.
+  ///
+  /// In ar, this message translates to:
+  /// **'{label} تزادت'**
+  String favoriteAdded(String label);
+
+  /// No description provided for @favoriteInList.
+  ///
+  /// In ar, this message translates to:
+  /// **'موجودة في الليستة'**
+  String get favoriteInList;
+
+  /// No description provided for @favoriteRemoved.
+  ///
+  /// In ar, this message translates to:
+  /// **'{label} تنحّات من هوني'**
+  String favoriteRemoved(String label);
+
+  /// No description provided for @favoriteTimes.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{تشرات مرّة} =2{تشرات مرّتين} few{تشرات {count} مرّات} other{تشرات {count} مرّة}}'**
+  String favoriteTimes(int count);
+
+  /// No description provided for @undo.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجّع'**
+  String get undo;
+
+  /// No description provided for @displayNameLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إسمك'**
+  String get displayNameLabel;
+
+  /// No description provided for @displayNameHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'باش يعرفو في الدار شكون بعث'**
+  String get displayNameHint;
+
+  /// No description provided for @displayNameEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما عطيتش إسمك'**
+  String get displayNameEmpty;
+
+  /// No description provided for @householdSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدار'**
+  String get householdSection;
+
+  /// No description provided for @householdMembers.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللي في الدار'**
+  String get householdMembers;
+
+  /// No description provided for @memberYou.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} (إنت)'**
+  String memberYou(String name);
+
+  /// No description provided for @memberUnnamed.
+  ///
+  /// In ar, this message translates to:
+  /// **'بلا إسم'**
+  String get memberUnnamed;
+
+  /// No description provided for @dataSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'المعطيات متاعك'**
+  String get dataSection;
+
+  /// No description provided for @exportData.
+  ///
+  /// In ar, this message translates to:
+  /// **'خوذ نسخة من المعطيات متاعك'**
+  String get exportData;
+
+  /// No description provided for @exportDataHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملف فيه الليستات والحاجات الكل'**
+  String get exportDataHint;
+
+  /// No description provided for @exportSubject.
+  ///
+  /// In ar, this message translates to:
+  /// **'المعطيات متاعي في القضية'**
+  String get exportSubject;
+
+  /// No description provided for @deleteAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'فسّخ الحساب'**
+  String get deleteAccount;
+
+  /// No description provided for @deleteAccountHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحساب والإسم متاعك يتفسخو'**
+  String get deleteAccountHint;
+
+  /// No description provided for @deleteConfirmTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'متأكّد؟'**
+  String get deleteConfirmTitle;
+
+  /// No description provided for @deleteConfirmBodyShared.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحساب متاعك يتفسخ. الدار والليستات يقعدو للّي معاك.'**
+  String get deleteConfirmBodyShared;
+
+  /// No description provided for @deleteConfirmBodyAlone.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنت وحدك في الدار: الحساب، الدار، الليستات والتصاور الكل يتفسخو.'**
+  String get deleteConfirmBodyAlone;
+
+  /// No description provided for @continueLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'كمّل'**
+  String get continueLabel;
+
+  /// No description provided for @deleteFinalTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر سؤال'**
+  String get deleteFinalTitle;
+
+  /// No description provided for @deleteFinalBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما تنجمش ترجّعو بعد. نفسخو الحساب توّا؟'**
+  String get deleteFinalBody;
+
+  /// No description provided for @deleteFinalConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيه، فسّخ'**
+  String get deleteFinalConfirm;
+
+  /// No description provided for @appSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'التطبيق'**
+  String get appSection;
 }
 
 class _AppLocalizationsDelegate

@@ -39,7 +39,7 @@
   "signOut": "أخرج من الحساب",
   "householdIntro": "باش تبداو، اعمل داركم ولّا ادخل لدار عندك فيها دعوة",
   "createHouseholdTitle": "اعمل دار جديدة",
-  "householdNameLabel": "اسم الدار",
+  "householdNameLabel": "إسم الدار",
   "householdNameHint": "مثلا: دار سامي و مريم",
   "createHouseholdButton": "اعمل الدار",
   "joinHouseholdTitle": "عندك دعوة؟",
@@ -399,5 +399,73 @@
     }
   },
   "pushSomeone": "حد من الدار",
-  "genericError": "صار مشكل، عاود جرّب"
+  "genericError": "صار مشكل، عاود جرّب",
+  "offlineBanner": "ما فماش إنترنت، نبعثو كي ترجع",
+  "offlinePending": "{count, plural, =1{تبديلة وحدة تستنّى} =2{زوز تبديلات يستنّاو} few{{count} تبديلات يستنّاو} other{{count} تبديلة تستنّى}}",
+  "@offlinePending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "offlineUnavailable": "هاذي يلزمها إنترنت، جرّبها كي ترجع الكونكسيون",
+  "addFromFavorites": "اللي نشريو ديما",
+  "favoritesTitle": "اللي نشريو ديما",
+  "favoritesEmpty": "مازال ما شرينا حتى شي",
+  "favoritesEmptyHint": "كي تكمّل قضية، الحاجات اللي تشرات يظهرو هوني",
+  "favoriteAdded": "{label} تزادت",
+  "@favoriteAdded": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteInList": "موجودة في الليستة",
+  "favoriteRemoved": "{label} تنحّات من هوني",
+  "@favoriteRemoved": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteTimes": "{count, plural, =1{تشرات مرّة} =2{تشرات مرّتين} few{تشرات {count} مرّات} other{تشرات {count} مرّة}}",
+  "@favoriteTimes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "undo": "رجّع",
+  "displayNameLabel": "إسمك",
+  "displayNameHint": "باش يعرفو في الدار شكون بعث",
+  "displayNameEmpty": "ما عطيتش إسمك",
+  "householdSection": "الدار",
+  "householdMembers": "اللي في الدار",
+  "memberYou": "{name} (إنت)",
+  "@memberYou": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "memberUnnamed": "بلا إسم",
+  "dataSection": "المعطيات متاعك",
+  "exportData": "خوذ نسخة من المعطيات متاعك",
+  "exportDataHint": "ملف فيه الليستات والحاجات الكل",
+  "exportSubject": "المعطيات متاعي في القضية",
+  "deleteAccount": "فسّخ الحساب",
+  "deleteAccountHint": "الحساب والإسم متاعك يتفسخو",
+  "deleteConfirmTitle": "متأكّد؟",
+  "deleteConfirmBodyShared": "الحساب متاعك يتفسخ. الدار والليستات يقعدو للّي معاك.",
+  "deleteConfirmBodyAlone": "إنت وحدك في الدار: الحساب، الدار، الليستات والتصاور الكل يتفسخو.",
+  "continueLabel": "كمّل",
+  "deleteFinalTitle": "آخر سؤال",
+  "deleteFinalBody": "ما تنجمش ترجّعو بعد. نفسخو الحساب توّا؟",
+  "deleteFinalConfirm": "إيه، فسّخ",
+  "appSection": "التطبيق"
 }

@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:io' show SocketException;
 import 'dart:typed_data';
 
+import 'package:alqadhiya/features/account/data/account_repository.dart';
 import 'package:alqadhiya/features/auth/data/auth_repository.dart';
 import 'package:alqadhiya/features/households/data/household_repository.dart';
 import 'package:alqadhiya/features/lists/data/lists_repository.dart';
@@ -86,7 +88,14 @@ const testCategories = [
   Category(id: 'c-other', slug: 'other', nameAr: 'حاجات أخرى', sortOrder: 999),
 ];
 
-class FakeListsRepository implements ListsRepository {
+class FakeListsRepository implements RemoteListsRepository {
+  /// Réseau coupé : toute écriture échoue comme sans connexion.
+  bool offline = false;
+  final pushed = <String>[];
+  void _net() {
+    if (offline) throw const SocketException('Failed host lookup');
+  }
+
   final lists = <ShoppingList>[];
   final items = <ListItem>[];
   final _listsCtrl = StreamController<void>.broadcast();
@@ -105,9 +114,10 @@ class FakeListsRepository implements ListsRepository {
   }
 
   @override
-  Future<ShoppingList> createList(String householdId, String title) async {
+  Future<ShoppingList> createList(String householdId, String title, {String? id}) async {
+    _net();
     final l = ShoppingList(
-      id: 'l${++_seq}',
+      id: id ?? 'l${++_seq}',
       householdId: householdId,
       title: title,
       status: ListStatus.draft,
@@ -127,7 +137,36 @@ class FakeListsRepository implements ListsRepository {
   }
 
   @override
+  Stream<List<ListItem>> watchHouseholdItems() async* {
+    yield List.of(items);
+    await for (final _ in _itemsCtrl.stream) {
+      yield List.of(items);
+    }
+  }
+
+  /// Dernier moment de modification connu par article (la dernière modification gagne).
+  final changedAt = <String, DateTime>{};
+
+  bool _stale(String id, DateTime? at) {
+    final known = changedAt[id];
+    if (at == null) return false;
+    if (known != null && at.isBefore(known)) return true;
+    changedAt[id] = at;
+    return false;
+  }
+
+  @override
+  Future<void> pushItem(ListItem item, {required String householdId, required bool isNew, DateTime? changedAt}) async {
+    _net();
+    pushed.add('save ${item.label}');
+    if (_stale(item.id!, changedAt)) return;
+    final existing = items.where((i) => i.id == item.id).firstOrNull;
+    await saveItem(existing == null ? item : item.copyWith(status: existing.status), householdId: householdId);
+  }
+
+  @override
   Future<void> saveItem(ListItem item, {required String householdId}) async {
+    _net();
     final saved = ListItem(
       id: item.id ?? 'i${++_seq}',
       listId: item.listId,
@@ -151,6 +190,8 @@ class FakeListsRepository implements ListsRepository {
 
   @override
   Future<void> deleteItem(String itemId) async {
+    _net();
+    pushed.add('delete $itemId');
     items.removeWhere((i) => i.id == itemId);
     _itemsCtrl.add(null);
   }
@@ -158,7 +199,10 @@ class FakeListsRepository implements ListsRepository {
   final scans = <(String, String, String)>[];
 
   @override
-  Future<void> setItemStatus(String itemId, ItemStatus status) async {
+  Future<void> setItemStatus(String itemId, ItemStatus status, {DateTime? changedAt}) async {
+    _net();
+    pushed.add('status ${status.name}');
+    if (_stale(itemId, changedAt)) return;
     final i = items.indexWhere((x) => x.id == itemId);
     items[i] = items[i].withStatus(status);
     _itemsCtrl.add(null);
@@ -166,6 +210,7 @@ class FakeListsRepository implements ListsRepository {
 
   @override
   Future<void> setListStatus(String listId, ListStatus status, {String? shopperId}) async {
+    _net();
     final i = lists.indexWhere((x) => x.id == listId);
     final l = lists[i];
     lists[i] = ShoppingList(
@@ -180,8 +225,31 @@ class FakeListsRepository implements ListsRepository {
   }
 
   @override
-  Future<void> recordScan({required String itemId, required String barcode, required String verdict}) async =>
-      scans.add((itemId, barcode, verdict));
+  Future<void> recordScan({required String itemId, required String barcode, required String verdict, String? id}) async {
+    _net();
+    scans.add((itemId, barcode, verdict));
+  }
+
+  @override
+  Future<List<ListItem>> boughtItems(String householdId) async {
+    final order = [
+      for (final l in lists.where((l) => l.householdId == householdId).toList()
+        ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt)))
+        l.id,
+    ];
+    return items
+        .where((i) => order.contains(i.listId) && (i.status == ItemStatus.found || i.status == ItemStatus.substituted))
+        .toList()
+      ..sort((a, b) => order.indexOf(a.listId).compareTo(order.indexOf(b.listId)));
+  }
+
+  @override
+  Future<ProductDetails?> productByBarcode(String barcode) async =>
+      items.where((i) => i.product.barcode == barcode).firstOrNull?.product;
+
+  bool cleared = false;
+  @override
+  Future<void> clearLocal() async => cleared = true;
 
   @override
   Future<String> uploadPhoto(String householdId, Uint8List bytes) async => '$householdId/p.jpg';
@@ -378,4 +446,36 @@ class FakePushTokenStore implements PushTokenStore {
   String? get current => saved.isEmpty ? null : saved.last;
   @override
   Future<void> save(String? token) async => saved.add(token);
+}
+
+class FakeAccountRepository implements AccountRepository {
+  String? name = 'Amel';
+  String household = 'دار عمل';
+  List<Member> others = const [Member(id: 'u2', name: 'Sami')];
+  final log = <String>[];
+
+  @override
+  Future<String?> displayName() async => name;
+  @override
+  Future<void> setDisplayName(String n) async => name = n;
+  @override
+  Future<List<Member>> members(String householdId) async => [Member(id: 'u1', name: name), ...others];
+  @override
+  Future<String?> householdName(String householdId) async => household;
+  @override
+  Future<void> renameHousehold(String householdId, String n) async => household = n;
+  @override
+  Future<String> exportJson() async {
+    log.add('export');
+    return '{"account":{"email":"a@b.tn"}}';
+  }
+
+  @override
+  Future<void> deleteAccount() async => log.add('delete');
+}
+
+class FakeExportSharer implements ExportSharer {
+  final shared = <(String, String)>[];
+  @override
+  Future<void> share(String json, {required String subject}) async => shared.add((json, subject));
 }

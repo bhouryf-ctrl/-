@@ -148,6 +148,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.settings_outlined));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text(ar.engineOpenai), 200);
     await tester.tap(find.text(ar.engineOpenai));
     await tester.pumpAndSettle();
     expect((await SharedPreferences.getInstance()).getString('voice_engine'), 'openai');

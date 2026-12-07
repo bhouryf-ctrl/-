@@ -3,7 +3,7 @@
 Application de courses partagées pour les couples — Flutter (iOS et Android), Supabase en région UE.
 La spécification complète est dans [`SPEC.md`](SPEC.md).
 
-## État : phases 1 à 6
+## État : phases 1 à 7
 
 - Projet Flutter, bundle `tn.alqadhiya.app`, nom affiché « القضية ».
 - Interface en tunisien (derja), alphabet arabe, de droite à gauche, police Readex Pro embarquée.
@@ -28,6 +28,11 @@ La spécification complète est dans [`SPEC.md`](SPEC.md).
   « إيه، خوذها » / « لا، خلّيها ». Sans réponse dans le délai du foyer (2, 5, 10 ou 15 min, 5 par
   défaut), le serveur applique la règle de l'article toutes les minutes (F09). Notifications push
   Firebase (F10) : liste envoyée, courses commencées, remplacement demandé, courses terminées.
+- Phase 7 : hors-ligne avec une base locale Drift (SQLite) : listes, fiches et mode courses marchent
+  sans réseau ; les modifications attendent dans une file et partent au retour (la dernière
+  modification gagne, un article trouvé n'est jamais « décoché » par un envoi en retard). Scan sans
+  réseau sur les produits déjà connus. Favoris « اللي نشريو ديما » (F12). Réglages : prénom, foyer,
+  membres, export JSON et suppression du compte (Edge Function `account`).
 - Logo : koffa « Sticker pop », nom en Rakkas, fond blanc (`design/logo/`, `assets/brand/`).
 
 ## Lancer sur ton téléphone
@@ -60,7 +65,8 @@ notifications. Sans les valeurs Supabase, l'application démarre quand même : l
 
 8. Remplacements : rien à faire si l'extension `pg_cron` est disponible (la migration planifie
    `apply_expired_substitutions()` chaque minute). Sinon : Database → Extensions → active `pg_cron`,
-   puis relance la dernière migration.
+   puis relance la migration `20261207030000_substitutions_notifications.sql`.
+9. Export et suppression du compte : `supabase functions deploy account` (aucun secret en plus).
 
 ## Brancher les notifications (Firebase)
 
@@ -85,8 +91,9 @@ notifications. Sans les valeurs Supabase, l'application démarre quand même : l
 ## Vérifications
 
 ```bash
+dart run build_runner build   # après une modification de lib/core/local/local_db.dart
 flutter analyze
 flutter test
-supabase/tests/run_local.sh   # migrations + scénarios RLS sur un Postgres 16 local (16 refus attendus)
-cd supabase/functions && deno test tests/   # Edge Functions lookup-product, parse-voice et notify
+supabase/tests/run_local.sh   # migrations + scénarios RLS sur un Postgres 16 local (18 refus attendus)
+cd supabase/functions && deno test tests/   # Edge Functions lookup-product, parse-voice, notify et account
 ```

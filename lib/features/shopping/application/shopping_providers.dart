@@ -54,14 +54,20 @@ const scanLookupTimeout = Duration(seconds: 3);
 
 /// Produit correspondant au code scanné : d'abord parmi les articles déjà chargés
 /// (réponse immédiate), sinon via lookup-product, sans bloquer plus de 3 secondes.
+///
+/// Sans réseau, seuls les produits déjà connus du foyer servent ([known]).
 Future<ProductDetails?> resolveScannedProduct(
   String barcode,
   List<ListItem> items,
-  ProductLookupRepository lookup,
-) async {
+  ProductLookupRepository lookup, {
+  Future<ProductDetails?> Function(String barcode)? known,
+  bool online = true,
+}) async {
   for (final i in items) {
     if (i.product.barcode == barcode) return i.product;
   }
+  final local = await known?.call(barcode).catchError((Object _) => null);
+  if (local != null || !online) return local;
   try {
     return await lookup.byBarcode(barcode).timeout(scanLookupTimeout);
   } catch (_) {

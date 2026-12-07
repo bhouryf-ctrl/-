@@ -176,6 +176,9 @@ class ProductDetails {
         'source_url': sourceUrl,
       };
 
+  /// Copie complète pour la base locale (id compris).
+  Map<String, dynamic> toLocalJson() => {'id': id, ...toJson()};
+
   /// Libellé court (« Safia Eau 1.5 l »), le même que celui du serveur pour `exclude`.
   String describe() => [
         brand,
@@ -222,22 +225,7 @@ class ListItem {
   final int position;
   final ProductDetails product;
 
-  ListItem withStatus(ItemStatus s) => ListItem(
-        id: id,
-        listId: listId,
-        label: label,
-        categoryId: categoryId,
-        quantity: quantity,
-        unit: unit,
-        criteria: criteria,
-        note: note,
-        photoPath: photoPath,
-        maxPrice: maxPrice,
-        substitutionRule: substitutionRule,
-        status: s,
-        position: position,
-        product: product,
-      );
+  ListItem withStatus(ItemStatus s) => copyWith(status: s);
 
   factory ListItem.fromRow(Map<String, dynamic> r, {ProductDetails? product}) => ListItem(
         id: r['id'] as String,
@@ -254,6 +242,36 @@ class ListItem {
         status: _enumByName(ItemStatus.values, r['status'] as String?, ItemStatus.pending),
         position: (r['position'] as num?)?.toInt() ?? 0,
         product: product ?? ProductDetails(id: r['product_id'] as String?),
+      );
+
+  ListItem copyWith({String? id, String? listId, ItemStatus? status, int? position}) => ListItem(
+        id: id ?? this.id,
+        listId: listId ?? this.listId,
+        label: label,
+        categoryId: categoryId,
+        quantity: quantity,
+        unit: unit,
+        criteria: criteria,
+        note: note,
+        photoPath: photoPath,
+        maxPrice: maxPrice,
+        substitutionRule: substitutionRule,
+        status: status ?? this.status,
+        position: position ?? this.position,
+        product: product,
+      );
+
+  /// Copie complète pour la base locale et la file d'attente hors-ligne.
+  Map<String, dynamic> toLocalJson() => {
+        'id': id,
+        ...toRow(productId: product.id),
+        'status': status.name,
+        'product': product.toLocalJson(),
+      };
+
+  factory ListItem.fromLocalJson(Map<String, dynamic> j) => ListItem.fromRow(
+        j,
+        product: ProductDetails.fromRow((j['product'] as Map?)?.cast<String, dynamic>() ?? const {}),
       );
 
   /// Colonnes écrites dans `list_items` (le produit est géré à part).

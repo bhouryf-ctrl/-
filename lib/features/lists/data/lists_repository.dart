@@ -7,26 +7,46 @@ import '../domain/models.dart';
 abstract interface class ListsRepository {
   Future<List<Category>> categories();
   Stream<List<ShoppingList>> watchLists(String householdId);
-  Future<ShoppingList> createList(String householdId, String title);
+  /// [id] : fourni par la file hors-ligne, sinon choisi par le serveur.
+  Future<ShoppingList> createList(String householdId, String title, {String? id});
   Stream<List<ListItem>> watchItems(String listId);
   Future<void> saveItem(ListItem item, {required String householdId});
   Future<void> deleteItem(String itemId);
 
   /// Mode courses : article trouvé, manquant, ou remis à chercher.
-  Future<void> setItemStatus(String itemId, ItemStatus status);
+  /// [changedAt] : moment du geste sur le téléphone (la dernière modification gagne).
+  Future<void> setItemStatus(String itemId, ItemStatus status, {DateTime? changedAt});
 
   /// Statut de la liste ; `shopperId` quand les courses commencent.
   Future<void> setListStatus(String listId, ListStatus status, {String? shopperId});
 
   /// Trace d'un scan de vérification (table `scans`).
-  Future<void> recordScan({required String itemId, required String barcode, required String verdict});
+  Future<void> recordScan({required String itemId, required String barcode, required String verdict, String? id});
+
+  /// Articles déjà achetés (trouvés ou remplacés) du foyer, listes récentes d'abord (F12).
+  Future<List<ListItem>> boughtItems(String householdId);
+
+  /// Produit déjà connu du foyer pour ce code-barres (vérification sans réseau).
+  Future<ProductDetails?> productByBarcode(String barcode);
+
+  /// Oublie les données gardées sur le téléphone (déconnexion, suppression du compte).
+  Future<void> clearLocal();
 
   /// Dépose une photo dans `item-photos/<householdId>/…` et renvoie son chemin.
   Future<String> uploadPhoto(String householdId, Uint8List bytes);
   Future<String> photoUrl(String path);
 }
 
-class SupabaseListsRepository implements ListsRepository {
+/// Accès direct au serveur, utilisé par la copie locale pour se synchroniser.
+abstract interface class RemoteListsRepository implements ListsRepository {
+  /// Tous les articles visibles (ceux du foyer, grâce à la Row Level Security).
+  Stream<List<ListItem>> watchHouseholdItems();
+
+  /// Enregistre un article dont l'id a été choisi sur le téléphone.
+  Future<void> pushItem(ListItem item, {required String householdId, required bool isNew, DateTime? changedAt});
+}
+
+class SupabaseListsRepository implements RemoteListsRepository {
   SupabaseListsRepository(this._db);
   final SupabaseClient _db;
   static const _bucket = 'item-photos';
@@ -47,10 +67,11 @@ class SupabaseListsRepository implements ListsRepository {
       .map((rows) => rows.map(ShoppingList.fromRow).toList());
 
   @override
-  Future<ShoppingList> createList(String householdId, String title) async {
+  Future<ShoppingList> createList(String householdId, String title, {String? id}) async {
     final row = await _db
         .from('shopping_lists')
-        .insert({
+        .upsert({
+          'id': ?id,
           'household_id': householdId,
           'title': title.trim(),
           'created_by': _db.auth.currentUser?.id,
@@ -61,25 +82,31 @@ class SupabaseListsRepository implements ListsRepository {
   }
 
   @override
-  Stream<List<ListItem>> watchItems(String listId) => _db
-      .from('list_items')
-      .stream(primaryKey: ['id'])
-      .eq('list_id', listId)
-      .asyncMap((rows) async {
-        final ids = {for (final r in rows) r['product_id']}.whereType<String>().toList();
-        final products = ids.isEmpty
-            ? const <String, ProductDetails>{}
-            : {
-                for (final p in await _db.from('products').select().inFilter('id', ids))
-                  p['id'] as String: ProductDetails.fromRow(p)
-              };
-        return [
-          for (final r in rows) ListItem.fromRow(r, product: products[r['product_id']]),
-        ];
-      });
+  Stream<List<ListItem>> watchItems(String listId) =>
+      _db.from('list_items').stream(primaryKey: ['id']).eq('list_id', listId).asyncMap(_withProducts);
 
   @override
-  Future<void> saveItem(ListItem item, {required String householdId}) async {
+  Stream<List<ListItem>> watchHouseholdItems() =>
+      _db.from('list_items').stream(primaryKey: ['id']).asyncMap(_withProducts);
+
+  Future<List<ListItem>> _withProducts(List<Map<String, dynamic>> rows) async {
+    final ids = {for (final r in rows) r['product_id']}.whereType<String>().toList();
+    final products = ids.isEmpty
+        ? const <String, ProductDetails>{}
+        : {
+            for (final p in await _db.from('products').select().inFilter('id', ids))
+              p['id'] as String: ProductDetails.fromRow(p)
+          };
+    return [for (final r in rows) ListItem.fromRow(r, product: products[r['product_id']])];
+  }
+
+  @override
+  Future<void> saveItem(ListItem item, {required String householdId}) =>
+      pushItem(item, householdId: householdId, isNew: item.id == null);
+
+  @override
+  Future<void> pushItem(ListItem item,
+      {required String householdId, required bool isNew, DateTime? changedAt}) async {
     String? productId = item.product.id;
     final p = item.product;
     // Produit trouvé par lookup-product (catalogue ou foyer) : on le lie tel quel.
@@ -108,20 +135,32 @@ class SupabaseListsRepository implements ListsRepository {
       }
     }
 
-    final row = item.toRow(productId: productId);
-    if (item.id == null) {
-      await _db.from('list_items').insert({...row, 'created_by': _db.auth.currentUser?.id});
-    } else {
-      await _db.from('list_items').update(row).eq('id', item.id!);
+    final row = {...item.toRow(productId: productId), 'changed_at': changedAt?.toUtc().toIso8601String()};
+    if (isNew) {
+      try {
+        await _db.from('list_items').insert({
+          ...row,
+          'id': ?item.id,
+          'created_by': _db.auth.currentUser?.id,
+        });
+        return;
+      } on PostgrestException catch (e) {
+        // Déjà reçu lors d'un envoi précédent (réseau coupé avant la réponse).
+        if (e.code != '23505' || item.id == null) rethrow;
+      }
     }
+    await _db.from('list_items').update(row).eq('id', item.id!);
   }
 
   @override
   Future<void> deleteItem(String itemId) => _db.from('list_items').delete().eq('id', itemId);
 
   @override
-  Future<void> setItemStatus(String itemId, ItemStatus status) =>
-      _db.from('list_items').update({'status': status.name}).eq('id', itemId);
+  Future<void> setItemStatus(String itemId, ItemStatus status, {DateTime? changedAt}) =>
+      _db.from('list_items').update({
+        'status': status.name,
+        'changed_at': (changedAt ?? DateTime.now()).toUtc().toIso8601String(),
+      }).eq('id', itemId);
 
   @override
   Future<void> setListStatus(String listId, ListStatus status, {String? shopperId}) =>
@@ -131,13 +170,41 @@ class SupabaseListsRepository implements ListsRepository {
       }).eq('id', listId);
 
   @override
-  Future<void> recordScan({required String itemId, required String barcode, required String verdict}) =>
-      _db.from('scans').insert({
+  Future<void> recordScan({required String itemId, required String barcode, required String verdict, String? id}) =>
+      _db.from('scans').upsert({
+        'id': ?id,
         'item_id': itemId,
         'barcode': barcode,
         'verdict': verdict,
         'scanned_by': _db.auth.currentUser?.id,
-      });
+      }, ignoreDuplicates: true);
+
+  @override
+  Future<List<ListItem>> boughtItems(String householdId) async {
+    final lists = await _db
+        .from('shopping_lists')
+        .select('id')
+        .eq('household_id', householdId)
+        .order('updated_at', ascending: false);
+    final ids = [for (final l in lists) l['id'] as String];
+    if (ids.isEmpty) return const [];
+    final rows = await _db
+        .from('list_items')
+        .select()
+        .inFilter('list_id', ids)
+        .inFilter('status', ['found', 'substituted']);
+    final items = await _withProducts(rows);
+    return items..sort((a, b) => ids.indexOf(a.listId).compareTo(ids.indexOf(b.listId)));
+  }
+
+  @override
+  Future<ProductDetails?> productByBarcode(String barcode) async {
+    final row = await _db.from('products').select().eq('barcode', barcode).limit(1).maybeSingle();
+    return row == null ? null : ProductDetails.fromRow(row);
+  }
+
+  @override
+  Future<void> clearLocal() async {}
 
   @override
   Future<String> uploadPhoto(String householdId, Uint8List bytes) async {

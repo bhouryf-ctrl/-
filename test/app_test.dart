@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:alqadhiya/app.dart';
+import 'package:alqadhiya/features/account/application/account_providers.dart';
+import 'package:alqadhiya/features/lists/data/offline_lists_repository.dart';
 import 'package:alqadhiya/features/auth/application/auth_providers.dart';
 import 'package:alqadhiya/features/auth/data/auth_repository.dart';
 import 'package:alqadhiya/features/households/application/household_providers.dart';
@@ -33,6 +35,9 @@ Widget appWith({
   FakeSubstitutionsRepository? substitutions,
   FakePushService? push,
   FakePushTokenStore? tokens,
+  FakeAccountRepository? account,
+  FakeExportSharer? sharer,
+  Stream<SyncState>? sync,
 }) =>
     ProviderScope(
       overrides: [
@@ -51,6 +56,9 @@ Widget appWith({
             .overrideWithValue(substitutions ?? FakeSubstitutionsRepository(lists ?? FakeListsRepository())),
         if (push != null) pushServiceProvider.overrideWithValue(push),
         pushTokenStoreProvider.overrideWithValue(tokens ?? FakePushTokenStore()),
+        accountRepositoryProvider.overrideWithValue(account ?? FakeAccountRepository()),
+        exportSharerProvider.overrideWithValue(sharer ?? FakeExportSharer()),
+        if (sync != null) syncStateProvider.overrideWith((_) => sync),
       ],
       child: const AlQadhiyaApp(),
     );
@@ -218,7 +226,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip(ar.settingsTitle));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(ar.signOut));
+    await tester.scrollUntilVisible(find.byKey(const Key('signOut')), 200);
+    await tester.ensureVisible(find.byKey(const Key('signOut')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('signOut')));
     await tester.pumpAndSettle();
     expect(find.text(ar.signInTitle), findsOneWidget);
   });

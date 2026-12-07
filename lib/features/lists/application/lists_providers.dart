@@ -1,13 +1,50 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:drift_flutter/drift_flutter.dart';
+
+import '../../../core/config/env.dart';
+import '../../../core/local/local_db.dart';
 import '../../households/application/household_providers.dart';
 import '../data/lists_repository.dart';
+import '../data/offline_lists_repository.dart';
 import '../domain/models.dart';
 
-final listsRepositoryProvider = Provider<ListsRepository>(
-  (ref) => SupabaseListsRepository(Supabase.instance.client),
+/// Réseau disponible d'après le téléphone (Wi-Fi, données mobiles).
+final connectivityProvider = Provider<Stream<bool>>(
+  (ref) => Connectivity().onConnectivityChanged.map((r) => r.any((c) => c != ConnectivityResult.none)),
 );
+
+/// Base locale SQLite (Drift) du téléphone.
+final localDbProvider = Provider<LocalDb>((ref) {
+  final db = LocalDb(driftDatabase(name: 'alqadhiya'));
+  ref.onDispose(db.close);
+  return db;
+});
+
+/// Listes et articles : base locale synchronisée avec Supabase (hors-ligne compris).
+final listsRepositoryProvider = Provider<ListsRepository>((ref) {
+  final remote = SupabaseListsRepository(Supabase.instance.client);
+  if (!Env.isSupabaseConfigured) return remote;
+  final repo = OfflineListsRepository(ref.watch(localDbProvider), remote, connectivity: ref.watch(connectivityProvider));
+  ref.onDispose(repo.dispose);
+  return repo;
+});
+
+/// En ligne ou pas, et modifications en attente d'envoi.
+final syncStateProvider = StreamProvider<SyncState>((ref) async* {
+  final repo = ref.watch(listsRepositoryProvider);
+  if (repo is! OfflineListsRepository) {
+    yield const SyncState(online: true, pending: 0);
+    return;
+  }
+  yield repo.syncState;
+  yield* repo.syncStates;
+});
+
+/// Vrai tant qu'on n'a pas constaté de coupure.
+final onlineProvider = Provider<bool>((ref) => ref.watch(syncStateProvider).value?.online ?? true);
 
 final categoriesProvider = FutureProvider<List<Category>>(
   (ref) => ref.watch(listsRepositoryProvider).categories(),

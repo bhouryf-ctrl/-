@@ -170,3 +170,35 @@ set role authenticated;
 set request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
 select 'a1 lit les événements:';
 select count(*) from notification_events;
+
+\echo '== hors-ligne : la dernière modification gagne (phase 7)'
+set request.jwt.claim.sub = '22222222-2222-2222-2222-222222222222';
+-- a2 trouve le pain à 10:10 ; a1 avait changé la quantité à 10:00 sans réseau.
+update list_items set status = 'found', changed_at = now() + interval '10 minutes' where label = 'Pain';
+set request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
+update list_items set status = 'pending', quantity = 3, changed_at = now() + interval '5 minutes' where label = 'Pain';
+select 'pain après la modification en retard: ' || status || ', quantité ' || quantity from list_items where label = 'Pain';
+update list_items set quantity = 4, changed_at = now() + interval '20 minutes' where label = 'Pain';
+select 'pain après une modification plus récente: ' || status || ', quantité ' || quantity from list_items where label = 'Pain';
+
+\echo '== export et suppression du compte'
+reset role;
+select 'export a1: ' || (e->'account'->>'email') || ', ' || jsonb_array_length(e->'household'->'members') || ' membres, '
+  || jsonb_array_length(e->'lists') || ' liste, ' || jsonb_array_length(e->'lists'->0->'items') || ' articles, produit: '
+  || (select string_agg(i->'product'->>'brand', ',') from jsonb_array_elements(e->'lists'->0->'items') i)
+  from (select export_account('11111111-1111-1111-1111-111111111111') e) x;
+select 'export sans raw: ' || not (export_account('11111111-1111-1111-1111-111111111111')::text like '%"raw"%');
+set role authenticated;
+select 'a1 appelle export_account:';
+select export_account('22222222-2222-2222-2222-222222222222');
+select 'a1 appelle delete_account_data:';
+select delete_account_data('22222222-2222-2222-2222-222222222222');
+reset role;
+select 'a2 supprimé, foyer gardé: ' || coalesce(delete_account_data('22222222-2222-2222-2222-222222222222')::text, 'null');
+delete from auth.users where id = '22222222-2222-2222-2222-222222222222';
+select 'listes de A toujours là: ' || count(*) from shopping_lists l join profiles p on p.household_id = l.household_id
+  where p.id = '11111111-1111-1111-1111-111111111111';
+select 'articles sans auteur gardés: ' || count(*) from list_items where label = 'Pain';
+select 'a1 dernier membre, foyer supprimé: ' || (delete_account_data('11111111-1111-1111-1111-111111111111') is not null);
+select 'listes restantes de A: ' || count(*) from shopping_lists where title = 'Samedi';
+select 'produits manuels de A restants: ' || count(*) from products where name in ('ماء', 'ماء 0.5');
