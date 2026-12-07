@@ -25,6 +25,12 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    // Le lint « vital » de la version release plante sur firebase_core (NoSuchMethodError dans
+    // l'analyseur Kotlin d'AGP 9) : on ne le lance pas à la compilation. `flutter analyze` reste actif.
+    lint {
+        checkReleaseBuilds = false
+    }
+
     defaultConfig {
         applicationId = "tn.alqadhiya.app"
         // You can update the following values to match your application needs.

@@ -108,11 +108,18 @@ jobs:
         run: |
           {
             echo "### Compilation APK : ${{ job.status }} — tests : ${TESTS:-non lancés}"
-            for f in logs-pub.txt logs-analyze.txt logs-test.txt logs-build.txt; do
+            for f in logs-pub.txt logs-analyze.txt logs-build.txt; do
               [ -f "$f" ] || continue
               echo; echo "<details><summary>$f</summary>"; echo; echo '```'
-              grep -E "error|Error|FAILED|failed|Some tests failed|All tests passed|issues found|No issues|Built |\[!\]|✗|Exception" "$f" | grep -v "^\s*$" | tail -n 120
+              grep -E "error|Error|FAILED|failed|issues found|No issues|Built |\[!\]|What went wrong" "$f" | grep -v "Stack:" | tail -n 60
               echo '```'; echo "</details>"
             done
+            if [ -f logs-test.txt ]; then
+              echo; echo "<details><summary>tests en échec</summary>"; echo; echo '```'
+              grep -E "\[E\]|Some tests failed|All tests passed" logs-test.txt | tail -n 40
+              echo '---'
+              grep -n -A 40 "EXCEPTION CAUGHT BY\|Expected:" logs-test.txt | head -n 150
+              echo '```'; echo "</details>"
+            fi
           } > report.md
           gh api repos/${{ github.repository }}/commits/${{ github.sha }}/comments -F body=@report.md > /dev/null
