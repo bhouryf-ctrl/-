@@ -28,11 +28,15 @@ def koffa(*, straw, straw_d, band, band_text, font, text_col="#fff", outline=Non
     g.append(f'<path d="{body_d}" fill="{straw}" {ol}/>')
     rows = "".join(f'<path d="M150 {y} H874" stroke="{straw_d}" stroke-width="11" stroke-dasharray="30 16" stroke-linecap="round" opacity=".8"/>'
                    for y in (618, 760, 820))
-    g.append(f'<g clip-path="url(#body)">{rows}<rect x="150" y="648" width="724" height="84" fill="{band}"/></g>')
+    band_rect = f'<rect x="150" y="648" width="724" height="84" fill="{band}"/>' if band else ""
+    if not band:
+        rows += "".join(f'<path d="M150 {y} H874" stroke="{straw_d}" stroke-width="11" stroke-dasharray="30 16" stroke-linecap="round" opacity=".8"/>' for y in (676, 718))
+    g.append(f'<g clip-path="url(#body)">{rows}{band_rect}</g>')
     if outline:
         g.append(f'<path d="{body_d}" fill="none" {ol}/>')
-    g.append(f'<text x="512" y="{text_y}" text-anchor="middle" font-family="{font}" font-weight="{weight}" '
-             f'font-size="{font_size}" fill="{text_col}">القضية</text>')
+    if band_text:
+        g.append(f'<text x="512" y="{text_y}" text-anchor="middle" font-family="{font}" font-weight="{weight}" '
+                 f'font-size="{font_size}" fill="{text_col}">القضية</text>')
     g.append(f'<rect x="150" y="500" width="724" height="64" rx="32" fill="{straw_d}" {ol}/>')
     hw = 40
     if handles == "cross":
