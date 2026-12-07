@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>القضية · Al-Qadhiya — قضية الدار بالزوز</title>
+<meta name="description" content="Al-Qadhiya (القضية) : la liste de courses du couple. Dictez, scannez et vérifiez en rayon le bon produit.">
+<link rel="icon" href="icon.png">
+<style>
+  :root { --green:#17A061; --greenDark:#0E7A49; --ink:#16201B; --muted:#6B7570; --line:#EDEFEE; --tint:#E8F6EE; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:17px/1.6 "Noto Sans Arabic","Segoe UI",Tahoma,system-ui,sans-serif; color:var(--ink); background:#fff; }
+  .hero { background:var(--tint); text-align:center; padding:28px 20px 36px; }
+  .hero img { width:min(300px,70vw); height:auto; }
+  .hero h1 { margin:4px 0 6px; font-size:1.6rem; }
+  .hero p { margin:0 auto; max-width:520px; color:var(--muted); }
+  .buttons { display:flex; flex-direction:column; gap:12px; align-items:center; margin:24px auto 0; max-width:340px; }
+  .btn { display:flex; align-items:center; justify-content:center; gap:10px; width:100%; padding:14px 18px; border-radius:16px;
+         font-weight:700; font-size:1.05rem; text-decoration:none; border:2px solid var(--ink); }
+  .btn.android { background:var(--green); color:#fff; border-color:var(--greenDark); }
+  .btn.ios { background:#fff; color:var(--muted); border-color:var(--line); cursor:default; }
+  .btn small { display:block; font-weight:500; font-size:.8rem; }
+  main { max-width:760px; margin:0 auto; padding:8px 20px 40px; }
+  h2 { font-size:1.25rem; margin:28px 0 8px; }
+  .shots { display:flex; gap:12px; overflow-x:auto; padding:8px 0 12px; scroll-snap-type:x mandatory; }
+  .shots img { width:180px; border-radius:18px; border:1px solid var(--line); scroll-snap-align:start; flex:none; }
+  ol li, ul li { margin:4px 0; }
+  .fr { direction:ltr; text-align:left; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; border-top:2px solid var(--line); margin-top:36px; padding-top:8px; }
+  footer { text-align:center; color:var(--muted); font-size:.9rem; padding:20px; border-top:1px solid var(--line); }
+  footer a { color:var(--greenDark); }
+  .note { color:var(--muted); font-size:.92rem; }
+</style>
+</head>
+<body>
+<section class="hero">
+  <img src="logo.png" alt="القضية">
+  <h1>قضية الدار بالزوز وبلا غلطة</h1>
+  <p>قول بصوتك، سكاني الكود-بار، وفي الحانوت ثبّت إلّي في يدّك هي الحاجة الصحيحة قبل ما تحطها في القفّة.</p>
+  <div class="buttons">
+    <a class="btn android" href="downloads/alqadhiya.apk" download>
+      <span>⬇︎</span><span>نزّل لـ Android<small>Télécharger pour Android (APK)</small></span>
+    </a>
+    <span class="btn ios" aria-disabled="true">
+      <span></span><span>قريب على App Store (iPhone)<small>iPhone : bientôt sur l'App Store</small></span>
+    </span>
+  </div>
+  <p class="note" style="margin-top:12px">نسخة تجريبية · Version de test <span id="ver">1.0.0</span></p>
+</section>
+
+<main>
+  <div class="shots">
+    <img src="screens/1_liste.png" alt="">
+    <img src="screens/2_courses.png" alt="">
+    <img src="screens/3_verdict_vert.png" alt="">
+    <img src="screens/4_verdict_orange.png" alt="">
+    <img src="screens/5_remplacement.png" alt="">
+  </div>
+
+  <h2>كيفاش تركّبها على Android</h2>
+  <ol>
+    <li>انزل على «نزّل لـ Android» من التلفون.</li>
+    <li>كي يكمل التنزيل، حلّ الفيشي <b>alqadhiya.apk</b>.</li>
+    <li>كان التلفون يقلّك «مصدر موش معروف»، اقبل التركيب من المتصفّح هذا (الإعدادات ← السماح من هالمصدر).</li>
+    <li>انزل على «تركيب»، وهاي القضية على الشاشة!</li>
+  </ol>
+
+  <h2>وعلى iPhone؟</h2>
+  <p>Apple ما تخلّيش تركّب تطبيقة من سيت. القضية باش تكون على App Store قريب.</p>
+
+  <section class="fr" lang="fr">
+    <h2>Al-Qadhiya, les courses à deux</h2>
+    <p>Ajoutez les articles à la voix, par scan, par lien ou par photo. En magasin, scannez avant de mettre dans le panier : vert, c'est le bon produit. L'interface est en tunisien (derja).</p>
+    <h2>Installer sur Android</h2>
+    <ol>
+      <li>Touchez « Télécharger pour Android » depuis le téléphone.</li>
+      <li>Ouvrez le fichier <b>alqadhiya.apk</b> téléchargé.</li>
+      <li>Si le téléphone parle de « source inconnue », autorisez l'installation depuis ce navigateur.</li>
+      <li>Touchez « Installer ».</li>
+    </ol>
+    <h2>iPhone</h2>
+    <p>Apple ne permet pas d'installer une application depuis un site web : Al-Qadhiya arrive bientôt sur l'App Store.</p>
+  </section>
+</main>
+
+<footer>
+  <a href="privacy/">سياسة الخصوصية · Politique de confidentialité</a> ·
+  <a href="privacy/#suppression">Supprimer son compte</a>
+</footer>
+</body>
+</html>
