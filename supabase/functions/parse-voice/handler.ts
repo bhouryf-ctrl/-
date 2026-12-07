@@ -1,21 +1,22 @@
 // parse-voice : transcrit une dictée (30 s max) puis en extrait les articles (F15).
 //
 // Requête POST (JSON), avec le jeton de l'utilisateur dans Authorization :
-//   { "audio": "<WAV PCM 16 bits mono 16 kHz en base64>", "engine": "google" | "openai" }
-//   { "text": "..." }   (texte déjà transcrit : sert aux essais)
+//   { "audio": "<WAV PCM 16 bits mono 16 kHz en base64>", "engine": "google" | "openai", "lang": "ar" | "fr" | "en" }
+//   { "text": "...", "lang": "fr" }   (texte déjà transcrit : sert aux essais)
+// « lang » = langue de l'application (ar par défaut) : les articles sont écrits dans cette langue.
 // Réponse : { "transcript": "...", "engine": "google", "items": [ {label, quantity, unit, unit_guessed, category} ] }
 // GET : { "engines": ["google", "openai"] } — moteurs configurés.
 
 import { decodeBase64 } from "jsr:@std/encoding@1/base64";
-import type { MessagesApi } from "../_shared/claude.ts";
 import { type Engine, ENGINES, type Transcriber, wavDuration } from "../_shared/transcribe.ts";
-import { type CategoryRef, extractItems } from "../_shared/voice.ts";
+import { type CategoryRef, type Extractor, voiceLang } from "../_shared/voice.ts";
 
 export interface VoiceDeps {
   caller(token: string): Promise<{ userId: string } | null>;
   categories(): Promise<CategoryRef[]>;
   transcribers: Partial<Record<Engine, Transcriber>>;
-  claude: MessagesApi | null;
+  /** Compréhension de la liste (OpenAI ou Claude) ; null si aucune clé n'est configurée. */
+  extract: Extractor | null;
 }
 
 const MAX_SECONDS = 31; // 30 s + marge
@@ -39,7 +40,7 @@ export async function handleVoice(req: Request, deps: VoiceDeps): Promise<Respon
   const engines = ENGINES.filter((e) => deps.transcribers[e]);
   if (req.method === "GET") return json({ engines });
   if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
-  if (!deps.claude) return json({ error: "voice_unavailable" }, 503);
+  if (!deps.extract) return json({ error: "voice_unavailable" }, 503);
 
   let body: Record<string, unknown>;
   try {
@@ -77,7 +78,7 @@ export async function handleVoice(req: Request, deps: VoiceDeps): Promise<Respon
   if (!transcript) return json({ error: "nothing_heard", engine }, 422);
 
   try {
-    const items = await extractItems(deps.claude, transcript, await deps.categories());
+    const items = await deps.extract(transcript, await deps.categories(), voiceLang(body.lang));
     return json({ transcript, engine, items });
   } catch (e) {
     console.error("extraction failed", e);

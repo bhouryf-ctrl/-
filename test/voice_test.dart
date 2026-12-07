@@ -63,6 +63,7 @@ void main() {
     // Écran de confirmation.
     expect(find.textContaining(f15.transcript), findsOneWidget);
     expect(voice.engines.single, VoiceEngine.google);
+    expect(voice.langs.single, 'ar'); // langue de l'appli envoyée au serveur
     expect(find.text(ar.unitToConfirm), findsOneWidget); // خبز : unité devinée
 
     // Correction : on retire le pain, on passe les tomates à 4 kg.

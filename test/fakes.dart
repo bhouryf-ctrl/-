@@ -352,10 +352,12 @@ class FakeVoiceRepository implements VoiceRepository {
   VoiceResult? result;
   VoiceFailure? failure;
   final engines = <VoiceEngine>[];
+  final langs = <String>[];
 
   @override
-  Future<VoiceResult> parse(Uint8List wav, {required VoiceEngine engine}) async {
+  Future<VoiceResult> parse(Uint8List wav, {required VoiceEngine engine, String lang = 'ar'}) async {
     engines.add(engine);
+    langs.add(lang);
     if (failure != null) throw failure!;
     return result ?? const VoiceResult(transcript: '', items: []);
   }

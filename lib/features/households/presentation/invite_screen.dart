@@ -29,7 +29,7 @@ class InviteScreen extends ConsumerWidget {
         value: ref.watch(_invitationProvider),
         onRetry: () => ref.invalidate(_invitationProvider),
         data: (inv) {
-          final date = DateFormat.MMMd('ar').format(inv.expiresAt.toLocal());
+          final date = DateFormat.MMMd(Localizations.localeOf(context).languageCode).format(inv.expiresAt.toLocal());
           return ListView(
             padding: const EdgeInsets.all(24),
             children: [

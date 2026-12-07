@@ -52,7 +52,8 @@ class VoiceFailure implements Exception {
 
 /// Appels à l'Edge Function `parse-voice` (aucune clé externe dans l'application).
 abstract interface class VoiceRepository {
-  Future<VoiceResult> parse(Uint8List wav, {required VoiceEngine engine});
+  /// [lang] : langue de l'application (ar, fr ou en) ; les articles reviennent écrits dans cette langue.
+  Future<VoiceResult> parse(Uint8List wav, {required VoiceEngine engine, String lang = 'ar'});
 }
 
 class SupabaseVoiceRepository implements VoiceRepository {
@@ -60,11 +61,11 @@ class SupabaseVoiceRepository implements VoiceRepository {
   final SupabaseClient _db;
 
   @override
-  Future<VoiceResult> parse(Uint8List wav, {required VoiceEngine engine}) async {
+  Future<VoiceResult> parse(Uint8List wav, {required VoiceEngine engine, String lang = 'ar'}) async {
     try {
       final res = await _db.functions.invoke(
         'parse-voice',
-        body: {'audio': base64Encode(wav), 'engine': engine.name},
+        body: {'audio': base64Encode(wav), 'engine': engine.name, 'lang': lang},
       );
       final data = (res.data as Map).cast<String, dynamic>();
       return VoiceResult(
@@ -91,6 +92,6 @@ class UnavailableVoiceRepository implements VoiceRepository {
   const UnavailableVoiceRepository();
 
   @override
-  Future<VoiceResult> parse(Uint8List wav, {required VoiceEngine engine}) =>
+  Future<VoiceResult> parse(Uint8List wav, {required VoiceEngine engine, String lang = 'ar'}) =>
       Future.error(const VoiceFailure(VoiceFailureKind.unavailable));
 }

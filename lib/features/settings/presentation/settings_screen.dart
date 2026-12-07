@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/locale/app_language.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../l10n/gen/app_localizations.dart';
@@ -223,7 +224,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     m.id == user?.id
                         ? t.memberYou((m.name ?? '').isEmpty ? t.memberUnnamed : m.name!)
                         : ((m.name ?? '').isEmpty ? t.memberUnnamed : m.name!),
-                ].join('، '),
+                ].join(t.listSeparator),
               ),
             ),
             ListTile(
@@ -254,6 +255,24 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
 
             section(t.appSection),
+            ListTile(
+              leading: const Icon(Icons.translate_rounded),
+              title: Text(t.settingsLanguage),
+              subtitle: Text(t.settingsLanguageHint),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: SegmentedButton<AppLanguage>(
+                key: const Key('languageSetting'),
+                segments: [
+                  for (final l in AppLanguage.values)
+                    ButtonSegment(value: l, label: Text(l.nativeName, key: Key('language-${l.name}'))),
+                ],
+                selected: {ref.watch(appLanguageProvider)},
+                showSelectedIcon: false,
+                onSelectionChanged: (s) => ref.read(appLanguageProvider.notifier).set(s.first),
+              ),
+            ),
             SwitchListTile(
               key: const Key('notificationsSwitch'),
               secondary: const Icon(Icons.notifications_none_rounded),

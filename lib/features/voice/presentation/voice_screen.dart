@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/locale/app_language.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/sticker.dart';
 import '../../../l10n/gen/app_localizations.dart';
@@ -107,7 +108,8 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
     try {
       final wav = await ref.read(voiceRecorderProvider).stop();
       final engine = ref.read(voiceEngineProvider);
-      final result = await ref.read(voiceRepositoryProvider).parse(wav, engine: engine);
+      final lang = ref.read(appLanguageProvider).code;
+      final result = await ref.read(voiceRepositoryProvider).parse(wav, engine: engine, lang: lang);
       final categories = await ref.read(categoriesProvider.future);
       String? categoryOf(String slug) =>
           (categories.where((c) => c.slug == slug).firstOrNull ??
@@ -434,7 +436,7 @@ class _ItemCard extends StatelessWidget {
             key: Key('voiceCategory$index'),
             initialValue: categories.any((c) => c.id == item.categoryId) ? item.categoryId : null,
             decoration: InputDecoration(labelText: t.itemCategory),
-            items: [for (final c in categories) DropdownMenuItem(value: c.id, child: Text(c.nameAr))],
+            items: [for (final c in categories) DropdownMenuItem(value: c.id, child: Text(t.categoryName(c)))],
             onChanged: (id) {
               item.categoryId = id;
               onChanged();

@@ -177,7 +177,7 @@ class _ListCard extends ConsumerWidget {
               children: [
                 Text(
                   list.title,
-                  semanticsLabel: '${list.title}، ${t.listStatus(list.status)}',
+                  semanticsLabel: '${list.title}${t.listSeparator}${t.listStatus(list.status)}',
                   style: theme.textTheme.titleMedium,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,

@@ -1,5 +1,5 @@
 // Transcription interchangeable (SPEC : interface SpeechToText côté serveur).
-// Deux moteurs à comparer sur le tunisien mêlé de français : Google (région UE) et OpenAI.
+// Deux moteurs à comparer sur le tunisien, le français et l'anglais (souvent mêlés) : Google (région UE) et OpenAI.
 
 import type { Fetch } from "./off.ts";
 import { encodeBase64 } from "jsr:@std/encoding@1/base64";
@@ -32,7 +32,7 @@ export class GoogleTranscriber implements Transcriber {
           encoding: "LINEAR16",
           sampleRateHertz: 16000,
           languageCode: "ar-TN",
-          alternativeLanguageCodes: ["fr-FR"],
+          alternativeLanguageCodes: ["fr-FR", "en-US"],
           enableAutomaticPunctuation: false,
           speechContexts: [{ phrases: HINTS }],
         },
@@ -61,7 +61,7 @@ export class OpenAITranscriber implements Transcriber {
     form.append("model", "gpt-4o-transcribe");
     form.append(
       "prompt",
-      `Liste de courses dictée en dialecte tunisien (derja), parfois mêlé de français. ${HINTS.join(" ")}`,
+      `Liste de courses dictée en dialecte tunisien (derja), en français ou en anglais, parfois mélangés. ${HINTS.join(" ")}`,
     );
     const res = await this.fetchFn(`${this.baseUrl}/audio/transcriptions`, {
       method: "POST",

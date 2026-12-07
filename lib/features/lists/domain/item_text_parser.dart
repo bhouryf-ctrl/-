@@ -15,23 +15,29 @@ class ParsedItemText {
   String toString() => 'ParsedItemText($quantity ${unit.name} $label, guessed: $unitGuessed)';
 }
 
-/// Mots d'unité en derja, en arabe et en français (F16). Les formes avec article
+/// Mots d'unité en derja, en arabe, en français et en anglais (F16). Les formes avec article
 /// (« الكيلو ») sont gérées par le préfixe « ال ».
 const Map<String, ItemUnit> unitWords = {
   // pièce
   'كعبة': ItemUnit.piece, 'كعبات': ItemUnit.piece, 'كعب': ItemUnit.piece,
   'حبة': ItemUnit.piece, 'حبات': ItemUnit.piece, 'حبّة': ItemUnit.piece, 'حبّات': ItemUnit.piece,
   'piece': ItemUnit.piece, 'pièce': ItemUnit.piece, 'pieces': ItemUnit.piece, 'pièces': ItemUnit.piece,
+  'pc': ItemUnit.piece, 'pcs': ItemUnit.piece, 'pce': ItemUnit.piece, 'pces': ItemUnit.piece,
   // kilo
   'كيلو': ItemUnit.kg, 'كيلوات': ItemUnit.kg, 'كيلوهات': ItemUnit.kg, 'كلغ': ItemUnit.kg, 'كغ': ItemUnit.kg,
-  'kg': ItemUnit.kg, 'kilo': ItemUnit.kg, 'kilos': ItemUnit.kg,
+  'kg': ItemUnit.kg, 'kilo': ItemUnit.kg, 'kilos': ItemUnit.kg, 'kilogramme': ItemUnit.kg, 'kilogrammes': ItemUnit.kg,
+  'kilogram': ItemUnit.kg, 'kilograms': ItemUnit.kg,
   // gramme
   'غرام': ItemUnit.g, 'غرامات': ItemUnit.g, 'غ': ItemUnit.g, 'g': ItemUnit.g, 'gr': ItemUnit.g, 'grammes': ItemUnit.g,
+  'gramme': ItemUnit.g, 'gram': ItemUnit.g, 'grams': ItemUnit.g,
   // litre
   'لتر': ItemUnit.l, 'لترات': ItemUnit.l, 'litre': ItemUnit.l, 'litres': ItemUnit.l, 'l': ItemUnit.l,
+  'liter': ItemUnit.l, 'liters': ItemUnit.l,
   // paquet
   'باكو': ItemUnit.pack, 'باكوات': ItemUnit.pack, 'paquet': ItemUnit.pack, 'paquets': ItemUnit.pack,
   'pack': ItemUnit.pack, 'علبة': ItemUnit.pack, 'علب': ItemUnit.pack, 'قرطاس': ItemUnit.pack,
+  'packs': ItemUnit.pack, 'boîte': ItemUnit.pack, 'boîtes': ItemUnit.pack, 'boite': ItemUnit.pack, 'boites': ItemUnit.pack,
+  'box': ItemUnit.pack, 'boxes': ItemUnit.pack, 'packet': ItemUnit.pack, 'packets': ItemUnit.pack,
 };
 
 /// Quantités dites en mots.
@@ -39,7 +45,16 @@ const Map<String, num> _numberWords = {
   'نص': 0.5, 'نصف': 0.5, 'ربع': 0.25,
   'واحد': 1, 'وحدة': 1, 'زوز': 2, 'ثلاثة': 3, 'ثلاثه': 3, 'اربعة': 4, 'أربعة': 4,
   'خمسة': 5, 'ستة': 6, 'سبعة': 7, 'ثمنية': 8, 'تسعة': 9, 'عشرة': 10,
+  // français
+  'demi': 0.5, 'un': 1, 'une': 1, 'deux': 2, 'trois': 3, 'quatre': 4, 'cinq': 5, 'six': 6, 'sept': 7, 'huit': 8,
+  'neuf': 9, 'dix': 10, 'douze': 12,
+  // anglais
+  'half': 0.5, 'one': 1, 'two': 2, 'three': 3, 'four': 4, 'five': 5, 'seven': 7, 'eight': 8, 'nine': 9, 'ten': 10,
+  'dozen': 12,
 };
+
+/// « 2 kg de tomates », « 500 g d'huile », « 2 kg of rice » : le petit mot de liaison ne fait pas partie du nom.
+const _linkWords = {'de', 'du', 'des', 'of'};
 
 const _arabicDigits = '٠١٢٣٤٥٦٧٨٩';
 
@@ -60,7 +75,7 @@ ItemUnit? _unitOf(String word) {
 num? _numberOf(String word) {
   final n = num.tryParse(word.replaceAll(',', '.'));
   if (n != null) return n;
-  return _numberWords[word];
+  return _numberWords[word] ?? _numberWords[word.toLowerCase()];
 }
 
 /// Lit « 5 كعبات طماطم », « 2 كيلو بطاطا », « نص كيلو لحم », « زوز باكو حليب »
@@ -89,6 +104,14 @@ ParsedItemText parseItemText(String raw) {
       continue;
     }
     rest.add(w);
+  }
+  if ((quantity != null || unit != null) && rest.isNotEmpty) {
+    final first = rest.first.toLowerCase();
+    if (_linkWords.contains(first) && rest.length > 1) {
+      rest.removeAt(0);
+    } else if (first.startsWith("d'") || first.startsWith('d’')) {
+      rest[0] = rest.first.substring(2);
+    }
   }
   // « كيلو طماطم » : un kilo.
   quantity ??= 1;

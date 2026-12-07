@@ -7,7 +7,9 @@ La spécification complète est dans [`SPEC.md`](SPEC.md).
 
 - Projet Flutter, bundle `tn.alqadhiya.app`, nom affiché « القضية ».
 - Interface en tunisien (derja), alphabet arabe, de droite à gauche, police Readex Pro embarquée.
-- Textes dans `lib/l10n/app_ar.arb` (aucun texte en dur).
+  Français et anglais au choix dans Réglages → Langue (gardé sur le téléphone, de gauche à droite).
+- Textes dans `lib/l10n/app_ar.arb` (gabarit), `app_fr.arb` et `app_en.arb` (aucun texte en dur).
+  Noms des rayons traduits côté appli à partir du slug (`categoryName`).
 - Riverpod (état), go_router (navigation) ; écrans Connexion, Mes listes, Foyer, Réglages.
 - Connexion par e-mail (Supabase Auth) ; Apple et Google câblés, à activer dans Supabase.
 - Schéma complet avec Row Level Security : `supabase/migrations/`.
@@ -17,8 +19,10 @@ La spécification complète est dans [`SPEC.md`](SPEC.md).
   code-barres avec Open Food Facts (F04), propositions avec photo à partir d'un nom, d'un lien ou
   d'une photo (F05) grâce à l'Edge Function `lookup-product` (`supabase/functions/`).
 - Phase 4 : ajout vocal (F15). « قول بصوتك » enregistre 30 s maximum ; l'Edge Function `parse-voice`
-  transcrit (Google ou OpenAI, au choix dans les réglages, pour comparer sur le tunisien) puis Claude
-  extrait les articles ; un écran permet de corriger avant l'ajout.
+  transcrit (Google ou OpenAI) puis OpenAI (ou Claude) extrait les articles ; un écran permet de
+  corriger avant l'ajout. La dictée peut mêler tunisien, français et anglais ; l'appli envoie sa langue
+  (`lang` : ar, fr ou en) et les articles reviennent écrits dans cette langue.
+- Liste : chaque article se coche « acheté » directement, sans passer par le mode courses.
 - Phase 5 : mode courses (F11) — écran allumé, compteur « باقي », articles par rayon avec quantité et
   unité en gros (F16). Scan de vérification (F06) : vert « هي هي! », orange « قريبة » (même marque,
   autre format ou variante), rouge « منتوج آخر », avec son et vibration. Articles sans code-barres :
@@ -66,7 +70,9 @@ notifications. Sans les valeurs Supabase, l'application démarre quand même : l
    `supabase functions deploy lookup-product`. La clé reste sur le serveur, jamais dans l'application.
    Sans elle, le scan et la recherche par nom marchent avec Open Food Facts seul ; la photo est indisponible.
 7. Voix : `supabase secrets set GOOGLE_SPEECH_API_KEY=<clé> OPENAI_API_KEY=<clé>` (l'une ou les deux),
-   puis `supabase functions deploy parse-voice`. Google passe par `eu-speech.googleapis.com` ;
+   puis `supabase functions deploy parse-voice`. Avec `OPENAI_API_KEY`, OpenAI comprend aussi la liste
+   (modèle `gpt-5.4-mini`, sinon `gpt-4o-mini`) ; sans elle, Claude (`ANTHROPIC_API_KEY`).
+   `VOICE_EXTRACTOR=claude|openai` force le choix, `OPENAI_EXTRACT_MODEL` change le modèle. Google passe par `eu-speech.googleapis.com` ;
    pour OpenAI avec résidence des données UE, ajoute `OPENAI_BASE_URL=https://eu.api.openai.com/v1`.
 
 8. Remplacements : rien à faire si l'extension `pg_cron` est disponible (la migration planifie

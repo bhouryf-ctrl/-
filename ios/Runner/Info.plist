@@ -22,6 +22,8 @@
 		<key>CFBundleLocalizations</key>
 		<array>
 			<string>ar</string>
+			<string>fr</string>
+			<string>en</string>
 		</array>
 		<key>CADisableMinimumFrameDurationOnPhone</key>
 		<true/>

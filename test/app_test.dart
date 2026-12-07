@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:alqadhiya/app.dart';
+import 'package:alqadhiya/core/locale/app_language.dart';
 import 'package:alqadhiya/features/account/application/account_providers.dart';
 import 'package:alqadhiya/features/lists/data/offline_lists_repository.dart';
 import 'package:alqadhiya/features/auth/application/auth_providers.dart';
@@ -38,6 +39,7 @@ Widget appWith({
   FakeAccountRepository? account,
   FakeExportSharer? sharer,
   Stream<SyncState>? sync,
+  AppLanguage? language,
 }) =>
     ProviderScope(
       overrides: [
@@ -59,6 +61,7 @@ Widget appWith({
         accountRepositoryProvider.overrideWithValue(account ?? FakeAccountRepository()),
         exportSharerProvider.overrideWithValue(sharer ?? FakeExportSharer()),
         if (sync != null) syncStateProvider.overrideWith((_) => sync),
+        if (language != null) initialAppLanguageProvider.overrideWithValue(language),
       ],
       child: const AlQadhiyaApp(),
     );

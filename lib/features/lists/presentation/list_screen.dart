@@ -113,7 +113,7 @@ class ListScreen extends ConsumerWidget {
                   padding: const EdgeInsets.only(top: 18, bottom: 10),
                   child: Row(
                     children: [
-                      Pill(label: cat?.nameAr ?? t.uncategorized, color: colorOf(cat)),
+                      Pill(label: t.categoryName(cat), color: colorOf(cat)),
                       const SizedBox(width: 8),
                       Text('${catItems.length}', style: Theme.of(context).textTheme.labelMedium),
                     ],
@@ -176,6 +176,7 @@ class _ItemTile extends ConsumerWidget {
       if ((p.variant ?? '').isNotEmpty) p.variant!,
       if (p.sizeValue != null) '${formatQuantity(p.sizeValue!)} ${p.sizeUnit ?? ''}'.trim(),
     ].join(' · ');
+    final bought = item.status == ItemStatus.found || item.status == ItemStatus.substituted;
 
     return Dismissible(
       key: ValueKey(item.id),
@@ -195,6 +196,21 @@ class _ItemTile extends ConsumerWidget {
           onTap: () => context.push(Routes.item(item.listId, item.id!)),
           child: Row(
             children: [
+              // Case « acheté » : cocher un article sans passer par le mode courses.
+              Padding(
+                padding: const EdgeInsetsDirectional.only(end: 4),
+                child: IconButton(
+                  key: Key('bought-${item.id}'),
+                  tooltip: bought ? t.itemBackToPending : t.itemMarkBought,
+                  isSelected: bought,
+                  iconSize: 30,
+                  onPressed: () => ref
+                      .read(listsRepositoryProvider)
+                      .setItemStatus(item.id!, bought ? ItemStatus.pending : ItemStatus.found),
+                  icon: const Icon(Icons.radio_button_unchecked_rounded, color: AppColors.muted),
+                  selectedIcon: const Icon(Icons.check_circle_rounded, color: AppColors.green),
+                ),
+              ),
               if (p.imageUrl != null)
                 Padding(
                   padding: const EdgeInsetsDirectional.only(end: 12),
@@ -204,7 +220,13 @@ class _ItemTile extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(item.label, style: Theme.of(context).textTheme.titleMedium),
+                    Text(
+                      item.label,
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        decoration: bought ? TextDecoration.lineThrough : null,
+                        color: bought ? AppColors.muted : null,
+                      ),
+                    ),
                     if (details.isNotEmpty)
                       Text(
                         details,

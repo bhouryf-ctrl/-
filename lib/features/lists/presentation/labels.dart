@@ -22,6 +22,26 @@ extension ListLabels on AppLocalizations {
         SubstitutionRule.sameBrand => substitutionSameBrand,
         SubstitutionRule.shopperChoice => substitutionShopperChoice,
       };
+
+  /// Nom de la catégorie dans la langue de l'appli ; le nom enregistré en base pour une catégorie inconnue.
+  String categoryName(Category? c) {
+    if (c == null) return uncategorized;
+    return switch (c.slug) {
+      'fruits' => categoryFruits,
+      'legumes' => categoryLegumes,
+      'boucherie' => categoryBoucherie,
+      'poissonnerie' => categoryPoissonnerie,
+      'cremerie' => categoryCremerie,
+      'boulangerie' => categoryBoulangerie,
+      'epicerie' => categoryEpicerie,
+      'boissons' => categoryBoissons,
+      'surgeles' => categorySurgeles,
+      'hygiene' => categoryHygiene,
+      'bebe' => categoryBebe,
+      Category.fallbackSlug => categoryOther,
+      _ => c.nameAr,
+    };
+  }
 }
 
 /// « 1.5 » plutôt que « 1.50 », « 5 » plutôt que « 5.0 ».

@@ -524,5 +524,33 @@
         "type": "int"
       }
     }
-  }
+  },
+  "settingsLanguage": "اللغة",
+  "@settingsLanguage": {
+    "description": "Réglages : choix de la langue (tunisien, français, anglais)"
+  },
+  "settingsLanguageHint": "لغة التطبيق، والحاجات اللي تقولها بصوتك تتكتب بيها",
+  "listSeparator": "، ",
+  "@listSeparator": {
+    "description": "Séparateur entre les éléments d'une énumération (virgule arabe en tunisien)"
+  },
+  "itemMarkBought": "علّمها تشرات",
+  "@itemMarkBought": {
+    "description": "Liste : bouton pour cocher un article acheté sans passer par le mode courses"
+  },
+  "categoryFruits": "غلة",
+  "@categoryFruits": {
+    "description": "Nom du rayon (slug fruits) ; en tunisien, identique à categories.name_ar"
+  },
+  "categoryLegumes": "خضرة",
+  "categoryBoucherie": "جزار",
+  "categoryPoissonnerie": "حوت",
+  "categoryCremerie": "حليب و مشتقاتو",
+  "categoryBoulangerie": "خبز و مرطبات",
+  "categoryEpicerie": "عطرية",
+  "categoryBoissons": "مشروبات",
+  "categorySurgeles": "مجمّد",
+  "categoryHygiene": "نظافة و تنظيف",
+  "categoryBebe": "صغار",
+  "categoryOther": "حاجات أخرى"
 }

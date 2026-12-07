@@ -3,7 +3,7 @@ import { encodeBase64 } from "jsr:@std/encoding@1/base64";
 import { handleVoice, type VoiceDeps } from "../parse-voice/handler.ts";
 import type { MessagesApi } from "../_shared/claude.ts";
 import { GoogleTranscriber, OpenAITranscriber, type Transcriber, wavDuration } from "../_shared/transcribe.ts";
-import { cleanItems } from "../_shared/voice.ts";
+import { claudeExtractor, cleanItems, extractorFromEnv, type Extractor, openAIExtractor, voiceLang } from "../_shared/voice.ts";
 
 const CATEGORIES = [
   { slug: "fruits", name_ar: "غلة" },
@@ -65,7 +65,7 @@ function deps(over: Partial<VoiceDeps> = {}): VoiceDeps {
     caller: (token) => Promise.resolve(token === "good" ? { userId: "u1" } : null),
     categories: () => Promise.resolve(CATEGORIES),
     transcribers: { google: fakeTranscriber("نحبك تشري لي 5 كيلو طماطم و كيلو دجاج") },
-    claude: fakeClaude(F15).api,
+    extract: claudeExtractor(fakeClaude(F15).api),
     ...over,
   };
 }
@@ -80,7 +80,7 @@ function post(body: unknown, token = "good") {
 
 Deno.test("F15 : dictée → transcription → articles", async () => {
   const claude = fakeClaude(F15);
-  const res = await handleVoice(post({ audio: encodeBase64(wav(3)), engine: "google" }), deps({ claude: claude.api }));
+  const res = await handleVoice(post({ audio: encodeBase64(wav(3)), engine: "google" }), deps({ extract: claudeExtractor(claude.api) }));
   assertEquals(res.status, 200);
   const body = await res.json();
   assertEquals(body.transcript, "نحبك تشري لي 5 كيلو طماطم و كيلو دجاج");
@@ -148,7 +148,7 @@ Deno.test("cleanItems : unité inconnue devinée, catégorie inconnue → other,
 });
 
 Deno.test("refus du modèle : aucun article", async () => {
-  const body = await (await handleVoice(post({ text: "x" }), deps({ claude: fakeClaude({}, "refusal").api }))).json();
+  const body = await (await handleVoice(post({ text: "x" }), deps({ extract: claudeExtractor(fakeClaude({}, "refusal").api) }))).json();
   assertEquals(body.items, []);
 });
 
@@ -167,7 +167,7 @@ Deno.test("Google : requête ar-TN + fr-FR au point d'accès UE", async () => {
   assertEquals(await t.transcribe(wav(1)), "كيلو دجاج");
   assertEquals(url.startsWith("https://eu-speech.googleapis.com/"), true);
   assertEquals(sent!.config.languageCode, "ar-TN");
-  assertEquals(sent!.config.alternativeLanguageCodes, ["fr-FR"]);
+  assertEquals(sent!.config.alternativeLanguageCodes, ["fr-FR", "en-US"]);
 });
 
 Deno.test("OpenAI : multipart avec gpt-4o-transcribe", async () => {
@@ -179,4 +179,110 @@ Deno.test("OpenAI : multipart avec gpt-4o-transcribe", async () => {
   }) as typeof fetch);
   assertEquals(await t.transcribe(wav(1)), "5 كيلو طماطم");
   assertEquals(form!.get("model"), "gpt-4o-transcribe");
+});
+
+/** Faux point d'accès OpenAI /chat/completions : `replies` est rejoué dans l'ordre. */
+function fakeOpenAI(replies: Response[]) {
+  const requests: { url: string; body: Record<string, unknown>; auth: string | null }[] = [];
+  const fn = ((url: string, init: RequestInit) => {
+    requests.push({
+      url,
+      body: JSON.parse(String(init.body)),
+      auth: new Headers(init.headers).get("Authorization"),
+    });
+    return Promise.resolve(replies.shift() ?? Response.json({}, { status: 500 }));
+  }) as typeof fetch;
+  return { fn, requests };
+}
+
+const completion = (content: string | null, finish = "stop") =>
+  Response.json({ choices: [{ finish_reason: finish, message: { content } }] });
+
+Deno.test("OpenAI extraction : schéma strict, catégories données, articles revalidés", async () => {
+  const net = fakeOpenAI([completion(JSON.stringify(F15))]);
+  const extract = openAIExtractor("k", undefined, ["m1"], net.fn);
+  assertEquals(await extract("5 كيلو طماطم و كيلو دجاج", CATEGORIES), F15.items);
+  const req = net.requests[0];
+  assertEquals(req.url, "https://api.openai.com/v1/chat/completions");
+  assertEquals(req.auth, "Bearer k");
+  assertEquals(req.body.model, "m1");
+  const format = req.body.response_format as { type: string; json_schema: { strict: boolean; schema: unknown } };
+  assertEquals(format.type, "json_schema");
+  assertEquals(format.json_schema.strict, true);
+  assertEquals(JSON.stringify(format.json_schema.schema).includes('"boucherie"'), true);
+  const messages = req.body.messages as { role: string; content: string }[];
+  assertEquals(messages[1].content.includes("legumes: خضرة"), true);
+});
+
+Deno.test("OpenAI extraction : modèle introuvable → modèle suivant ; autre erreur → échec", async () => {
+  const net = fakeOpenAI([
+    Response.json({ error: { code: "model_not_found" } }, { status: 404 }),
+    completion(JSON.stringify(F15)),
+  ]);
+  assertEquals(await openAIExtractor("k", undefined, ["old", "new"], net.fn)("x", CATEGORIES), F15.items);
+  assertEquals(net.requests.map((r) => r.body.model), ["old", "new"]);
+
+  const quota = fakeOpenAI([Response.json({ error: { code: "insufficient_quota" } }, { status: 429 })]);
+  let failed = false;
+  try {
+    await openAIExtractor("k", undefined, ["a", "b"], quota.fn)("x", CATEGORIES);
+  } catch {
+    failed = true;
+  }
+  assertEquals([failed, quota.requests.length], [true, 1]);
+});
+
+Deno.test("OpenAI extraction : refus ou réponse coupée → aucun article", async () => {
+  assertEquals(await openAIExtractor("k", undefined, ["m"], fakeOpenAI([completion(null)]).fn)("x", CATEGORIES), []);
+  assertEquals(
+    await openAIExtractor("k", undefined, ["m"], fakeOpenAI([completion('{"items": [', "length")]).fn)("x", CATEGORIES),
+    [],
+  );
+});
+
+Deno.test("choix du moteur de compréhension selon les secrets", async () => {
+  const env = (vars: Record<string, string>) => (k: string) => vars[k];
+  const claude = fakeClaude(F15);
+  const net = fakeOpenAI([completion(JSON.stringify(F15)), completion(JSON.stringify(F15))]);
+
+  // OpenAI d'abord quand sa clé existe, même si celle d'Anthropic est là.
+  const both = extractorFromEnv(env({ OPENAI_API_KEY: "o", ANTHROPIC_API_KEY: "a" }), () => claude.api, net.fn);
+  await both!("x", CATEGORIES);
+  assertEquals([net.requests.length, claude.requests.length], [1, 0]);
+
+  // VOICE_EXTRACTOR=claude force Claude.
+  const forced = extractorFromEnv(env({ OPENAI_API_KEY: "o", ANTHROPIC_API_KEY: "a", VOICE_EXTRACTOR: "claude" }), () => claude.api, net.fn);
+  await forced!("x", CATEGORIES);
+  assertEquals(claude.requests.length, 1);
+
+  // OPENAI_EXTRACT_MODEL passe en tête de liste.
+  const custom = extractorFromEnv(env({ OPENAI_API_KEY: "o", OPENAI_EXTRACT_MODEL: "mon-modele" }), () => claude.api, net.fn);
+  await custom!("x", CATEGORIES);
+  assertEquals(net.requests[1].body.model, "mon-modele");
+
+  assertEquals(extractorFromEnv(env({}), () => claude.api, net.fn), null);
+});
+
+Deno.test("langue de l'appli : transmise au moteur, ar par défaut ou si inconnue", async () => {
+  const langs: (string | undefined)[] = [];
+  const extract: Extractor = (_t, _c, lang) => (langs.push(lang), Promise.resolve([]));
+  await handleVoice(post({ text: "un kilo de poulet", lang: "fr" }), deps({ extract }));
+  await handleVoice(post({ text: "chicken", lang: "en" }), deps({ extract }));
+  await handleVoice(post({ text: "دجاج" }), deps({ extract }));
+  await handleVoice(post({ text: "x", lang: "de" }), deps({ extract }));
+  assertEquals(langs, ["fr", "en", "ar", "ar"]);
+  assertEquals([voiceLang("fr"), voiceLang(undefined), voiceLang(3)], ["fr", "ar", "ar"]);
+});
+
+Deno.test("consigne : articles écrits dans la langue de l'appli, dictée multilingue acceptée", async () => {
+  for (const [lang, word] of [["ar", "Arabic script"], ["fr", "in French"], ["en", "in English"]] as const) {
+    const net = fakeOpenAI([completion(JSON.stringify(F15))]);
+    await openAIExtractor("k", undefined, ["m"], net.fn)("x", CATEGORIES, lang);
+    const system = (net.requests[0].body.messages as { content: string }[])[0].content;
+    assertEquals(system.includes(word), true);
+    assertEquals(system.includes("Tunisian Arabic (derja), French, English"), true);
+  }
+  const claude = fakeClaude(F15);
+  await claudeExtractor(claude.api)("x", CATEGORIES, "en");
+  assertEquals(String(claude.requests[0].system).includes("in English"), true);
 });
