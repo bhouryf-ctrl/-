@@ -53,3 +53,4 @@ config/firebase.json
 # Sorties de compilation Android et tests de captures temporaires
 /android/build/
 /test/zz_*
+/android/.kotlin/
