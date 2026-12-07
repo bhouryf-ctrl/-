@@ -9,6 +9,8 @@ import '../../households/application/household_providers.dart';
 import '../application/lists_providers.dart';
 import '../domain/models.dart';
 import 'labels.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/sticker.dart';
 
 /// Listes du foyer avec leur statut, en temps réel.
 class ListsScreen extends ConsumerWidget {
@@ -56,20 +58,12 @@ class ListsScreen extends ConsumerWidget {
         value: ref.watch(householdListsProvider),
         onRetry: () => ref.invalidate(householdListsProvider),
         data: (lists) => lists.isEmpty
-            ? Center(child: Text(t.listsEmpty))
+            ? EmptyState(title: t.listsEmpty, subtitle: t.listsEmptyHint)
             : ListView.separated(
-                padding: const EdgeInsets.only(bottom: 96),
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 120),
                 itemCount: lists.length,
-                separatorBuilder: (_, _) => const Divider(height: 1),
-                itemBuilder: (context, i) {
-                  final l = lists[i];
-                  return ListTile(
-                    leading: const Icon(Icons.shopping_basket_outlined),
-                    title: Text(l.title),
-                    trailing: Chip(label: Text(t.listStatus(l.status))),
-                    onTap: () => context.push(Routes.list(l.id)),
-                  );
-                },
+                separatorBuilder: (_, _) => const SizedBox(height: 16),
+                itemBuilder: (context, i) => _ListCard(list: lists[i], index: i),
               ),
       ),
       floatingActionButton: FloatingActionButton.extended(
@@ -77,6 +71,77 @@ class ListsScreen extends ConsumerWidget {
         onPressed: () => _newList(context, ref),
         icon: const Icon(Icons.add),
         label: Text(t.newList),
+      ),
+    );
+  }
+}
+
+Color listStatusColor(ListStatus s) => switch (s) {
+      ListStatus.draft => AppColors.straw,
+      ListStatus.sent => AppColors.sky,
+      ListStatus.shopping => AppColors.green,
+      ListStatus.done => const Color(0xFFDADADA),
+    };
+
+class _ListCard extends StatelessWidget {
+  const _ListCard({required this.list, required this.index});
+  final ShoppingList list;
+  final int index;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final accent = AppColors.categoryPalette[index % AppColors.categoryPalette.length];
+    return StickerBox(
+      onTap: () => context.push(Routes.list(list.id)),
+      padding: const EdgeInsets.all(14),
+      child: Row(children: [
+        Container(
+          width: 52,
+          height: 52,
+          decoration: ShapeDecoration(
+            color: accent,
+            shape: const CircleBorder(side: BorderSide(color: AppColors.ink, width: 2)),
+          ),
+          child: const Icon(Icons.shopping_basket_rounded, color: AppColors.ink, size: 28),
+        ),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(list.title, style: theme.textTheme.titleMedium, maxLines: 1, overflow: TextOverflow.ellipsis),
+            const SizedBox(height: 4),
+            Pill(label: t.listStatus(list.status), color: listStatusColor(list.status)),
+          ]),
+        ),
+        const Icon(Icons.chevron_left_rounded, size: 30),
+      ]),
+    );
+  }
+}
+
+/// État vide illustré par la koffa.
+class EmptyState extends StatelessWidget {
+  const EmptyState({super.key, required this.title, this.subtitle});
+  final String title;
+  final String? subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          const BrandLogo(size: 150),
+          const SizedBox(height: 8),
+          Text(title, textAlign: TextAlign.center, style: theme.textTheme.titleLarge),
+          if (subtitle != null) ...[
+            const SizedBox(height: 6),
+            Text(subtitle!, textAlign: TextAlign.center,
+                style: theme.textTheme.bodyLarge?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+          ],
+        ]),
       ),
     );
   }

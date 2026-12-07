@@ -67,11 +67,18 @@ flutter:
   uses-material-design: true
   generate: true
   fonts:
-    - family: NotoSansArabic
+    - family: Baloo
       fonts:
-        - asset: assets/fonts/NotoSansArabic.ttf
-    - family: Rakkas
+        - asset: assets/fonts/BalooBhaijaan2-Regular.ttf
+        - asset: assets/fonts/BalooBhaijaan2-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/BalooBhaijaan2-ExtraBold.ttf
+          weight: 800
+    - family: Lemonada
       fonts:
-        - asset: assets/fonts/Rakkas-Regular.ttf
+        - asset: assets/fonts/Lemonada-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Lemonada-Bold.ttf
+          weight: 700
   assets:
     - assets/brand/

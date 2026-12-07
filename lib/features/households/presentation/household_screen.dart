@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
+import '../../../core/widgets/sticker.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../application/household_providers.dart';
 import '../data/household_repository.dart';
@@ -87,7 +88,8 @@ class _HouseholdScreenState extends ConsumerState<HouseholdScreen> {
         child: ListView(
           padding: const EdgeInsets.all(24),
           children: [
-            Text(t.householdIntro, style: theme.textTheme.titleMedium),
+            const Center(child: BrandLogo(size: 120)),
+            Text(t.householdIntro, textAlign: TextAlign.center, style: theme.textTheme.titleMedium),
             if (_error != null) ...[
               const SizedBox(height: 16),
               Text(_error!, key: const Key('householdError'), textAlign: TextAlign.center,

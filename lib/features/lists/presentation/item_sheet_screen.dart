@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/theme/app_theme.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../households/application/household_providers.dart';
 import '../application/lists_providers.dart';
@@ -153,9 +154,20 @@ class _ItemSheetScreenState extends ConsumerState<ItemSheetScreen> {
 
     final decimalKeyboard = const TextInputType.numberWithOptions(decimal: true);
     final decimalFilter = [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))];
-    Widget section(String title) => Padding(
-          padding: const EdgeInsets.only(top: 24, bottom: 8),
-          child: Text(title, style: theme.textTheme.titleMedium?.copyWith(color: theme.colorScheme.primary)),
+    Widget section(String title, Color color) => Padding(
+          padding: const EdgeInsets.only(top: 28, bottom: 12),
+          child: Row(children: [
+            Container(
+              width: 14,
+              height: 14,
+              decoration: ShapeDecoration(
+                color: color,
+                shape: const CircleBorder(side: BorderSide(color: AppColors.ink, width: 1.6)),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Text(title, style: theme.textTheme.titleLarge),
+          ]),
         );
     const gap = SizedBox(height: 12);
 
@@ -212,7 +224,7 @@ class _ItemSheetScreenState extends ConsumerState<ItemSheetScreen> {
               onChanged: (id) => setState(() => _categoryId = id),
               validator: (v) => v == null ? t.fieldRequired : null,
             ),
-            section(t.itemSectionProduct),
+            section(t.itemSectionProduct, AppColors.coral),
             TextFormField(controller: _brand, decoration: InputDecoration(labelText: t.itemBrand)),
             gap,
             TextFormField(
@@ -246,7 +258,7 @@ class _ItemSheetScreenState extends ConsumerState<ItemSheetScreen> {
               onPick: _pickPhoto,
               onRemove: () => setState(() => _photoPath = null),
             ),
-            section(t.itemSectionDetails),
+            section(t.itemSectionDetails, AppColors.sun),
             TextFormField(
               controller: _criteria,
               maxLines: 2,

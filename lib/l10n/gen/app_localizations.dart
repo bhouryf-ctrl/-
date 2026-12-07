@@ -690,6 +690,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'عاود'**
   String get retry;
+
+  /// No description provided for @listsEmptyHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعمل أول ليستة وابعثها لشريكك'**
+  String get listsEmptyHint;
+
+  /// No description provided for @listEmptyItemsHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'زيد اللي تحتاجو، شريكك يشوفو في نفس الوقت'**
+  String get listEmptyItemsHint;
 }
 
 class _AppLocalizationsDelegate

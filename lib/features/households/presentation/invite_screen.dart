@@ -4,7 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/async_view.dart';
+import '../../../core/widgets/sticker.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../application/household_providers.dart';
 import '../data/household_repository.dart';
@@ -34,10 +36,16 @@ class InviteScreen extends ConsumerWidget {
               Text(t.inviteExplanation(date), textAlign: TextAlign.center, style: theme.textTheme.bodyLarge),
               const SizedBox(height: 24),
               Center(
-                child: Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(24)),
-                  child: QrImageView(data: inv.link.toString(), size: 240),
+                child: StickerBox(
+                  color: Colors.white,
+                  padding: const EdgeInsets.all(18),
+                  child: QrImageView(
+                    data: inv.link.toString(),
+                    size: 230,
+                    eyeStyle: const QrEyeStyle(eyeShape: QrEyeShape.circle, color: AppColors.ink),
+                    dataModuleStyle: const QrDataModuleStyle(
+                        dataModuleShape: QrDataModuleShape.circle, color: AppColors.ink),
+                  ),
                 ),
               ),
               const SizedBox(height: 24),
@@ -46,7 +54,7 @@ class InviteScreen extends ConsumerWidget {
                 key: const Key('inviteCodeText'),
                 textAlign: TextAlign.center,
                 textDirection: TextDirection.ltr,
-                style: theme.textTheme.headlineMedium?.copyWith(letterSpacing: 6, fontWeight: FontWeight.w700),
+                style: theme.textTheme.headlineMedium?.copyWith(letterSpacing: 6, color: AppColors.coral),
               ),
               const SizedBox(height: 24),
               FilledButton.icon(

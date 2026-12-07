@@ -141,5 +141,7 @@
   "substitutionShopperChoice": "على ذوقك",
   "uncategorized": "بلا قسم",
   "loadError": "ما نجمناش نجيبو المعلومات، عاود جرّب",
-  "retry": "عاود"
+  "retry": "عاود",
+  "listsEmptyHint": "اعمل أول ليستة وابعثها لشريكك",
+  "listEmptyItemsHint": "زيد اللي تحتاجو، شريكك يشوفو في نفس الوقت"
 }

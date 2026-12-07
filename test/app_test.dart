@@ -76,6 +76,8 @@ void main() {
       expect(find.text(ar.householdIntro), findsOneWidget);
 
       await tester.enterText(find.byKey(const Key('householdName')), 'دار سامي و مريم');
+      await tester.ensureVisible(find.byKey(const Key('createHousehold')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('createHousehold')));
       await tester.pumpAndSettle();
       expect(find.text(ar.listsTitle), findsOneWidget);
@@ -162,7 +164,8 @@ void main() {
       expect(lists.items.single.product.brand, 'Bio');
       expect(find.text('طماطم'), findsOneWidget);
       expect(find.text('خضرة'), findsOneWidget); // en-tête de catégorie
-      expect(find.text('1.5 ${ar.unitKg}'), findsOneWidget);
+      expect(find.text('1.5'), findsOneWidget);
+      expect(find.text(ar.unitKg), findsOneWidget);
 
       // Modification : la fiche se rouvre pré-remplie.
       await tester.tap(find.text('طماطم'));

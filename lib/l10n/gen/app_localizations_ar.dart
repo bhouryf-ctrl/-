@@ -320,4 +320,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get retry => 'عاود';
+
+  @override
+  String get listsEmptyHint => 'اعمل أول ليستة وابعثها لشريكك';
+
+  @override
+  String get listEmptyItemsHint => 'زيد اللي تحتاجو، شريكك يشوفو في نفس الوقت';
 }

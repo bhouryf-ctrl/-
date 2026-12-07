@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/sticker.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../application/auth_providers.dart';
 import '../data/auth_repository.dart';
@@ -94,21 +96,18 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Center(
-                      child: Image.asset('assets/brand/logo.png',
-                          width: 132, height: 132, excludeFromSemantics: true),
-                    ),
-                    const SizedBox(height: 8),
+                    const Center(child: BrandLogo(size: 150)),
                     Text(t.appTitle,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(fontFamily: 'Rakkas', fontSize: 44, height: 1.3)),
+                        style: theme.textTheme.displaySmall?.copyWith(color: AppColors.green)),
+                    const SizedBox(height: 4),
                     Text(t.signInTitle,
                         textAlign: TextAlign.center,
-                        style: theme.textTheme.headlineSmall),
-                    const SizedBox(height: 8),
+                        style: theme.textTheme.titleMedium),
+                    const SizedBox(height: 4),
                     Text(t.signInSubtitle,
                         textAlign: TextAlign.center,
-                        style: theme.textTheme.bodyLarge),
+                        style: theme.textTheme.bodyLarge?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
                     const SizedBox(height: 32),
                     TextFormField(
                       key: const Key('email'),
@@ -151,10 +150,15 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                     ),
                     if (_message != null) ...[
                       const SizedBox(height: 8),
-                      Text(_message!,
-                          key: const Key('authMessage'),
-                          textAlign: TextAlign.center,
-                          style: TextStyle(color: theme.colorScheme.secondary)),
+                      StickerBox(
+                        color: AppColors.straw,
+                        shadow: 0,
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                        child: Text(_message!,
+                            key: const Key('authMessage'),
+                            textAlign: TextAlign.center,
+                            style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
+                      ),
                     ],
                     const SizedBox(height: 16),
                     Row(children: [
