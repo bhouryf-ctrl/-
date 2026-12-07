@@ -1,0 +1,118 @@
+# Compile l'APK Android à chaque envoi sur la branche, et le publie en téléchargement direct :
+# https://github.com/bhouryf-ctrl/-/releases/download/apk-langues/al-qadhiya.apk
+#
+# Signature : clé de debug gardée d'une compilation à l'autre (cache) pour que chaque nouvel APK
+# s'installe par-dessus le précédent. Pour une vraie clé de publication, ajoute les secrets
+# ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS et ANDROID_KEY_PASSWORD.
+name: APK Android
+
+on:
+  push:
+    branches: [langues-fr-en-vocal]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apk-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Valeurs publiques (protégées par la Row Level Security), déjà présentes dans l'application.
+  SUPABASE_URL: https://cfidfybktgycvmhwmjrt.supabase.co
+  SUPABASE_PUBLISHABLE_KEY: sb_publishable_6w4a9lMsCXuvY066BhCxUQ_ur5TCivL
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Clé de debug stable
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: alqadhiya-debug-keystore-v1
+
+      - name: Clé de publication (si les secrets existent)
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > android/app/release.jks
+            printf 'storeFile=release.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
+              "$KEYSTORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > android/key.properties
+          fi
+
+      - name: Versions
+        run: flutter --version | tee logs-version.txt
+
+      - name: Dépendances et textes
+        run: |
+          set -o pipefail
+          (flutter pub get && flutter gen-l10n) 2>&1 | tee logs-pub.txt
+
+      - name: Analyse
+        run: |
+          set -o pipefail
+          flutter analyze --no-fatal-infos --no-fatal-warnings 2>&1 | tee logs-analyze.txt
+
+      - name: Tests
+        id: tests
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          flutter test --reporter expanded 2>&1 | tee logs-test.txt
+
+      - name: Compilation de l'APK
+        run: |
+          set -o pipefail
+          flutter build apk --release \
+            --build-number=${{ github.run_number }} \
+            --dart-define=SUPABASE_URL=$SUPABASE_URL \
+            --dart-define=SUPABASE_PUBLISHABLE_KEY=$SUPABASE_PUBLISHABLE_KEY 2>&1 | tee logs-build.txt
+          cp build/app/outputs/flutter-apk/app-release.apk al-qadhiya.apk
+
+      - name: Publication (téléchargement direct)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-langues
+          name: Al-Qadhiya — version FR/EN (APK de test)
+          prerelease: true
+          target_commitish: ${{ github.sha }}
+          body: |
+            APK compilé depuis la branche `${{ github.ref_name }}` (commit ${{ github.sha }}).
+            Tests : ${{ steps.tests.outcome }}.
+          files: al-qadhiya.apk
+
+      - name: Compte rendu sur le commit
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TESTS: ${{ steps.tests.outcome }}
+        run: |
+          {
+            echo "### Compilation APK : ${{ job.status }} — tests : ${TESTS:-non lancés}"
+            for f in logs-pub.txt logs-analyze.txt logs-test.txt logs-build.txt; do
+              [ -f "$f" ] || continue
+              echo; echo "<details><summary>$f</summary>"; echo; echo '```'
+              grep -E "error|Error|FAILED|failed|Some tests failed|All tests passed|issues found|No issues|Built |\[!\]|✗|Exception" "$f" | grep -v "^\s*$" | tail -n 120
+              echo '```'; echo "</details>"
+            done
+          } > report.md
+          gh api repos/${{ github.repository }}/commits/${{ github.sha }}/comments -F body=@report.md > /dev/null
