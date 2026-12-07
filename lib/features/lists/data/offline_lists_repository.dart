@@ -91,9 +91,9 @@ class OfflineListsRepository implements ListsRepository {
   void _setOnline(bool online) => _emit(SyncState(online: online, pending: _current.pending));
 
   Future<void> _refreshPending() async {
-    final n = await (_db.selectOnly(_db.outbox)..addColumns([_db.outbox.seq.count()]))
-        .map((r) => r.read(_db.outbox.seq.count()) ?? 0)
-        .getSingle();
+    final n = await (_db.selectOnly(
+      _db.outbox,
+    )..addColumns([_db.outbox.seq.count()])).map((r) => r.read(_db.outbox.seq.count()) ?? 0).getSingle();
     _emit(SyncState(online: _current.online, pending: n));
   }
 
@@ -149,17 +149,16 @@ class OfflineListsRepository implements ListsRepository {
   }
 
   /// Listes et articles qui ont des modifications locales pas encore envoyées.
-  Future<Set<String>> _pendingTargets() async =>
-      (await _db.select(_db.outbox).get()).map((o) => o.target).toSet();
+  Future<Set<String>> _pendingTargets() async => (await _db.select(_db.outbox).get()).map((o) => o.target).toSet();
 
   Future<void> _applyLists(List<ShoppingList> lists) async {
     final householdId = _syncedHousehold;
     if (householdId == null) return;
     final pending = await _pendingTargets();
     await _db.transaction(() async {
-      await (_db.delete(_db.localLists)
-            ..where((l) => l.householdId.equals(householdId) & l.id.isNotIn([...lists.map((x) => x.id), ...pending])))
-          .go();
+      await (_db.delete(
+        _db.localLists,
+      )..where((l) => l.householdId.equals(householdId) & l.id.isNotIn([...lists.map((x) => x.id), ...pending]))).go();
       for (final l in lists.where((l) => !pending.contains(l.id))) {
         await _db.into(_db.localLists).insertOnConflictUpdate(_listRow(l));
       }
@@ -180,30 +179,30 @@ class OfflineListsRepository implements ListsRepository {
   }
 
   LocalListsCompanion _listRow(ShoppingList l) => LocalListsCompanion.insert(
-        id: l.id,
-        householdId: l.householdId,
-        title: l.title,
-        status: l.status.name,
-        shopperId: Value(l.shopperId),
-        updatedAt: l.updatedAt,
-      );
+    id: l.id,
+    householdId: l.householdId,
+    title: l.title,
+    status: l.status.name,
+    shopperId: Value(l.shopperId),
+    updatedAt: l.updatedAt,
+  );
 
   LocalItemsCompanion _itemRow(ListItem i) => LocalItemsCompanion.insert(
-        id: i.id!,
-        listId: i.listId,
-        status: i.status.name,
-        barcode: Value(i.product.barcode),
-        data: jsonEncode(i.toLocalJson()),
-      );
+    id: i.id!,
+    listId: i.listId,
+    status: i.status.name,
+    barcode: Value(i.product.barcode),
+    data: jsonEncode(i.toLocalJson()),
+  );
 
   ShoppingList _list(LocalList r) => ShoppingList(
-        id: r.id,
-        householdId: r.householdId,
-        title: r.title,
-        status: ListStatus.values.firstWhere((s) => s.name == r.status, orElse: () => ListStatus.draft),
-        updatedAt: r.updatedAt,
-        shopperId: r.shopperId,
-      );
+    id: r.id,
+    householdId: r.householdId,
+    title: r.title,
+    status: ListStatus.values.firstWhere((s) => s.name == r.status, orElse: () => ListStatus.draft),
+    updatedAt: r.updatedAt,
+    shopperId: r.shopperId,
+  );
 
   ListItem _item(LocalItem r) => ListItem.fromLocalJson(jsonDecode(r.data) as Map<String, dynamic>);
 
@@ -214,26 +213,26 @@ class OfflineListsRepository implements ListsRepository {
   Future<void> _enqueue(String kind, String target, Map<String, dynamic> payload, {bool merge = false}) async {
     if (merge) {
       // Deux modifications du même article avant l'envoi : on n'envoie que la dernière.
-      final previous = await (_db.select(_db.outbox)
-            ..where((o) => o.kind.equals(kind) & o.target.equals(target))
-            ..orderBy([(o) => OrderingTerm.desc(o.seq)])
-            ..limit(1))
-          .getSingleOrNull();
+      final previous =
+          await (_db.select(_db.outbox)
+                ..where((o) => o.kind.equals(kind) & o.target.equals(target))
+                ..orderBy([(o) => OrderingTerm.desc(o.seq)])
+                ..limit(1))
+              .getSingleOrNull();
       if (previous != null) {
         final old = jsonDecode(previous.payload) as Map<String, dynamic>;
-        await (_db.update(_db.outbox)..where((o) => o.seq.equals(previous.seq))).write(OutboxCompanion(
-          payload: Value(jsonEncode({...payload, 'isNew': old['isNew'] == true || payload['isNew'] == true})),
-        ));
+        await (_db.update(_db.outbox)..where((o) => o.seq.equals(previous.seq))).write(
+          OutboxCompanion(
+            payload: Value(jsonEncode({...payload, 'isNew': old['isNew'] == true || payload['isNew'] == true})),
+          ),
+        );
         unawaited(_flush());
         return;
       }
     }
-    await _db.into(_db.outbox).insert(OutboxCompanion.insert(
-          kind: kind,
-          target: target,
-          payload: jsonEncode(payload),
-          createdAt: _now(),
-        ));
+    await _db
+        .into(_db.outbox)
+        .insert(OutboxCompanion.insert(kind: kind, target: target, payload: jsonEncode(payload), createdAt: _now()));
     await _refreshPending();
     unawaited(_flush());
   }
@@ -253,6 +252,10 @@ class OfflineListsRepository implements ListsRepository {
         );
       case 'deleteItem':
         await _remote.deleteItem(op.target);
+      case 'renameList':
+        await _remote.renameList(op.target, p['title'] as String);
+      case 'deleteList':
+        await _remote.deleteList(op.target);
       case 'itemStatus':
         await _remote.setItemStatus(
           op.target,
@@ -260,8 +263,11 @@ class OfflineListsRepository implements ListsRepository {
           changedAt: at('changedAt'),
         );
       case 'listStatus':
-        await _remote.setListStatus(op.target, ListStatus.values.byName(p['status'] as String),
-            shopperId: p['shopperId'] as String?);
+        await _remote.setListStatus(
+          op.target,
+          ListStatus.values.byName(p['status'] as String),
+          shopperId: p['shopperId'] as String?,
+        );
       case 'scan':
         await _remote.recordScan(
           id: p['id'] as String,
@@ -283,10 +289,11 @@ class OfflineListsRepository implements ListsRepository {
       do {
         _flushAgain = false;
         while (true) {
-          final op = await (_db.select(_db.outbox)
-                ..orderBy([(o) => OrderingTerm.asc(o.seq)])
-                ..limit(1))
-              .getSingleOrNull();
+          final op =
+              await (_db.select(_db.outbox)
+                    ..orderBy([(o) => OrderingTerm.asc(o.seq)])
+                    ..limit(1))
+                  .getSingleOrNull();
           if (op == null) break;
           try {
             await _send(op);
@@ -325,28 +332,30 @@ class OfflineListsRepository implements ListsRepository {
   Future<List<Category>> categories() async {
     try {
       final fresh = await _remote.categories().timeout(const Duration(seconds: 8));
-      await _db.into(_db.keyValues).insertOnConflictUpdate(KeyValuesCompanion.insert(
-            key: 'categories',
-            value: jsonEncode([
-              for (final c in fresh) {'id': c.id, 'slug': c.slug, 'name_ar': c.nameAr, 'sort_order': c.sortOrder},
-            ]),
-          ));
+      await _db
+          .into(_db.keyValues)
+          .insertOnConflictUpdate(
+            KeyValuesCompanion.insert(
+              key: 'categories',
+              value: jsonEncode([
+                for (final c in fresh) {'id': c.id, 'slug': c.slug, 'name_ar': c.nameAr, 'sort_order': c.sortOrder},
+              ]),
+            ),
+          );
       return fresh;
     } catch (e) {
       final cached = await (_db.select(_db.keyValues)..where((k) => k.key.equals('categories'))).getSingleOrNull();
       if (cached == null) rethrow;
-      return [
-        for (final c in jsonDecode(cached.value) as List) Category.fromRow((c as Map).cast<String, dynamic>()),
-      ];
+      return [for (final c in jsonDecode(cached.value) as List) Category.fromRow((c as Map).cast<String, dynamic>())];
     }
   }
 
   @override
   Stream<List<ShoppingList>> watchLists(String householdId) {
     _startSync(householdId);
-    return (_db.select(_db.localLists)..where((l) => l.householdId.equals(householdId)))
-        .watch()
-        .map((rows) => rows.map(_list).toList());
+    return (_db.select(
+      _db.localLists,
+    )..where((l) => l.householdId.equals(householdId))).watch().map((rows) => rows.map(_list).toList());
   }
 
   @override
@@ -364,8 +373,9 @@ class OfflineListsRepository implements ListsRepository {
   }
 
   @override
-  Stream<List<ListItem>> watchItems(String listId) =>
-      (_db.select(_db.localItems)..where((i) => i.listId.equals(listId))).watch().map((rows) => rows.map(_item).toList());
+  Stream<List<ListItem>> watchItems(String listId) => (_db.select(
+    _db.localItems,
+  )..where((i) => i.listId.equals(listId))).watch().map((rows) => rows.map(_item).toList());
 
   @override
   Future<void> saveItem(ListItem item, {required String householdId}) async {
@@ -377,12 +387,50 @@ class OfflineListsRepository implements ListsRepository {
         : await (_db.select(_db.localItems)..where((i) => i.id.equals(saved.id!))).getSingleOrNull();
     final local = current == null ? saved : saved.copyWith(status: _item(current).status);
     await _db.into(_db.localItems).insertOnConflictUpdate(_itemRow(local));
-    await _enqueue(
-      'saveItem',
-      saved.id!,
-      {'item': saved.toLocalJson(), 'householdId': householdId, 'isNew': isNew, 'changedAt': _now().toUtc().toIso8601String()},
-      merge: true,
+    await _enqueue('saveItem', saved.id!, {
+      'item': saved.toLocalJson(),
+      'householdId': householdId,
+      'isNew': isNew,
+      'changedAt': _now().toUtc().toIso8601String(),
+    }, merge: true);
+  }
+
+  @override
+  Future<void> renameList(String listId, String title) async {
+    await (_db.update(_db.localLists)..where((l) => l.id.equals(listId))).write(
+      LocalListsCompanion(title: Value(title.trim()), updatedAt: Value(_now())),
     );
+    final pendingCreate = await (_db.select(
+      _db.outbox,
+    )..where((o) => o.target.equals(listId) & o.kind.equals('createList'))).getSingleOrNull();
+    if (pendingCreate != null) {
+      // Liste pas encore envoyée : on corrige directement sa création.
+      final p = jsonDecode(pendingCreate.payload) as Map<String, dynamic>;
+      await (_db.update(_db.outbox)..where((o) => o.seq.equals(pendingCreate.seq))).write(
+        OutboxCompanion(payload: Value(jsonEncode({...p, 'title': title.trim()}))),
+      );
+      return;
+    }
+    await _enqueue('renameList', listId, {'title': title.trim()}, merge: true);
+  }
+
+  @override
+  Future<void> deleteList(String listId) async {
+    final itemIds = [
+      for (final r in await (_db.select(_db.localItems)..where((i) => i.listId.equals(listId))).get()) r.id,
+    ];
+    await (_db.delete(_db.localItems)..where((i) => i.listId.equals(listId))).go();
+    await (_db.delete(_db.localLists)..where((l) => l.id.equals(listId))).go();
+    final neverSent = await (_db.select(
+      _db.outbox,
+    )..where((o) => o.target.equals(listId) & o.kind.equals('createList'))).getSingleOrNull();
+    // Plus rien à envoyer pour cette liste ni ses articles.
+    await (_db.delete(_db.outbox)..where((o) => o.target.isIn([listId, ...itemIds]))).go();
+    if (neverSent != null) {
+      await _refreshPending();
+    } else {
+      await _enqueue('deleteList', listId, const {});
+    }
   }
 
   @override
@@ -414,11 +462,13 @@ class OfflineListsRepository implements ListsRepository {
   Future<void> setListStatus(String listId, ListStatus status, {String? shopperId}) async {
     final row = await (_db.select(_db.localLists)..where((l) => l.id.equals(listId))).getSingleOrNull();
     if (row != null) {
-      await (_db.update(_db.localLists)..where((l) => l.id.equals(listId))).write(LocalListsCompanion(
-        status: Value(status.name),
-        shopperId: shopperId == null ? const Value.absent() : Value(shopperId),
-        updatedAt: Value(_now()),
-      ));
+      await (_db.update(_db.localLists)..where((l) => l.id.equals(listId))).write(
+        LocalListsCompanion(
+          status: Value(status.name),
+          shopperId: shopperId == null ? const Value.absent() : Value(shopperId),
+          updatedAt: Value(_now()),
+        ),
+      );
     }
     await _enqueue('listStatus', listId, {'status': status.name, 'shopperId': shopperId});
   }
@@ -429,23 +479,25 @@ class OfflineListsRepository implements ListsRepository {
 
   @override
   Future<List<ListItem>> boughtItems(String householdId) async {
-    final lists = await (_db.select(_db.localLists)
-          ..where((l) => l.householdId.equals(householdId))
-          ..orderBy([(l) => OrderingTerm.desc(l.updatedAt)]))
-        .get();
+    final lists =
+        await (_db.select(_db.localLists)
+              ..where((l) => l.householdId.equals(householdId))
+              ..orderBy([(l) => OrderingTerm.desc(l.updatedAt)]))
+            .get();
     final order = [for (final l in lists) l.id];
-    final rows = await (_db.select(_db.localItems)
-          ..where((i) => i.listId.isIn(order) & i.status.isIn(['found', 'substituted'])))
-        .get();
+    final rows = await (_db.select(
+      _db.localItems,
+    )..where((i) => i.listId.isIn(order) & i.status.isIn(['found', 'substituted']))).get();
     return rows.map(_item).toList()..sort((a, b) => order.indexOf(a.listId).compareTo(order.indexOf(b.listId)));
   }
 
   @override
   Future<ProductDetails?> productByBarcode(String barcode) async {
-    final row = await (_db.select(_db.localItems)
-          ..where((i) => i.barcode.equals(barcode))
-          ..limit(1))
-        .getSingleOrNull();
+    final row =
+        await (_db.select(_db.localItems)
+              ..where((i) => i.barcode.equals(barcode))
+              ..limit(1))
+            .getSingleOrNull();
     return row == null ? null : _item(row).product;
   }
 

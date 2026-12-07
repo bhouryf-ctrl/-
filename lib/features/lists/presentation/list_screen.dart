@@ -1,11 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/semantics.dart';
 
 import '../../../core/router/app_router.dart';
 import '../../../core/widgets/async_view.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../auth/application/auth_providers.dart';
+import '../../households/application/household_providers.dart';
 import '../application/lists_providers.dart';
 import '../domain/models.dart';
 import 'labels.dart';
@@ -36,15 +38,34 @@ class ListScreen extends ConsumerWidget {
         return;
       }
       if (status != ListStatus.shopping) {
-        await ref.read(listsRepositoryProvider).setListStatus(
+        // Commencer prévient le conjoint : on demande d'abord, gentiment.
+        final ok = await showDialog<bool>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: Text(t.startShoppingConfirmTitle),
+            content: Text(t.startShoppingConfirmBody),
+            actions: [
+              TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(t.cancel)),
+              FilledButton(
+                key: const Key('confirmStartShopping'),
+                onPressed: () => Navigator.of(ctx).pop(true),
+                child: Text(t.startShoppingConfirm),
+              ),
+            ],
+          ),
+        );
+        if (ok != true) return;
+        await ref
+            .read(listsRepositoryProvider)
+            .setListStatus(
               listId,
               ListStatus.shopping,
-              shopperId: ref.read(authStateProvider).value?.id ??
-                  ref.read(authRepositoryProvider).currentUser?.id,
+              shopperId: ref.read(authStateProvider).value?.id ?? ref.read(authRepositoryProvider).currentUser?.id,
             );
       }
       if (context.mounted) context.push(Routes.shopping(listId));
     }
+
     final categories = ref.watch(categoriesProvider).value ?? const <Category>[];
     final subs = ref.watch(latestSubstitutionsProvider(listId));
 
@@ -90,11 +111,13 @@ class ListScreen extends ConsumerWidget {
               for (final (cat, catItems) in groups) ...[
                 Padding(
                   padding: const EdgeInsets.only(top: 18, bottom: 10),
-                  child: Row(children: [
-                    Pill(label: cat?.nameAr ?? t.uncategorized, color: colorOf(cat)),
-                    const SizedBox(width: 8),
-                    Text('${catItems.length}', style: Theme.of(context).textTheme.labelMedium),
-                  ]),
+                  child: Row(
+                    children: [
+                      Pill(label: cat?.nameAr ?? t.uncategorized, color: colorOf(cat)),
+                      const SizedBox(width: 8),
+                      Text('${catItems.length}', style: Theme.of(context).textTheme.labelMedium),
+                    ],
+                  ),
                 ),
                 for (final item in catItems)
                   Padding(
@@ -102,6 +125,18 @@ class ListScreen extends ConsumerWidget {
                     child: _ItemTile(item: item, substitution: subs[item.id]),
                   ),
               ],
+              if (status == ListStatus.sent)
+                // Liste reçue : l'action principale est de commencer les courses.
+                Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: FilledButton.icon(
+                    key: const Key('startShoppingBig'),
+                    style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
+                    onPressed: openShopping,
+                    icon: const Icon(Icons.shopping_basket_outlined),
+                    label: Text(t.shoppingStart),
+                  ),
+                ),
               if (status == ListStatus.draft)
                 Padding(
                   padding: const EdgeInsets.only(top: 12),
@@ -151,48 +186,74 @@ class _ItemTile extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(horizontal: 24),
         child: const Icon(Icons.delete_outline, color: Colors.white),
       ),
-      onDismissed: (_) {
-        ref.read(listsRepositoryProvider).deleteItem(item.id!);
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(t.itemDeleted(item.label))));
-      },
-      child: StickerBox(
-        shadow: 1,
-        padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
-        onTap: () => context.push(Routes.item(item.listId, item.id!)),
-        child: Row(children: [
-          if (p.imageUrl != null)
-            Padding(
-              padding: const EdgeInsetsDirectional.only(end: 12),
-              child: ProductImage(url: p.imageUrl, size: 48, radius: 10),
-            ),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(item.label, style: Theme.of(context).textTheme.titleMedium),
-              if (details.isNotEmpty)
-                Text(details, style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant)),
-              if (substitution != null && substitution!.status != SubstitutionStatus.refused)
+      onDismissed: (_) => deleteWithUndo(context, ref, item),
+      child: Semantics(
+        customSemanticsActions: {CustomSemanticsAction(label: t.itemDelete): () => deleteWithUndo(context, ref, item)},
+        child: StickerBox(
+          shadow: 1,
+          padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
+          onTap: () => context.push(Routes.item(item.listId, item.id!)),
+          child: Row(
+            children: [
+              if (p.imageUrl != null)
                 Padding(
-                  padding: const EdgeInsets.only(top: 4),
-                  child: InkWell(
-                    key: Key('subPill-${item.id}'),
-                    borderRadius: BorderRadius.circular(99),
-                    onTap: () => context.push(Routes.substitution(item.listId, substitution!.id)),
-                    child: SubstitutionPill(substitution: substitution!, forRequester: true),
-                  ),
+                  padding: const EdgeInsetsDirectional.only(end: 12),
+                  child: ProductImage(url: p.imageUrl, size: 48, radius: 10),
                 ),
-            ]),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(item.label, style: Theme.of(context).textTheme.titleMedium),
+                    if (details.isNotEmpty)
+                      Text(
+                        details,
+                        style: Theme.of(context).textTheme.bodySmall
+                            ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                      ),
+                    if (substitution != null && substitution!.status != SubstitutionStatus.refused)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: InkWell(
+                          key: Key('subPill-${item.id}'),
+                          borderRadius: BorderRadius.circular(99),
+                          onTap: () => context.push(Routes.substitution(item.listId, substitution!.id)),
+                          child: SubstitutionPill(substitution: substitution!, forRequester: true),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              if (item.photoPath != null)
+                const Padding(padding: EdgeInsets.symmetric(horizontal: 8), child: Icon(Icons.photo_outlined)),
+              _QuantityBubble(quantity: formatQuantity(item.quantity), unit: t.unit(item.unit)),
+            ],
           ),
-          if (item.photoPath != null)
-            const Padding(padding: EdgeInsets.symmetric(horizontal: 8), child: Icon(Icons.photo_outlined)),
-          _QuantityBubble(quantity: formatQuantity(item.quantity), unit: t.unit(item.unit)),
-        ]),
+        ),
       ),
     );
   }
 }
 
+/// Supprime l'article, avec « رجّع » pendant quelques secondes.
+void deleteWithUndo(BuildContext context, WidgetRef ref, ListItem item) {
+  final t = AppLocalizations.of(context);
+  final repo = ref.read(listsRepositoryProvider);
+  final householdId = ref.read(householdIdProvider).value;
+  repo.deleteItem(item.id!);
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(
+      key: const Key('itemDeletedSnack'),
+      content: Text(t.itemDeleted(item.label)),
+      action: householdId == null
+          ? null
+          : SnackBarAction(
+              label: t.undo,
+              onPressed: () => repo.saveItem(item.asNew(), householdId: householdId),
+            ),
+    ),
+  );
+}
 
 class _QuantityBubble extends StatelessWidget {
   const _QuantityBubble({required this.quantity, required this.unit});
@@ -208,12 +269,31 @@ class _QuantityBubble extends StatelessWidget {
         color: Theme.of(context).colorScheme.primaryContainer,
         borderRadius: BorderRadius.circular(12),
       ),
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Text(quantity, style: TextStyle(fontFamily: AppTheme.font, fontWeight: FontWeight.w700,
-            fontSize: 17, height: 1.3, color: Theme.of(context).colorScheme.onPrimaryContainer)),
-        Text(unit, style: TextStyle(fontFamily: AppTheme.font, fontWeight: FontWeight.w500,
-            fontSize: 12, height: 1.1, color: Theme.of(context).colorScheme.onPrimaryContainer)),
-      ]),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            quantity,
+            style: TextStyle(
+              fontFamily: AppTheme.font,
+              fontWeight: FontWeight.w700,
+              fontSize: 17,
+              height: 1.3,
+              color: Theme.of(context).colorScheme.onPrimaryContainer,
+            ),
+          ),
+          Text(
+            unit,
+            style: TextStyle(
+              fontFamily: AppTheme.font,
+              fontWeight: FontWeight.w500,
+              fontSize: 12,
+              height: 1.1,
+              color: Theme.of(context).colorScheme.onPrimaryContainer,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

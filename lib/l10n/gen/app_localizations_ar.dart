@@ -54,8 +54,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get authInvalidCredentials =>
-      'الإيميل ولّا كلمة السر موش صحاح، عاود ثبّت';
+  String get authInvalidCredentials => 'الإيميل ولّا كلمة السر موش صحاح، عاود ثبّت';
 
   @override
   String get authErrorGeneric => 'صارت مشكلة صغيرة، عاود جرّب';
@@ -91,8 +90,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get signOut => 'أخرج من الحساب';
 
   @override
-  String get householdIntro =>
-      'باش تبداو، اعمل داركم ولّا ادخل لدار عندك فيها دعوة';
+  String get householdIntro => 'باش تبداو، اعمل داركم ولّا ادخل لدار عندك فيها دعوة';
 
   @override
   String get createHouseholdTitle => 'اعمل دار جديدة';
@@ -207,7 +205,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String itemDeleted(String label) {
-    return 'تفسخت $label';
+    return '$label تنحّات';
   }
 
   @override
@@ -244,7 +242,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get itemSizeUnitHint => 'L، g، ml…';
 
   @override
-  String get itemQuantity => 'الكمية';
+  String get itemQuantity => 'قدّاش';
 
   @override
   String get itemUnit => 'الوحدة';
@@ -262,7 +260,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get itemNote => 'ملاحظة';
 
   @override
-  String get itemMaxPrice => 'أقصى سوم (دينار)';
+  String get itemMaxPrice => 'أكثر سوم (بالدينار)';
 
   @override
   String get itemSubstitution => 'كان ما لقاهاش';
@@ -477,12 +475,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String voiceAdded(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'تزادو $count حوايج',
-      one: 'تزادت حاجة',
-    );
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'تزادو $count حوايج', one: 'تزادت حاجة');
     return '$_temp0';
   }
 
@@ -517,12 +510,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String shoppingRemaining(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'باقي $count',
-      zero: 'كمّلت الكل',
-    );
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'باقي $count', zero: 'كمّلت الكل');
     return '$_temp0';
   }
 
@@ -632,7 +620,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recapMissing => 'ما تلقاتش';
 
   @override
-  String get recapPending => 'ما تعلّمتش';
+  String get recapPending => 'تستنّى في الجواب';
 
   @override
   String get recapBackToLists => 'رجوع للّيستات';
@@ -682,7 +670,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get substitutionAsked => 'اللي في الليستة';
 
   @override
-  String get substitutionProposed => 'البديل المقترح';
+  String get substitutionProposed => 'البديل اللي جابو';
 
   @override
   String get substitutionAccept => 'إيه، خوذها';
@@ -728,23 +716,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsNotifications => 'التنبيهات';
 
   @override
-  String get settingsNotificationsHint =>
-      'ليستة تبعثت، قضية بدات، بديل، قضية كملت';
+  String get settingsNotificationsHint => 'ليستة تبعثت، قضية بدات، بديل، قضية كملت';
 
   @override
-  String get settingsNotificationsUnavailable =>
-      'التنبيهات مازالت موش مربوطة في النسخة هاذي';
+  String get settingsNotificationsUnavailable => 'التنبيهات مازالت موش مربوطة في النسخة هاذي';
 
   @override
-  String get notificationsDenied =>
-      'التنبيهات مسكّرة في التليفون، تنجم تحلّها من الإعدادات';
+  String get notificationsDenied => 'التنبيهات مسكّرة في التليفون، تنجم تحلّها من الإعدادات';
 
   @override
   String get settingsSubstitutionDelay => 'وقت الجواب على البديل';
 
   @override
-  String get settingsSubstitutionDelayHint =>
-      'كان ما جاوبتش في الوقت، تتطبّق القاعدة اللي اخترتها للحاجة';
+  String get settingsSubstitutionDelayHint => 'كان ما جاوبتش في الوقت، تتطبّق القاعدة اللي اخترتها للحاجة';
 
   @override
   String delayOption(int minutes) {
@@ -807,17 +791,16 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count تبديلة تستنّى',
-      few: '$count تبديلات يستنّاو',
-      two: 'زوز تبديلات يستنّاو',
-      one: 'تبديلة وحدة تستنّى',
+      other: '$count حاجة مازالو ما تبعثوش',
+      few: '$count حاجات مازالو ما تبعثوش',
+      two: 'زوز حاجات مازالو ما تبعثوش',
+      one: 'حاجة وحدة مازالت ما تبعثتش',
     );
     return '$_temp0';
   }
 
   @override
-  String get offlineUnavailable =>
-      'هاذي يلزمها إنترنت، جرّبها كي ترجع الكونكسيون';
+  String get offlineUnavailable => 'هاذي يلزمها إنترنت، جرّبها كي ترجع الكونكسيون';
 
   @override
   String get addFromFavorites => 'اللي نشريو ديما';
@@ -829,8 +812,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get favoritesEmpty => 'مازال ما شرينا حتى شي';
 
   @override
-  String get favoritesEmptyHint =>
-      'كي تكمّل قضية، الحاجات اللي تشرات يظهرو هوني';
+  String get favoritesEmptyHint => 'كي تكمّل قضية، الحاجات اللي تشرات يظهرو هوني';
 
   @override
   String favoriteAdded(String label) {
@@ -906,12 +888,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get deleteConfirmTitle => 'متأكّد؟';
 
   @override
-  String get deleteConfirmBodyShared =>
-      'الحساب متاعك يتفسخ. الدار والليستات يقعدو للّي معاك.';
+  String get deleteConfirmBodyShared => 'الحساب متاعك يتفسخ. الدار والليستات يقعدو للّي معاك.';
 
   @override
-  String get deleteConfirmBodyAlone =>
-      'إنت وحدك في الدار: الحساب، الدار، الليستات والتصاور الكل يتفسخو.';
+  String get deleteConfirmBodyAlone => 'إنت وحدك في الدار: الحساب، الدار، الليستات والتصاور الكل يتفسخو.';
 
   @override
   String get continueLabel => 'كمّل';
@@ -927,4 +907,143 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get appSection => 'التطبيق';
+
+  @override
+  String get verdictTakeAnyway => 'نخوذها هكا';
+
+  @override
+  String get shoppingAllDone => 'لقيت كل شي، يعطيك الصحة!';
+
+  @override
+  String get shoppingFinishShort => 'كمّلت';
+
+  @override
+  String get itemInBasket => 'في القفّة';
+
+  @override
+  String get forgotPassword => 'نسيت كلمة السر؟';
+
+  @override
+  String get forgotPasswordNeedEmail => 'اكتب الإيميل متاعك الفوق، ونبعثولك رابط';
+
+  @override
+  String get forgotPasswordSent => 'بعثنالك إيميل فيه رابط باش تختار كلمة سر جديدة';
+
+  @override
+  String get showPassword => 'ورّي كلمة السر';
+
+  @override
+  String get hidePassword => 'خبّي كلمة السر';
+
+  @override
+  String get newPasswordTitle => 'كلمة سر جديدة';
+
+  @override
+  String get newPasswordBody => 'اختار كلمة سر جديدة للحساب متاعك.';
+
+  @override
+  String get newPasswordSave => 'سجّل كلمة السر';
+
+  @override
+  String get newPasswordSaved => 'تبدّلت كلمة السر';
+
+  @override
+  String get startShoppingConfirmTitle => 'تبدا القضية توّا؟';
+
+  @override
+  String get startShoppingConfirmBody => 'شريكك باش يوصلو تنبيه إلّي القضية بدات.';
+
+  @override
+  String get startShoppingConfirm => 'إيه، نبدا';
+
+  @override
+  String get listRename => 'بدّل الإسم';
+
+  @override
+  String get listDelete => 'احذف الليستة';
+
+  @override
+  String listDeleteConfirmTitle(String title) {
+    return 'تحذف «$title»؟';
+  }
+
+  @override
+  String get listDeleteConfirmBody => 'الليستة والحوايج اللي فيها يتنحّاو عندكم الزوز.';
+
+  @override
+  String get listDeleted => 'الليستة تنحّات';
+
+  @override
+  String get listMenu => 'خيارات الليستة';
+
+  @override
+  String get itemDelete => 'احذف الحاجة';
+
+  @override
+  String get signOutConfirmTitle => 'تخرج من الحساب؟';
+
+  @override
+  String get signOutConfirmBody => 'تنجم ترجع وقتلّي تحب بنفس الإيميل.';
+
+  @override
+  String signOutPendingBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'فمّا $count حوايج مازالو ما تبعثوش',
+      one: 'فمّا حاجة وحدة مازالت ما تبعثتش',
+    );
+    return '$_temp0. كان تخرج توّا يضيعو، استنّى حتى يرجع الإنترنت.';
+  }
+
+  @override
+  String get signOutConfirm => 'إيه، نخرج';
+
+  @override
+  String get unsavedTitle => 'تحب تسجّل؟';
+
+  @override
+  String get unsavedBody => 'بدّلت حوايج في الفيشة وما سجّلتهمش.';
+
+  @override
+  String get unsavedDiscard => 'ما تسجّلش';
+
+  @override
+  String get soundsSetting => 'الصوت والرعشة';
+
+  @override
+  String get soundsSettingHint => 'كي تسكاني حاجة في الحانوت';
+
+  @override
+  String get welcomeTitle => 'داركم واجدة! 🎉';
+
+  @override
+  String get welcomeBody => 'قلّنا إسمك واستدعي شريكك باش تقضيو مع بعضكم.';
+
+  @override
+  String get welcomeNameLabel => 'شنوّة إسمك؟';
+
+  @override
+  String get welcomeInvite => 'استدعي شريكك';
+
+  @override
+  String get welcomeLater => 'من بعد';
+
+  @override
+  String get inviteShort => 'استدعي';
+
+  @override
+  String get saveItemError => 'ما نجمناش نسجّلو الحاجة، عاود جرّب';
+
+  @override
+  String get createListError => 'ما نجمناش نعملو الليستة، عاود جرّب';
+
+  @override
+  String get quantityLess => 'نقّص';
+
+  @override
+  String get quantityMore => 'زيد';
+
+  @override
+  String get itemMoreDetails => 'تفاصيل أخرى (الماركة، الحجم، السوم)';
 }

@@ -134,8 +134,9 @@ void main() {
     expect(voice.engines, hasLength(1));
   });
 
-  testWidgets('le moteur choisi dans les réglages est utilisé', (tester) async {
-    SharedPreferences.setMockInitialValues({});
+  testWidgets('le moteur enregistré sur le téléphone est utilisé', (tester) async {
+    // Le choix n'est plus affiché dans les réglages, mais la préférence gardée reste respectée.
+    SharedPreferences.setMockInitialValues({'voice_engine': 'openai'});
     final voice = FakeVoiceRepository()..result = f15;
     final lists = FakeListsRepository();
     final l = await lists.createList('h1', 'قضية السبت');
@@ -145,14 +146,6 @@ void main() {
       lists: lists,
       voice: voice,
     ));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byIcon(Icons.settings_outlined));
-    await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text(ar.engineOpenai), 200);
-    await tester.tap(find.text(ar.engineOpenai));
-    await tester.pumpAndSettle();
-    expect((await SharedPreferences.getInstance()).getString('voice_engine'), 'openai');
-    await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
     await tester.tap(find.text(l.title));
     await tester.pumpAndSettle();

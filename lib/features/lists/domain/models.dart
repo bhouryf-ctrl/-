@@ -14,27 +14,22 @@ T _enumByName<T extends Enum>(List<T> values, String? raw, T fallback) =>
 
 extension SubstitutionRuleDb on SubstitutionRule {
   String get db => switch (this) {
-        SubstitutionRule.none => 'none',
-        SubstitutionRule.sameBrand => 'same_brand',
-        SubstitutionRule.shopperChoice => 'shopper_choice',
-      };
+    SubstitutionRule.none => 'none',
+    SubstitutionRule.sameBrand => 'same_brand',
+    SubstitutionRule.shopperChoice => 'shopper_choice',
+  };
 
   static SubstitutionRule parse(String? raw) => switch (raw) {
-        'same_brand' => SubstitutionRule.sameBrand,
-        'shopper_choice' => SubstitutionRule.shopperChoice,
-        _ => SubstitutionRule.none,
-      };
+    'same_brand' => SubstitutionRule.sameBrand,
+    'shopper_choice' => SubstitutionRule.shopperChoice,
+    _ => SubstitutionRule.none,
+  };
 }
 
 num? _num(Object? v) => v is num ? v : (v is String ? num.tryParse(v) : null);
 
 class Category {
-  const Category({
-    required this.id,
-    required this.slug,
-    required this.nameAr,
-    required this.sortOrder,
-  });
+  const Category({required this.id, required this.slug, required this.nameAr, required this.sortOrder});
 
   final String id;
   final String slug;
@@ -44,11 +39,11 @@ class Category {
   static const fallbackSlug = 'other';
 
   factory Category.fromRow(Map<String, dynamic> r) => Category(
-        id: r['id'] as String,
-        slug: r['slug'] as String,
-        nameAr: r['name_ar'] as String,
-        sortOrder: (r['sort_order'] as num?)?.toInt() ?? 0,
-      );
+    id: r['id'] as String,
+    slug: r['slug'] as String,
+    nameAr: r['name_ar'] as String,
+    sortOrder: (r['sort_order'] as num?)?.toInt() ?? 0,
+  );
 }
 
 class ShoppingList {
@@ -71,13 +66,13 @@ class ShoppingList {
   final String? shopperId;
 
   factory ShoppingList.fromRow(Map<String, dynamic> r) => ShoppingList(
-        id: r['id'] as String,
-        householdId: r['household_id'] as String,
-        title: r['title'] as String,
-        status: _enumByName(ListStatus.values, r['status'] as String?, ListStatus.draft),
-        updatedAt: DateTime.parse(r['updated_at'] as String),
-        shopperId: r['shopper_id'] as String?,
-      );
+    id: r['id'] as String,
+    householdId: r['household_id'] as String,
+    title: r['title'] as String,
+    status: _enumByName(ListStatus.values, r['status'] as String?, ListStatus.draft),
+    updatedAt: DateTime.parse(r['updated_at'] as String),
+    shopperId: r['shopper_id'] as String?,
+  );
 }
 
 /// Détails produit d'un article (marque, variante, format).
@@ -135,57 +130,56 @@ class ProductDetails {
     String? sizeUnit,
     String? source,
     bool clearId = false,
-  }) =>
-      ProductDetails(
-        id: clearId ? null : (id ?? this.id),
-        name: name,
-        brand: brand ?? this.brand,
-        variant: variant ?? this.variant,
-        sizeValue: sizeValue ?? this.sizeValue,
-        sizeUnit: sizeUnit ?? this.sizeUnit,
-        barcode: barcode,
-        imageUrl: imageUrl,
-        source: source ?? this.source,
-        sourceUrl: sourceUrl,
-      );
+  }) => ProductDetails(
+    id: clearId ? null : (id ?? this.id),
+    name: name,
+    brand: brand ?? this.brand,
+    variant: variant ?? this.variant,
+    sizeValue: sizeValue ?? this.sizeValue,
+    sizeUnit: sizeUnit ?? this.sizeUnit,
+    barcode: barcode,
+    imageUrl: imageUrl,
+    source: source ?? this.source,
+    sourceUrl: sourceUrl,
+  );
 
   /// Lit une ligne `products` ou une réponse de lookup-product (mêmes noms de champs).
   factory ProductDetails.fromRow(Map<String, dynamic> r) => ProductDetails(
-        id: r['id'] as String?,
-        name: r['name'] as String?,
-        brand: r['brand'] as String?,
-        variant: r['variant'] as String?,
-        sizeValue: _num(r['size_value']),
-        sizeUnit: r['size_unit'] as String?,
-        barcode: r['barcode'] as String?,
-        imageUrl: r['image_url'] as String?,
-        source: r['source'] as String?,
-        sourceUrl: r['source_url'] as String?,
-      );
+    id: r['id'] as String?,
+    name: r['name'] as String?,
+    brand: r['brand'] as String?,
+    variant: r['variant'] as String?,
+    sizeValue: _num(r['size_value']),
+    sizeUnit: r['size_unit'] as String?,
+    barcode: r['barcode'] as String?,
+    imageUrl: r['image_url'] as String?,
+    source: r['source'] as String?,
+    sourceUrl: r['source_url'] as String?,
+  );
 
   /// Format envoyé à lookup-product (mode save).
   Map<String, dynamic> toJson() => {
-        'name': name,
-        'brand': brand,
-        'variant': variant,
-        'size_value': sizeValue,
-        'size_unit': sizeUnit,
-        'barcode': barcode,
-        'image_url': imageUrl,
-        'source': source,
-        'source_url': sourceUrl,
-      };
+    'name': name,
+    'brand': brand,
+    'variant': variant,
+    'size_value': sizeValue,
+    'size_unit': sizeUnit,
+    'barcode': barcode,
+    'image_url': imageUrl,
+    'source': source,
+    'source_url': sourceUrl,
+  };
 
   /// Copie complète pour la base locale (id compris).
   Map<String, dynamic> toLocalJson() => {'id': id, ...toJson()};
 
   /// Libellé court (« Safia Eau 1.5 l »), le même que celui du serveur pour `exclude`.
   String describe() => [
-        brand,
-        name,
-        variant,
-        if (sizeValue != null) '${_fmt(sizeValue!)} ${sizeUnit ?? ''}'.trim(),
-      ].whereType<String>().where((s) => s.isNotEmpty).join(' ').trim();
+    brand,
+    name,
+    variant,
+    if (sizeValue != null) '${_fmt(sizeValue!)} ${sizeUnit ?? ''}'.trim(),
+  ].whereType<String>().where((s) => s.isNotEmpty).join(' ').trim();
 }
 
 String _fmt(num n) => n == n.roundToDouble() ? n.toInt().toString() : n.toString();
@@ -228,75 +222,88 @@ class ListItem {
   ListItem withStatus(ItemStatus s) => copyWith(status: s);
 
   factory ListItem.fromRow(Map<String, dynamic> r, {ProductDetails? product}) => ListItem(
-        id: r['id'] as String,
-        listId: r['list_id'] as String,
-        label: r['label'] as String,
-        categoryId: r['category_id'] as String?,
-        quantity: _num(r['quantity']) ?? 1,
-        unit: _enumByName(ItemUnit.values, r['unit'] as String?, ItemUnit.piece),
-        criteria: r['criteria'] as String?,
-        note: r['note'] as String?,
-        photoPath: r['photo_url'] as String?,
-        maxPrice: _num(r['max_price']),
-        substitutionRule: SubstitutionRuleDb.parse(r['substitution_rule'] as String?),
-        status: _enumByName(ItemStatus.values, r['status'] as String?, ItemStatus.pending),
-        position: (r['position'] as num?)?.toInt() ?? 0,
-        product: product ?? ProductDetails(id: r['product_id'] as String?),
-      );
+    id: r['id'] as String,
+    listId: r['list_id'] as String,
+    label: r['label'] as String,
+    categoryId: r['category_id'] as String?,
+    quantity: _num(r['quantity']) ?? 1,
+    unit: _enumByName(ItemUnit.values, r['unit'] as String?, ItemUnit.piece),
+    criteria: r['criteria'] as String?,
+    note: r['note'] as String?,
+    photoPath: r['photo_url'] as String?,
+    maxPrice: _num(r['max_price']),
+    substitutionRule: SubstitutionRuleDb.parse(r['substitution_rule'] as String?),
+    status: _enumByName(ItemStatus.values, r['status'] as String?, ItemStatus.pending),
+    position: (r['position'] as num?)?.toInt() ?? 0,
+    product: product ?? ProductDetails(id: r['product_id'] as String?),
+  );
 
   ListItem copyWith({String? id, String? listId, ItemStatus? status, int? position}) => ListItem(
-        id: id ?? this.id,
-        listId: listId ?? this.listId,
-        label: label,
-        categoryId: categoryId,
-        quantity: quantity,
-        unit: unit,
-        criteria: criteria,
-        note: note,
-        photoPath: photoPath,
-        maxPrice: maxPrice,
-        substitutionRule: substitutionRule,
-        status: status ?? this.status,
-        position: position ?? this.position,
-        product: product,
-      );
+    id: id ?? this.id,
+    listId: listId ?? this.listId,
+    label: label,
+    categoryId: categoryId,
+    quantity: quantity,
+    unit: unit,
+    criteria: criteria,
+    note: note,
+    photoPath: photoPath,
+    maxPrice: maxPrice,
+    substitutionRule: substitutionRule,
+    status: status ?? this.status,
+    position: position ?? this.position,
+    product: product,
+  );
+
+  /// Même article, à recréer (annulation d'une suppression) : sans id, à chercher.
+  ListItem asNew() => ListItem(
+    listId: listId,
+    label: label,
+    categoryId: categoryId,
+    quantity: quantity,
+    unit: unit,
+    criteria: criteria,
+    note: note,
+    photoPath: photoPath,
+    maxPrice: maxPrice,
+    substitutionRule: substitutionRule,
+    position: position,
+    product: product,
+  );
 
   /// Copie complète pour la base locale et la file d'attente hors-ligne.
   Map<String, dynamic> toLocalJson() => {
-        'id': id,
-        ...toRow(productId: product.id),
-        'status': status.name,
-        'product': product.toLocalJson(),
-      };
+    'id': id,
+    ...toRow(productId: product.id),
+    'status': status.name,
+    'product': product.toLocalJson(),
+  };
 
-  factory ListItem.fromLocalJson(Map<String, dynamic> j) => ListItem.fromRow(
-        j,
-        product: ProductDetails.fromRow((j['product'] as Map?)?.cast<String, dynamic>() ?? const {}),
-      );
+  factory ListItem.fromLocalJson(Map<String, dynamic> j) =>
+      ListItem.fromRow(j, product: ProductDetails.fromRow((j['product'] as Map?)?.cast<String, dynamic>() ?? const {}));
 
   /// Colonnes écrites dans `list_items` (le produit est géré à part).
   Map<String, dynamic> toRow({String? productId}) => {
-        'list_id': listId,
-        'label': label.trim(),
-        'category_id': categoryId,
-        'quantity': quantity,
-        'unit': unit.name,
-        'criteria': _blankToNull(criteria),
-        'note': _blankToNull(note),
-        'photo_url': photoPath,
-        'max_price': maxPrice,
-        'substitution_rule': substitutionRule.db,
-        'position': position,
-        'product_id': productId,
-      };
+    'list_id': listId,
+    'label': label.trim(),
+    'category_id': categoryId,
+    'quantity': quantity,
+    'unit': unit.name,
+    'criteria': _blankToNull(criteria),
+    'note': _blankToNull(note),
+    'photo_url': photoPath,
+    'max_price': maxPrice,
+    'substitution_rule': substitutionRule.db,
+    'position': position,
+    'product_id': productId,
+  };
 }
 
 String? _blankToNull(String? s) => (s == null || s.trim().isEmpty) ? null : s.trim();
 
 /// Regroupe les articles par catégorie, dans l'ordre des catégories ;
 /// les articles sans catégorie connue vont à la fin.
-List<(Category?, List<ListItem>)> groupByCategory(
-    List<ListItem> items, List<Category> categories) {
+List<(Category?, List<ListItem>)> groupByCategory(List<ListItem> items, List<Category> categories) {
   final byId = {for (final c in categories) c.id: c};
   final groups = <String?, List<ListItem>>{};
   for (final item in items) {

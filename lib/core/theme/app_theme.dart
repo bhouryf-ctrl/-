@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 /// Couleurs de la marque, tirées du logo.
 abstract final class AppColors {
   static const ink = Color(0xFF16201B); // texte principal
-  static const muted = Color(0xFF6B7570); // texte secondaire
+  static const muted = Color(0xFF636D68); // texte secondaire (contraste AA sur blanc et sur les champs)
   static const line = Color(0xFFEDEFEE); // séparateurs
   static const field = Color(0xFFF4F6F5); // fond des champs
   static const background = Color(0xFFFFFFFF);
@@ -16,6 +16,11 @@ abstract final class AppColors {
   static const sky = Color(0xFF3D8BFF);
   static const carrot = Color(0xFFFF8A1F);
   static const plum = Color(0xFF8E5BD8);
+
+  // Variantes lisibles (contraste WCAG AA ≥ 4,5:1) pour le texte et les fonds sous texte blanc.
+  static const carrotText = Color(0xFFB45309); // texte orange sur blanc
+  static const coralDark = Color(0xFFC42841); // fond rouge sous texte blanc
+  static const error = Color(0xFFC62828);
 
   // Nuit.
   static const night = Color(0xFF101614);
@@ -48,7 +53,8 @@ abstract final class AppTheme {
 
     final scheme = ColorScheme(
       brightness: b,
-      primary: AppColors.green,
+      // Vert foncé pour les boutons et les liens : blanc dessus = 5,4:1.
+      primary: AppColors.greenDark,
       onPrimary: Colors.white,
       primaryContainer: isDark ? const Color(0xFF173D2B) : AppColors.greenTint,
       onPrimaryContainer: isDark ? const Color(0xFF8FE0B5) : AppColors.greenDark,
@@ -58,7 +64,7 @@ abstract final class AppTheme {
       onSecondaryContainer: isDark ? const Color(0xFF8FE0B5) : AppColors.greenDark,
       tertiary: AppColors.straw,
       onTertiary: AppColors.ink,
-      error: const Color(0xFFE5484D),
+      error: AppColors.error,
       onError: Colors.white,
       surface: surface,
       onSurface: ink,
@@ -107,7 +113,10 @@ abstract final class AppTheme {
         color: surface,
         elevation: 0,
         margin: EdgeInsets.zero,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: BorderSide(color: line)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(color: line),
+        ),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
@@ -127,10 +136,13 @@ abstract final class AppTheme {
         ),
       ),
       textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(foregroundColor: AppColors.green, textStyle: t(15, FontWeight.w600)),
+        style: TextButton.styleFrom(
+          foregroundColor: isDark ? const Color(0xFF8FE0B5) : AppColors.greenDark,
+          textStyle: t(15, FontWeight.w600),
+        ),
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
-        backgroundColor: AppColors.green,
+        backgroundColor: AppColors.greenDark,
         foregroundColor: Colors.white,
         elevation: 2,
         highlightElevation: 4,
@@ -142,15 +154,24 @@ abstract final class AppTheme {
         fillColor: field,
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         labelStyle: t(15, FontWeight.w400, color: muted),
-        floatingLabelStyle: t(15, FontWeight.w500, color: AppColors.green),
-        hintStyle: t(15, FontWeight.w400, color: muted.withValues(alpha: .7)),
+        floatingLabelStyle: t(15, FontWeight.w500, color: AppColors.greenDark),
+        hintStyle: t(15, FontWeight.w400, color: muted),
+        errorMaxLines: 3,
+        helperMaxLines: 3,
         border: OutlineInputBorder(borderRadius: radius, borderSide: BorderSide.none),
         enabledBorder: OutlineInputBorder(borderRadius: radius, borderSide: BorderSide.none),
         focusedBorder: OutlineInputBorder(
-            borderRadius: radius, borderSide: const BorderSide(color: AppColors.green, width: 1.6)),
-        errorBorder: OutlineInputBorder(borderRadius: radius, borderSide: BorderSide(color: scheme.error)),
-        focusedErrorBorder:
-            OutlineInputBorder(borderRadius: radius, borderSide: BorderSide(color: scheme.error, width: 1.6)),
+          borderRadius: radius,
+          borderSide: const BorderSide(color: AppColors.greenDark, width: 1.6),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: radius,
+          borderSide: BorderSide(color: scheme.error),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: radius,
+          borderSide: BorderSide(color: scheme.error, width: 1.6),
+        ),
       ),
       chipTheme: ChipThemeData(
         shape: const StadiumBorder(),

@@ -1,3 +1,4 @@
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -8,13 +9,14 @@ import '../application/shopping_providers.dart';
 import '../domain/verdict.dart';
 
 /// Ce que l'acheteur décide après le verdict.
-enum VerdictAction { putInBasket, propose, rescan, back }
+enum VerdictAction { putInBasket, takeAnyway, propose, rescan, back }
 
 Color verdictColor(Verdict v) => switch (v) {
-      Verdict.match => AppColors.green,
-      Verdict.close => AppColors.straw,
-      Verdict.different => AppColors.coral,
-    };
+  // Fonds foncés : le texte blanc reste lisible (contraste AA).
+  Verdict.match => AppColors.greenDark,
+  Verdict.close => AppColors.straw,
+  Verdict.different => AppColors.coralDark,
+};
 
 /// Résultat du scan en plein écran : couleur, icône, texte, son et vibration (F06).
 class VerdictPage extends ConsumerStatefulWidget {
@@ -33,6 +35,17 @@ class _VerdictPageState extends ConsumerState<VerdictPage> {
   void initState() {
     super.initState();
     ref.read(verdictFeedbackProvider).play(widget.outcome.verdict);
+    // Lecteur d'écran : annoncer le verdict tout de suite.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final t = AppLocalizations.of(context);
+      final title = switch (widget.outcome.verdict) {
+        Verdict.match => t.verdictMatchTitle,
+        Verdict.close => t.verdictCloseTitle,
+        Verdict.different => t.verdictDifferentTitle,
+      };
+      SemanticsService.sendAnnouncement(View.of(context), title, Directionality.of(context));
+    });
   }
 
   @override
@@ -45,10 +58,10 @@ class _VerdictPageState extends ConsumerState<VerdictPage> {
       Verdict.match => (Icons.check_circle_rounded, t.verdictMatchTitle, t.verdictMatchBody),
       Verdict.close => (Icons.error_rounded, t.verdictCloseTitle, t.verdictCloseBody),
       Verdict.different => (
-          Icons.cancel_rounded,
-          t.verdictDifferentTitle,
-          o.item == null ? t.verdictNotInList : t.verdictDifferentBody,
-        ),
+        Icons.cancel_rounded,
+        t.verdictDifferentTitle,
+        o.item == null ? t.verdictNotInList : t.verdictDifferentBody,
+      ),
     };
     final scanned = o.scanned?.describe();
     final text = Theme.of(context).textTheme;
@@ -57,72 +70,112 @@ class _VerdictPageState extends ConsumerState<VerdictPage> {
       key: Key('verdict-${o.verdict.name}'),
       backgroundColor: color,
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 32, 24, 20),
-          child: Column(children: [
-            const Spacer(),
-            Icon(icon, size: 128, color: onColor),
-            const SizedBox(height: 16),
-            Text(title, textAlign: TextAlign.center, style: text.displaySmall?.copyWith(color: onColor)),
-            const SizedBox(height: 8),
-            Text(body, textAlign: TextAlign.center, style: text.titleMedium?.copyWith(color: onColor)),
-            const SizedBox(height: 28),
-            if (o.item != null || scanned != null)
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)),
-                child: Row(children: [
-                  if (o.item?.product.imageUrl != null || o.scanned?.imageUrl != null)
-                    Padding(
-                      padding: const EdgeInsetsDirectional.only(end: 12),
-                      child: ProductImage(url: o.scanned?.imageUrl ?? o.item?.product.imageUrl, size: 56),
-                    ),
-                  Expanded(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      if (o.item != null) Text(t.verdictExpected(o.item!.label), style: text.titleSmall),
-                      Text(t.verdictScanned(scanned == null || scanned.isEmpty ? t.verdictUnknownProduct : scanned),
-                          style: text.bodyMedium?.copyWith(color: AppColors.muted)),
-                    ]),
+        child: LayoutBuilder(
+          builder: (context, box) {
+            // Petit écran ou grande police : l'icône rétrécit et la page défile,
+            // les boutons restent toujours atteignables.
+            final compact = box.maxHeight < 700;
+            final actions = <Widget>[
+              if (o.verdict == Verdict.match && o.item != null)
+                _Action(
+                  key: const Key('verdictPutInBasket'),
+                  label: t.verdictMatchAction,
+                  filled: true,
+                  color: onColor,
+                  onPressed: () => Navigator.of(context).pop(VerdictAction.putInBasket),
+                ),
+              if (o.verdict == Verdict.close && o.item != null)
+                _Action(
+                  key: const Key('verdictTakeAnyway'),
+                  label: t.verdictTakeAnyway,
+                  filled: true,
+                  color: onColor,
+                  onPressed: () => Navigator.of(context).pop(VerdictAction.takeAnyway),
+                ),
+              if (o.verdict != Verdict.match && widget.canPropose)
+                _Action(
+                  key: const Key('verdictPropose'),
+                  label: t.verdictPropose,
+                  filled: !(o.verdict == Verdict.close && o.item != null),
+                  color: onColor,
+                  onPressed: () => Navigator.of(context).pop(VerdictAction.propose),
+                ),
+              if (o.verdict != Verdict.match)
+                _Action(
+                  key: const Key('verdictRescan'),
+                  label: t.verdictRescan,
+                  filled: !widget.canPropose && !(o.verdict == Verdict.close && o.item != null),
+                  color: onColor,
+                  onPressed: () => Navigator.of(context).pop(VerdictAction.rescan),
+                ),
+              _Action(
+                key: const Key('verdictBack'),
+                label: t.verdictBack,
+                filled: false,
+                color: onColor,
+                onPressed: () => Navigator.of(context).pop(VerdictAction.back),
+              ),
+            ];
+            return SingleChildScrollView(
+              padding: EdgeInsets.fromLTRB(24, compact ? 16 : 32, 24, 20),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: box.maxHeight - (compact ? 36 : 52)),
+                child: IntrinsicHeight(
+                  child: Column(
+                    children: [
+                      const Spacer(),
+                      Icon(icon, size: compact ? 88 : 128, color: onColor),
+                      const SizedBox(height: 16),
+                      Text(
+                        title,
+                        textAlign: TextAlign.center,
+                        style: text.displaySmall?.copyWith(color: onColor),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        body,
+                        textAlign: TextAlign.center,
+                        style: text.titleMedium?.copyWith(color: onColor),
+                      ),
+                      SizedBox(height: compact ? 16 : 28),
+                      if (o.item != null || scanned != null)
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)),
+                          child: Row(
+                            children: [
+                              if (o.item?.product.imageUrl != null || o.scanned?.imageUrl != null)
+                                Padding(
+                                  padding: const EdgeInsetsDirectional.only(end: 12),
+                                  child: ProductImage(url: o.scanned?.imageUrl ?? o.item?.product.imageUrl, size: 56),
+                                ),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    if (o.item != null) Text(t.verdictExpected(o.item!.label), style: text.titleSmall),
+                                    Text(
+                                      t.verdictScanned(
+                                        scanned == null || scanned.isEmpty ? t.verdictUnknownProduct : scanned,
+                                      ),
+                                      style: text.bodyMedium?.copyWith(color: AppColors.muted),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      const Spacer(),
+                      SizedBox(height: compact ? 16 : 24),
+                      for (final (i, a) in actions.indexed) ...[if (i > 0) const SizedBox(height: 10), a],
+                    ],
                   ),
-                ]),
+                ),
               ),
-            const Spacer(),
-            if (o.verdict == Verdict.match && o.item != null)
-              _Action(
-                key: const Key('verdictPutInBasket'),
-                label: t.verdictMatchAction,
-                filled: true,
-                color: onColor,
-                onPressed: () => Navigator.of(context).pop(VerdictAction.putInBasket),
-              ),
-            if (o.verdict != Verdict.match && widget.canPropose) ...[
-              _Action(
-                key: const Key('verdictPropose'),
-                label: t.verdictPropose,
-                filled: true,
-                color: onColor,
-                onPressed: () => Navigator.of(context).pop(VerdictAction.propose),
-              ),
-              const SizedBox(height: 10),
-            ],
-            if (o.verdict != Verdict.match)
-              _Action(
-                key: const Key('verdictRescan'),
-                label: t.verdictRescan,
-                filled: !widget.canPropose,
-                color: onColor,
-                onPressed: () => Navigator.of(context).pop(VerdictAction.rescan),
-              ),
-            const SizedBox(height: 10),
-            _Action(
-              key: const Key('verdictBack'),
-              label: t.verdictBack,
-              filled: false,
-              color: onColor,
-              onPressed: () => Navigator.of(context).pop(VerdictAction.back),
-            ),
-          ]),
+            );
+          },
         ),
       ),
     );
@@ -138,10 +191,14 @@ class _Action extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = (filled
-            ? FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: AppColors.ink)
-            : OutlinedButton.styleFrom(foregroundColor: color, side: BorderSide(color: color, width: 1.6)))
-        .copyWith(minimumSize: const WidgetStatePropertyAll(Size.fromHeight(56)));
+    final style =
+        (filled
+                ? FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: AppColors.ink)
+                : OutlinedButton.styleFrom(
+                    foregroundColor: color,
+                    side: BorderSide(color: color, width: 1.6),
+                  ))
+            .copyWith(minimumSize: const WidgetStatePropertyAll(Size.fromHeight(56)));
     return SizedBox(
       width: double.infinity,
       child: filled

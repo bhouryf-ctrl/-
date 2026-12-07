@@ -442,7 +442,6 @@ create unique index if not exists products_barcode_catalog_key
 create unique index if not exists products_barcode_household_key
   on public.products (household_id, barcode) where household_id is not null and barcode is not null;
 
-
 -- ======== 20261207030000_substitutions_notifications.sql ========
 -- Al-Qadhiya — phase 6 : remplacements (F08, F09) et notifications (F10).
 
@@ -779,3 +778,16 @@ begin
 end $$;
 
 revoke execute on function public.delete_account_data(uuid) from public, anon, authenticated;
+
+-- ======== 20261207050000_hardening.sql ========
+-- Renforcement (conseils de sécurité Supabase) : les fonctions de déclencheur
+-- ne sont pas appelables par l'API, et touch_updated_at a un search_path fixe.
+
+alter function public.touch_updated_at() set search_path = '';
+
+revoke execute on function public.handle_new_user() from public, anon, authenticated;
+revoke execute on function public.notify_list_status() from public, anon, authenticated;
+revoke execute on function public.notify_substitution() from public, anon, authenticated;
+revoke execute on function public.substitution_defaults() from public, anon, authenticated;
+revoke execute on function public.list_items_keep_latest() from public, anon, authenticated;
+revoke execute on function public.touch_updated_at() from public, anon, authenticated;

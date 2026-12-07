@@ -44,7 +44,9 @@ class InviteScreen extends ConsumerWidget {
                     size: 230,
                     eyeStyle: const QrEyeStyle(eyeShape: QrEyeShape.circle, color: AppColors.ink),
                     dataModuleStyle: const QrDataModuleStyle(
-                        dataModuleShape: QrDataModuleShape.circle, color: AppColors.ink),
+                      dataModuleShape: QrDataModuleShape.circle,
+                      color: AppColors.ink,
+                    ),
                   ),
                 ),
               ),
@@ -54,13 +56,12 @@ class InviteScreen extends ConsumerWidget {
                 key: const Key('inviteCodeText'),
                 textAlign: TextAlign.center,
                 textDirection: TextDirection.ltr,
-                style: theme.textTheme.headlineMedium?.copyWith(letterSpacing: 6, color: AppColors.green),
+                style: theme.textTheme.headlineMedium?.copyWith(letterSpacing: 6, color: AppColors.greenDark),
               ),
               const SizedBox(height: 24),
               FilledButton.icon(
-                onPressed: () => SharePlus.instance.share(
-                  ShareParams(text: t.inviteShareMessage(inv.code, inv.link.toString())),
-                ),
+                onPressed: () =>
+                    SharePlus.instance.share(ShareParams(text: t.inviteShareMessage(inv.code, inv.link.toString()))),
                 icon: const Icon(Icons.share),
                 label: Text(t.inviteShareButton),
               ),

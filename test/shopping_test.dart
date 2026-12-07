@@ -51,6 +51,8 @@ Future<Ctx> startShopping(WidgetTester tester) async {
   await tester.pumpAndSettle();
   await tester.tap(find.byKey(const Key('startShopping')));
   await tester.pumpAndSettle();
+  await tester.tap(find.byKey(const Key('confirmStartShopping')));
+  await tester.pumpAndSettle();
   return ctx;
 }
 
@@ -160,8 +162,9 @@ void main() {
     expect(find.text(ar.recapTitle), findsOneWidget);
     expect(c.lists.lists.single.status, ListStatus.done);
     expect(tester.widget<Text>(find.byKey(const Key('recap-found'))).data, '1');
-    expect(tester.widget<Text>(find.byKey(const Key('recap-missing'))).data, '0');
-    expect(find.text(ar.recapPending), findsOneWidget);
+    // Ce qui n'a pas été coché passe en « manquant » : rien ne reste en suspens.
+    expect(tester.widget<Text>(find.byKey(const Key('recap-missing'))).data, '1');
+    expect(c.item('طماطم').status, ItemStatus.missing);
 
     await tester.tap(find.byKey(const Key('recapBack')));
     await tester.pumpAndSettle();

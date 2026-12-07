@@ -45,6 +45,16 @@ class FakeAuthRepository implements AuthRepository {
   Future<void> signInWithApple() async {}
   @override
   Future<void> signInWithGoogle() async {}
+
+  final resetEmails = <String>[];
+  final recovery = StreamController<void>.broadcast();
+  String? newPassword;
+  @override
+  Future<void> sendPasswordReset(String email) async => resetEmails.add(email);
+  @override
+  Stream<void> passwordRecovery() => recovery.stream;
+  @override
+  Future<void> updatePassword(String password) async => newPassword = password;
 }
 
 class FakeHouseholdRepository implements HouseholdRepository {
@@ -126,6 +136,27 @@ class FakeListsRepository implements RemoteListsRepository {
     lists.add(l);
     _listsCtrl.add(null);
     return l;
+  }
+
+  @override
+  Future<void> renameList(String listId, String title) async {
+    _net();
+    final i = lists.indexWhere((l) => l.id == listId);
+    if (i < 0) return;
+    final l = lists[i];
+    lists[i] = ShoppingList(
+        id: l.id, householdId: l.householdId, title: title, status: l.status, updatedAt: DateTime.now(),
+        shopperId: l.shopperId);
+    _listsCtrl.add(null);
+  }
+
+  @override
+  Future<void> deleteList(String listId) async {
+    _net();
+    lists.removeWhere((l) => l.id == listId);
+    items.removeWhere((i) => i.listId == listId);
+    _listsCtrl.add(null);
+    _itemsCtrl.add(null);
   }
 
   @override

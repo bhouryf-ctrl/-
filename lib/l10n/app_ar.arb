@@ -97,7 +97,7 @@
   "listStatusDone": "تقضّات",
   "listEmptyItems": "الليستة فارغة، زيد أول حاجة",
   "addItem": "زيد حاجة",
-  "itemDeleted": "تفسخت {label}",
+  "itemDeleted": "{label} تنحّات",
   "@itemDeleted": {
     "placeholders": {
       "label": {
@@ -116,13 +116,13 @@
   "itemSizeHint": "مثلا: 1.5",
   "itemSizeUnit": "وحدة الحجم",
   "itemSizeUnitHint": "L، g، ml…",
-  "itemQuantity": "الكمية",
+  "itemQuantity": "قدّاش",
   "itemUnit": "الوحدة",
   "itemCategory": "القسم",
   "itemCriteria": "كيفاش تحبّها؟",
   "itemCriteriaHint": "مثلا: طماطم حمراء، موش برشا طايبة",
   "itemNote": "ملاحظة",
-  "itemMaxPrice": "أقصى سوم (دينار)",
+  "itemMaxPrice": "أكثر سوم (بالدينار)",
   "itemSubstitution": "كان ما لقاهاش",
   "itemPhoto": "تصويرة",
   "itemPhotoAdd": "زيد تصويرة",
@@ -290,7 +290,7 @@
   "recapFound": "تشرات",
   "recapSubstituted": "تبدّلت",
   "recapMissing": "ما تلقاتش",
-  "recapPending": "ما تعلّمتش",
+  "recapPending": "تستنّى في الجواب",
   "recapBackToLists": "رجوع للّيستات",
   "sendList": "ابعث الليستة",
   "listSentSnack": "الليستة تبعثت",
@@ -313,7 +313,7 @@
   "proposeSend": "ابعث",
   "substitutionTitle": "بديل",
   "substitutionAsked": "اللي في الليستة",
-  "substitutionProposed": "البديل المقترح",
+  "substitutionProposed": "البديل اللي جابو",
   "substitutionAccept": "إيه، خوذها",
   "substitutionRefuse": "لا، خلّيها",
   "substitutionTimeLeft": "{minutes, plural, =0{أقل من دقيقة باش تجاوب} =1{باقي دقيقة باش تجاوب} =2{باقي دقيقتين باش تجاوب} few{باقي {minutes} دقايق باش تجاوب} other{باقي {minutes} دقيقة باش تجاوب}}",
@@ -401,7 +401,7 @@
   "pushSomeone": "حد من الدار",
   "genericError": "صار مشكل، عاود جرّب",
   "offlineBanner": "ما فماش إنترنت، نبعثو كي ترجع",
-  "offlinePending": "{count, plural, =1{تبديلة وحدة تستنّى} =2{زوز تبديلات يستنّاو} few{{count} تبديلات يستنّاو} other{{count} تبديلة تستنّى}}",
+  "offlinePending": "{count, plural, =1{حاجة وحدة مازالت ما تبعثتش} =2{زوز حاجات مازالو ما تبعثوش} few{{count} حاجات مازالو ما تبعثوش} other{{count} حاجة مازالو ما تبعثوش}}",
   "@offlinePending": {
     "placeholders": {
       "count": {
@@ -467,5 +467,62 @@
   "deleteFinalTitle": "آخر سؤال",
   "deleteFinalBody": "ما تنجمش ترجّعو بعد. نفسخو الحساب توّا؟",
   "deleteFinalConfirm": "إيه، فسّخ",
-  "appSection": "التطبيق"
+  "appSection": "التطبيق",
+  "verdictTakeAnyway": "نخوذها هكا",
+  "shoppingAllDone": "لقيت كل شي، يعطيك الصحة!",
+  "shoppingFinishShort": "كمّلت",
+  "itemInBasket": "في القفّة",
+  "forgotPassword": "نسيت كلمة السر؟",
+  "forgotPasswordNeedEmail": "اكتب الإيميل متاعك الفوق، ونبعثولك رابط",
+  "forgotPasswordSent": "بعثنالك إيميل فيه رابط باش تختار كلمة سر جديدة",
+  "showPassword": "ورّي كلمة السر",
+  "hidePassword": "خبّي كلمة السر",
+  "newPasswordTitle": "كلمة سر جديدة",
+  "newPasswordBody": "اختار كلمة سر جديدة للحساب متاعك.",
+  "newPasswordSave": "سجّل كلمة السر",
+  "newPasswordSaved": "تبدّلت كلمة السر",
+  "startShoppingConfirmTitle": "تبدا القضية توّا؟",
+  "startShoppingConfirmBody": "شريكك باش يوصلو تنبيه إلّي القضية بدات.",
+  "startShoppingConfirm": "إيه، نبدا",
+  "listRename": "بدّل الإسم",
+  "listDelete": "احذف الليستة",
+  "listDeleteConfirmTitle": "تحذف «{title}»؟",
+  "listDeleteConfirmBody": "الليستة والحوايج اللي فيها يتنحّاو عندكم الزوز.",
+  "listDeleted": "الليستة تنحّات",
+  "listMenu": "خيارات الليستة",
+  "itemDelete": "احذف الحاجة",
+  "signOutConfirmTitle": "تخرج من الحساب؟",
+  "signOutConfirmBody": "تنجم ترجع وقتلّي تحب بنفس الإيميل.",
+  "signOutPendingBody": "{count, plural, =1{فمّا حاجة وحدة مازالت ما تبعثتش} other{فمّا {count} حوايج مازالو ما تبعثوش}}. كان تخرج توّا يضيعو، استنّى حتى يرجع الإنترنت.",
+  "signOutConfirm": "إيه، نخرج",
+  "unsavedTitle": "تحب تسجّل؟",
+  "unsavedBody": "بدّلت حوايج في الفيشة وما سجّلتهمش.",
+  "unsavedDiscard": "ما تسجّلش",
+  "soundsSetting": "الصوت والرعشة",
+  "soundsSettingHint": "كي تسكاني حاجة في الحانوت",
+  "welcomeTitle": "داركم واجدة! 🎉",
+  "welcomeBody": "قلّنا إسمك واستدعي شريكك باش تقضيو مع بعضكم.",
+  "welcomeNameLabel": "شنوّة إسمك؟",
+  "welcomeInvite": "استدعي شريكك",
+  "welcomeLater": "من بعد",
+  "inviteShort": "استدعي",
+  "saveItemError": "ما نجمناش نسجّلو الحاجة، عاود جرّب",
+  "createListError": "ما نجمناش نعملو الليستة، عاود جرّب",
+  "quantityLess": "نقّص",
+  "quantityMore": "زيد",
+  "itemMoreDetails": "تفاصيل أخرى (الماركة، الحجم، السوم)",
+  "@listDeleteConfirmTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "@signOutPendingBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

@@ -62,6 +62,8 @@ Future<World> open(WidgetTester tester, {bool shopping = false, ListStatus statu
   if (shopping) {
     await tester.tap(find.byKey(const Key('startShopping')));
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('confirmStartShopping')));
+    await tester.pumpAndSettle();
   }
   return w;
 }

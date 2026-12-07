@@ -58,7 +58,8 @@ notifications. Sans les valeurs Supabase, l'application démarre quand même : l
 1. Crée un projet sur supabase.com en **région UE** (par exemple Frankfurt, `eu-central-1`).
 2. Applique les migrations : `supabase link --project-ref <ref>` puis `supabase db push`
    (ou colle les fichiers de `supabase/migrations/`, dans l'ordre, dans l'éditeur SQL).
-3. Authentication → URL Configuration → ajoute `tn.alqadhiya.app://login-callback` aux Redirect URLs.
+3. Authentication → URL Configuration → ajoute `tn.alqadhiya.app://login-callback` aux Redirect URLs
+   (sert à la confirmation du compte et au lien « نسيت كلمة السر؟ »).
 4. Copie l'URL du projet et la clé publique (Settings → API) dans les `--dart-define` ci-dessus.
 5. Apple et Google : active les fournisseurs dans Authentication → Providers (clés Apple Developer et Google Cloud).
 6. Recherche de produits : `supabase secrets set ANTHROPIC_API_KEY=<clé>` puis

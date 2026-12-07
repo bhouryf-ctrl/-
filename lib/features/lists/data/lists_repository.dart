@@ -7,8 +7,13 @@ import '../domain/models.dart';
 abstract interface class ListsRepository {
   Future<List<Category>> categories();
   Stream<List<ShoppingList>> watchLists(String householdId);
+
   /// [id] : fourni par la file hors-ligne, sinon choisi par le serveur.
   Future<ShoppingList> createList(String householdId, String title, {String? id});
+  Future<void> renameList(String listId, String title);
+
+  /// Supprime la liste et ses articles (pour le foyer entier).
+  Future<void> deleteList(String listId);
   Stream<List<ListItem>> watchItems(String listId);
   Future<void> saveItem(ListItem item, {required String householdId});
   Future<void> deleteItem(String itemId);
@@ -70,12 +75,7 @@ class SupabaseListsRepository implements RemoteListsRepository {
   Future<ShoppingList> createList(String householdId, String title, {String? id}) async {
     final row = await _db
         .from('shopping_lists')
-        .upsert({
-          'id': ?id,
-          'household_id': householdId,
-          'title': title.trim(),
-          'created_by': _db.auth.currentUser?.id,
-        })
+        .upsert({'id': ?id, 'household_id': householdId, 'title': title.trim(), 'created_by': _db.auth.currentUser?.id})
         .select()
         .single();
     return ShoppingList.fromRow(row);
@@ -95,7 +95,7 @@ class SupabaseListsRepository implements RemoteListsRepository {
         ? const <String, ProductDetails>{}
         : {
             for (final p in await _db.from('products').select().inFilter('id', ids))
-              p['id'] as String: ProductDetails.fromRow(p)
+              p['id'] as String: ProductDetails.fromRow(p),
           };
     return [for (final r in rows) ListItem.fromRow(r, product: products[r['product_id']])];
   }
@@ -105,8 +105,7 @@ class SupabaseListsRepository implements RemoteListsRepository {
       pushItem(item, householdId: householdId, isNew: item.id == null);
 
   @override
-  Future<void> pushItem(ListItem item,
-      {required String householdId, required bool isNew, DateTime? changedAt}) async {
+  Future<void> pushItem(ListItem item, {required String householdId, required bool isNew, DateTime? changedAt}) async {
     String? productId = item.product.id;
     final p = item.product;
     // Produit trouvé par lookup-product (catalogue ou foyer) : on le lie tel quel.
@@ -124,9 +123,7 @@ class SupabaseListsRepository implements RemoteListsRepository {
       final existing = productId == null
           ? null
           : await _db.from('products').select('source, household_id').eq('id', productId).maybeSingle();
-      final ownManual = existing != null &&
-          existing['source'] == 'manual' &&
-          existing['household_id'] == householdId;
+      final ownManual = existing != null && existing['source'] == 'manual' && existing['household_id'] == householdId;
       if (ownManual) {
         await _db.from('products').update(productRow).eq('id', productId!);
       } else {
@@ -138,11 +135,7 @@ class SupabaseListsRepository implements RemoteListsRepository {
     final row = {...item.toRow(productId: productId), 'changed_at': changedAt?.toUtc().toIso8601String()};
     if (isNew) {
       try {
-        await _db.from('list_items').insert({
-          ...row,
-          'id': ?item.id,
-          'created_by': _db.auth.currentUser?.id,
-        });
+        await _db.from('list_items').insert({...row, 'id': ?item.id, 'created_by': _db.auth.currentUser?.id});
         return;
       } on PostgrestException catch (e) {
         // Déjà reçu lors d'un envoi précédent (réseau coupé avant la réponse).
@@ -156,18 +149,21 @@ class SupabaseListsRepository implements RemoteListsRepository {
   Future<void> deleteItem(String itemId) => _db.from('list_items').delete().eq('id', itemId);
 
   @override
-  Future<void> setItemStatus(String itemId, ItemStatus status, {DateTime? changedAt}) =>
-      _db.from('list_items').update({
-        'status': status.name,
-        'changed_at': (changedAt ?? DateTime.now()).toUtc().toIso8601String(),
-      }).eq('id', itemId);
+  Future<void> renameList(String listId, String title) =>
+      _db.from('shopping_lists').update({'title': title.trim()}).eq('id', listId);
+
+  @override
+  Future<void> deleteList(String listId) => _db.from('shopping_lists').delete().eq('id', listId);
+
+  @override
+  Future<void> setItemStatus(String itemId, ItemStatus status, {DateTime? changedAt}) => _db
+      .from('list_items')
+      .update({'status': status.name, 'changed_at': (changedAt ?? DateTime.now()).toUtc().toIso8601String()})
+      .eq('id', itemId);
 
   @override
   Future<void> setListStatus(String listId, ListStatus status, {String? shopperId}) =>
-      _db.from('shopping_lists').update({
-        'status': status.name,
-        'shopper_id': ?shopperId,
-      }).eq('id', listId);
+      _db.from('shopping_lists').update({'status': status.name, 'shopper_id': ?shopperId}).eq('id', listId);
 
   @override
   Future<void> recordScan({required String itemId, required String barcode, required String verdict, String? id}) =>
@@ -188,11 +184,10 @@ class SupabaseListsRepository implements RemoteListsRepository {
         .order('updated_at', ascending: false);
     final ids = [for (final l in lists) l['id'] as String];
     if (ids.isEmpty) return const [];
-    final rows = await _db
-        .from('list_items')
-        .select()
-        .inFilter('list_id', ids)
-        .inFilter('status', ['found', 'substituted']);
+    final rows = await _db.from('list_items').select().inFilter('list_id', ids).inFilter('status', [
+      'found',
+      'substituted',
+    ]);
     final items = await _withProducts(rows);
     return items..sort((a, b) => ids.indexOf(a.listId).compareTo(ids.indexOf(b.listId)));
   }
@@ -209,8 +204,9 @@ class SupabaseListsRepository implements RemoteListsRepository {
   @override
   Future<String> uploadPhoto(String householdId, Uint8List bytes) async {
     final path = '$householdId/${DateTime.now().microsecondsSinceEpoch}.jpg';
-    await _db.storage.from(_bucket).uploadBinary(path, bytes,
-        fileOptions: const FileOptions(contentType: 'image/jpeg'));
+    await _db.storage
+        .from(_bucket)
+        .uploadBinary(path, bytes, fileOptions: const FileOptions(contentType: 'image/jpeg'));
     return path;
   }
 

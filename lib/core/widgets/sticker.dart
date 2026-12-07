@@ -12,6 +12,7 @@ class StickerBox extends StatelessWidget {
     this.radius = 20,
     this.shadow = 1,
     this.onTap,
+    this.onLongPress,
   });
 
   final Widget child;
@@ -22,21 +23,23 @@ class StickerBox extends StatelessWidget {
   /// 0 : sans ombre (encart teinté), sinon ombre douce.
   final double shadow;
   final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) {
     final r = BorderRadius.circular(radius);
     final dark = Theme.of(context).brightness == Brightness.dark;
     return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: r,
-        boxShadow: shadow == 0 || dark ? null : AppTheme.cardShadow,
-      ),
+      decoration: BoxDecoration(borderRadius: r, boxShadow: shadow == 0 || dark ? null : AppTheme.cardShadow),
       child: Material(
         color: color ?? Theme.of(context).colorScheme.surface,
         borderRadius: r,
         clipBehavior: Clip.antiAlias,
-        child: InkWell(onTap: onTap, child: Padding(padding: padding, child: child)),
+        child: InkWell(
+          onTap: onTap,
+          onLongPress: onLongPress,
+          child: Padding(padding: padding, child: child),
+        ),
       ),
     );
   }
@@ -51,14 +54,24 @@ class Pill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = Color.lerp(color, Colors.black, .28)!;
+    final fg = Color.lerp(color, Colors.black, .45)!;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
       decoration: BoxDecoration(color: color.withValues(alpha: .13), borderRadius: BorderRadius.circular(99)),
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
-        if (icon != null) ...[Icon(icon, size: 14, color: fg), const SizedBox(width: 4)],
-        Text(label, style: TextStyle(fontFamily: AppTheme.font, fontWeight: FontWeight.w600, fontSize: 12.5, color: fg)),
-      ]),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[Icon(icon, size: 14, color: fg), const SizedBox(width: 4)],
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontFamily: AppTheme.font, fontWeight: FontWeight.w600, fontSize: 12.5, color: fg),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -69,10 +82,6 @@ class BrandLogo extends StatelessWidget {
   final double size;
 
   @override
-  Widget build(BuildContext context) => Image.asset(
-        'assets/brand/logo.png',
-        width: size,
-        height: size,
-        excludeFromSemantics: true,
-      );
+  Widget build(BuildContext context) =>
+      Image.asset('assets/brand/logo.png', width: size, height: size, excludeFromSemantics: true);
 }

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/auth/application/auth_providers.dart';
+import '../../features/auth/presentation/new_password_screen.dart';
 import '../../features/auth/presentation/sign_in_screen.dart';
 import '../../features/households/application/household_providers.dart';
 import '../../features/households/presentation/household_screen.dart';
@@ -26,6 +27,7 @@ abstract final class Routes {
   static const invite = '/invite';
   static const lists = '/lists';
   static const settings = '/settings';
+  static const newPassword = '/new-password';
   static String list(String id) => '/lists/$id';
   static String newItem(String listId) => '/lists/$listId/items/new';
   static String lookup(String listId) => '/lists/$listId/lookup';
@@ -40,12 +42,10 @@ abstract final class Routes {
 enum HouseholdState { loading, none, present }
 
 /// Redirection pure, testée séparément.
-String? appRedirect({
-  required bool signedIn,
-  required HouseholdState household,
-  required String location,
-}) {
+String? appRedirect({required bool signedIn, required HouseholdState household, required String location}) {
   if (!signedIn) return location == Routes.signIn ? null : Routes.signIn;
+  // Retour par le lien « mot de passe oublié » : on choisit d'abord le nouveau.
+  if (location == Routes.newPassword) return null;
   if (location == Routes.signIn) return Routes.lists;
   if (household == HouseholdState.none && location != Routes.household) {
     return Routes.household;
@@ -85,6 +85,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Routes.household, builder: (_, _) => const HouseholdScreen()),
       GoRoute(path: Routes.invite, builder: (_, _) => const InviteScreen()),
       GoRoute(path: Routes.settings, builder: (_, _) => const SettingsScreen()),
+      GoRoute(path: Routes.newPassword, builder: (_, _) => const NewPasswordScreen()),
       GoRoute(
         path: Routes.lists,
         builder: (_, _) => const ListsScreen(),
@@ -114,10 +115,8 @@ final routerProvider = Provider<GoRouter>((ref) {
               ),
               GoRoute(
                 path: 'substitutions/:subId',
-                builder: (_, s) => SubstitutionScreen(
-                  listId: s.pathParameters['listId']!,
-                  substitutionId: s.pathParameters['subId']!,
-                ),
+                builder: (_, s) =>
+                    SubstitutionScreen(listId: s.pathParameters['listId']!, substitutionId: s.pathParameters['subId']!),
               ),
               GoRoute(
                 path: 'voice',
@@ -126,17 +125,13 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: 'lookup',
                 redirect: (_, s) => s.extra is LookupRequest ? null : '/lists/${s.pathParameters['listId']}',
-                builder: (_, s) => ProposalsScreen(
-                  listId: s.pathParameters['listId']!,
-                  request: s.extra! as LookupRequest,
-                ),
+                builder: (_, s) =>
+                    ProposalsScreen(listId: s.pathParameters['listId']!, request: s.extra! as LookupRequest),
               ),
               GoRoute(
                 path: 'items/:itemId',
-                builder: (_, s) => ItemSheetScreen(
-                  listId: s.pathParameters['listId']!,
-                  itemId: s.pathParameters['itemId'],
-                ),
+                builder: (_, s) =>
+                    ItemSheetScreen(listId: s.pathParameters['listId']!, itemId: s.pathParameters['itemId']),
               ),
             ],
           ),

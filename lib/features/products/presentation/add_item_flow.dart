@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,6 +9,8 @@ import '../../../core/theme/app_theme.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../households/application/household_providers.dart';
 import '../../lists/application/lists_providers.dart';
+import '../../favorites/application/favorites_providers.dart';
+import '../../lists/domain/category_guess.dart';
 import '../../lists/domain/item_draft.dart';
 import '../../lists/domain/item_text_parser.dart';
 import '../../lists/domain/models.dart';
@@ -95,19 +98,22 @@ Future<void> _scan(BuildContext context, WidgetRef ref, String listId) async {
   try {
     // Produit déjà connu du foyer : pas besoin d'internet.
     final known = await ref.read(listsRepositoryProvider).productByBarcode(code);
-    final product = known ??
+    final product =
+        known ??
         (ref.read(onlineProvider)
             ? await ref.read(productLookupRepositoryProvider).byBarcode(code)
             : throw const _Offline());
     draft = ItemDraft(label: product.name ?? '', product: product);
   } catch (e) {
-    messenger.showSnackBar(SnackBar(
-      content: Text(switch (e) {
-        _Offline() => t.offlineUnavailable,
-        LookupFailure(kind: LookupFailureKind.notFound) => t.lookupNotFoundBarcode,
-        _ => lookupFailureText(t, e),
-      }),
-    ));
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(switch (e) {
+          _Offline() => t.offlineUnavailable,
+          LookupFailure(kind: LookupFailureKind.notFound) => t.lookupNotFoundBarcode,
+          _ => lookupFailureText(t, e),
+        }),
+      ),
+    );
     draft = const ItemDraft();
   } finally {
     navigator.pop();
@@ -184,11 +190,17 @@ class _AddItemSheet extends ConsumerStatefulWidget {
 
 class _AddItemSheetState extends ConsumerState<_AddItemSheet> {
   final _text = TextEditingController();
+  final _focus = FocusNode();
   bool _busy = false;
+
+  /// Retour visible dans la fenêtre même (la SnackBar resterait cachée derrière).
+  String? _feedback;
+  bool _feedbackError = false;
 
   @override
   void dispose() {
     _text.dispose();
+    _focus.dispose();
     super.dispose();
   }
 
@@ -199,24 +211,52 @@ class _AddItemSheetState extends ConsumerState<_AddItemSheet> {
     final householdId = ref.read(householdIdProvider).value;
     if (parsed.label.isEmpty || householdId == null) return;
     setState(() => _busy = true);
-    final messenger = ScaffoldMessenger.of(context);
     try {
       final categories = await ref.read(categoriesProvider.future);
-      await ref.read(listsRepositoryProvider).saveItem(
+      // Rayon : celui de la dernière fois si l'article est un favori, sinon deviné, sinon « autre ».
+      final key = parsed.label.trim().toLowerCase();
+      final known = ref
+          .read(favoritesProvider)
+          .value
+          ?.where((f) => f.item.label.trim().toLowerCase() == key && f.item.categoryId != null)
+          .firstOrNull
+          ?.item
+          .categoryId;
+      final slug = guessCategorySlug(parsed.label) ?? Category.fallbackSlug;
+      final categoryId =
+          known ??
+          (categories.where((c) => c.slug == slug).firstOrNull ??
+                  categories.where((c) => c.slug == Category.fallbackSlug).firstOrNull)
+              ?.id;
+      await ref
+          .read(listsRepositoryProvider)
+          .saveItem(
             ListItem(
               listId: widget.listId,
               label: parsed.label,
               quantity: parsed.quantity,
               unit: parsed.unit,
-              categoryId: categories.where((c) => c.slug == Category.fallbackSlug).firstOrNull?.id,
+              categoryId: categoryId,
               position: DateTime.now().millisecondsSinceEpoch ~/ 1000,
             ),
             householdId: householdId,
           );
       _text.clear();
-      messenger.showSnackBar(SnackBar(content: Text(t.quickAdded(parsed.label))));
+      HapticFeedback.lightImpact();
+      if (mounted) {
+        setState(() {
+          _feedback = t.quickAdded(parsed.label);
+          _feedbackError = false;
+        });
+        _focus.requestFocus(); // on enchaîne l'article suivant
+      }
     } catch (_) {
-      messenger.showSnackBar(SnackBar(content: Text(t.lookupError)));
+      if (mounted) {
+        setState(() {
+          _feedback = t.saveItemError;
+          _feedbackError = true;
+        });
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -230,59 +270,97 @@ class _AddItemSheetState extends ConsumerState<_AddItemSheet> {
     final hasText = parseItemText(_text.text).label.isNotEmpty;
 
     Widget option(_Choice c, IconData icon, String label, Color color) => ListTile(
-          key: Key('add-${c.name}'),
-          contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-          leading: Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(color: color.withValues(alpha: .13), borderRadius: BorderRadius.circular(12)),
-            child: Icon(icon, color: Color.lerp(color, AppColors.ink, .25)),
-          ),
-          title: Text(label, style: theme.textTheme.titleSmall),
-          onTap: () => choose(c),
-        );
+      key: Key('add-${c.name}'),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+      leading: Container(
+        width: 44,
+        height: 44,
+        decoration: BoxDecoration(color: color.withValues(alpha: .13), borderRadius: BorderRadius.circular(12)),
+        child: Icon(icon, color: Color.lerp(color, AppColors.ink, .25)),
+      ),
+      title: Text(label, style: theme.textTheme.titleSmall),
+      onTap: () => choose(c),
+    );
 
     return Padding(
       padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(context).bottom),
       child: SingleChildScrollView(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-          Text(t.addItemTitle, style: theme.textTheme.titleLarge),
-          const SizedBox(height: 16),
-          TextField(
-            key: const Key('quickAddField'),
-            controller: _text,
-            textInputAction: TextInputAction.done,
-            onChanged: (_) => setState(() {}),
-            onSubmitted: (_) => _quickAdd(),
-            decoration: InputDecoration(labelText: t.quickAddLabel, hintText: t.quickAddHint),
-          ),
-          const SizedBox(height: 10),
-          Row(children: [
-            Expanded(
-              child: FilledButton(
-                key: const Key('quickAddButton'),
-                onPressed: hasText && !_busy ? _quickAdd : null,
-                child: Text(t.quickAddButton),
-              ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(t.addItemTitle, style: theme.textTheme.titleLarge),
+            const SizedBox(height: 16),
+            TextField(
+              key: const Key('quickAddField'),
+              controller: _text,
+              focusNode: _focus,
+              textInputAction: TextInputAction.done,
+              onChanged: (_) => setState(() => _feedback = null),
+              onSubmitted: (_) => _quickAdd(),
+              decoration: InputDecoration(labelText: t.quickAddLabel, hintText: t.quickAddHint),
             ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: OutlinedButton(
-                key: const Key('add-name'),
-                onPressed: hasText && !_busy ? () => choose(_Choice.name) : null,
-                child: Text(t.lookupByName, textAlign: TextAlign.center),
-              ),
+            AnimatedSize(
+              duration: const Duration(milliseconds: 180),
+              child: _feedback == null
+                  ? const SizedBox(width: double.infinity)
+                  : Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Semantics(
+                        liveRegion: true,
+                        child: Row(
+                          key: const Key('quickAddFeedback'),
+                          children: [
+                            Icon(
+                              _feedbackError ? Icons.error_outline : Icons.check_circle_rounded,
+                              size: 20,
+                              color: _feedbackError ? AppColors.error : AppColors.greenDark,
+                            ),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                _feedback!,
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  color: _feedbackError ? AppColors.error : AppColors.greenDark,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
             ),
-          ]),
-          const SizedBox(height: 12),
-          const Divider(),
-          option(_Choice.favorites, Icons.history_rounded, t.addFromFavorites, AppColors.green),
-          option(_Choice.voice, Icons.mic_none, t.addByVoice, AppColors.plum),
-          option(_Choice.scan, Icons.qr_code_scanner, t.addByScan, AppColors.green),
-          option(_Choice.photo, Icons.photo_camera_outlined, t.addByPhoto, AppColors.coral),
-          option(_Choice.link, Icons.link, t.addByLink, AppColors.sky),
-          option(_Choice.form, Icons.edit_note, t.addByForm, AppColors.straw),
-        ]),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  child: FilledButton(
+                    key: const Key('quickAddButton'),
+                    onPressed: hasText && !_busy ? _quickAdd : null,
+                    child: Text(t.quickAddButton),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: OutlinedButton(
+                    key: const Key('add-name'),
+                    onPressed: hasText && !_busy ? () => choose(_Choice.name) : null,
+                    child: Text(t.lookupByName, textAlign: TextAlign.center),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            const Divider(),
+            option(_Choice.favorites, Icons.history_rounded, t.addFromFavorites, AppColors.green),
+            option(_Choice.voice, Icons.mic_none, t.addByVoice, AppColors.plum),
+            option(_Choice.scan, Icons.qr_code_scanner, t.addByScan, AppColors.green),
+            option(_Choice.photo, Icons.photo_camera_outlined, t.addByPhoto, AppColors.coral),
+            option(_Choice.link, Icons.link, t.addByLink, AppColors.sky),
+            option(_Choice.form, Icons.edit_note, t.addByForm, AppColors.straw),
+          ],
+        ),
       ),
     );
   }

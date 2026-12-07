@@ -70,6 +70,14 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
       if (ok != true) return;
     }
     final repo = ref.read(listsRepositoryProvider);
+    // Comme annoncé dans la boîte : les articles pas trouvés comptent « ما تلقاوش »,
+    // sauf ceux dont un remplacement attend encore la réponse.
+    final subs = ref.read(latestSubstitutionsProvider(widget.listId));
+    for (final i in items) {
+      if (i.status == ItemStatus.pending && i.id != null && !(subs[i.id]?.isPending ?? false)) {
+        await repo.setItemStatus(i.id!, ItemStatus.missing);
+      }
+    }
     await repo.setListStatus(widget.listId, ListStatus.done);
     if (mounted) context.pushReplacement(Routes.recap(widget.listId));
   }
@@ -97,8 +105,10 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
                   color: remaining == 0 ? AppColors.greenTint : AppColors.straw.withValues(alpha: .2),
                   borderRadius: BorderRadius.circular(20),
                 ),
-                child: Text(t.shoppingRemaining(remaining),
-                    style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                child: Text(
+                  t.shoppingRemaining(remaining),
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                ),
               ),
             ),
           ),
@@ -113,8 +123,36 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
           }
           final groups = groupByCategory(items, categories);
           return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 180),
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
             children: [
+              if (remaining == 0)
+                // Tout est trouvé : un petit moment de fête et le bouton pour finir.
+                Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: StickerBox(
+                    key: const Key('allDone'),
+                    color: AppColors.greenTint,
+                    shadow: 0,
+                    child: Column(
+                      children: [
+                        const Text('🎉', style: TextStyle(fontSize: 40)),
+                        const SizedBox(height: 4),
+                        Text(
+                          t.shoppingAllDone,
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.titleLarge?.copyWith(color: AppColors.greenDark),
+                        ),
+                        const SizedBox(height: 12),
+                        FilledButton.icon(
+                          key: const Key('finishShoppingBig'),
+                          onPressed: () => _finish(items),
+                          icon: const Icon(Icons.check_circle_rounded),
+                          label: Text(t.shoppingFinish),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               for (final (cat, catItems) in groups) ...[
                 Padding(
                   padding: const EdgeInsets.only(top: 18, bottom: 10),
@@ -134,26 +172,41 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
           );
         },
       ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
-      floatingActionButton: Column(mainAxisSize: MainAxisSize.min, children: [
-        SizedBox(
-          width: 220,
-          height: 64,
-          child: FloatingActionButton.extended(
-            key: const Key('shopScan'),
-            heroTag: 'scan',
-            onPressed: () => runVerificationScan(context, ref, listId: widget.listId),
-            icon: const Icon(Icons.qr_code_scanner, size: 28),
-            label: Text(t.shoppingScan, style: const TextStyle(fontSize: 20)),
+      // Barre fixe en bas, à portée du pouce : scanner, et finir les courses.
+      bottomNavigationBar: Material(
+        color: Theme.of(context).colorScheme.surface,
+        elevation: 8,
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+            child: Row(
+              children: [
+                Expanded(
+                  flex: 3,
+                  child: FilledButton.icon(
+                    key: const Key('shopScan'),
+                    style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(60)),
+                    onPressed: () => runVerificationScan(context, ref, listId: widget.listId),
+                    icon: const Icon(Icons.qr_code_scanner, size: 28),
+                    label: Text(t.shoppingScan, style: const TextStyle(fontSize: 20)),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  flex: 2,
+                  child: OutlinedButton(
+                    key: const Key('finishShopping'),
+                    style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(60)),
+                    onPressed: () => _finish(items),
+                    child: Text(t.shoppingFinishShort, textAlign: TextAlign.center),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
-        const SizedBox(height: 10),
-        TextButton(
-          key: const Key('finishShopping'),
-          onPressed: () => _finish(items),
-          child: Text(t.shoppingFinish),
-        ),
-      ]),
+      ),
     );
   }
 
@@ -172,7 +225,12 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
 }
 
 /// Lance un scan de vérification, sur un article précis ou sur toute la liste (F06).
-Future<void> runVerificationScan(BuildContext context, WidgetRef ref, {required String listId, ListItem? target}) async {
+Future<void> runVerificationScan(
+  BuildContext context,
+  WidgetRef ref, {
+  required String listId,
+  ListItem? target,
+}) async {
   final t = AppLocalizations.of(context);
   final navigator = Navigator.of(context);
   final repo = ref.read(listsRepositoryProvider);
@@ -183,7 +241,8 @@ Future<void> runVerificationScan(BuildContext context, WidgetRef ref, {required 
     final items = ref.read(listItemsProvider(listId)).value ?? const <ListItem>[];
 
     // Réponse immédiate quand le code est celui d'un article de la liste.
-    final local = items.where((i) => i.product.barcode == code).firstOrNull?.product ??
+    final local =
+        items.where((i) => i.product.barcode == code).firstOrNull?.product ??
         await repo.productByBarcode(code).catchError((Object _) => null);
     if (!context.mounted) return;
     ProductDetails? scanned = local;
@@ -193,11 +252,13 @@ Future<void> runVerificationScan(BuildContext context, WidgetRef ref, {required 
         context: context,
         barrierDismissible: false,
         builder: (_) => AlertDialog(
-          content: Row(children: [
-            const CircularProgressIndicator(),
-            const SizedBox(width: 20),
-            Expanded(child: Text(t.verdictLookingUp)),
-          ]),
+          content: Row(
+            children: [
+              const CircularProgressIndicator(),
+              const SizedBox(width: 20),
+              Expanded(child: Text(t.verdictLookingUp)),
+            ],
+          ),
         ),
       );
       scanned = await resolveScannedProduct(code, items, ref.read(productLookupRepositoryProvider));
@@ -214,7 +275,8 @@ Future<void> runVerificationScan(BuildContext context, WidgetRef ref, {required 
     }
     if (!context.mounted) return;
     final target0 = outcome.item;
-    final canPropose = target0 != null &&
+    final canPropose =
+        target0 != null &&
         target0.status == ItemStatus.pending &&
         scanned != null &&
         !(ref.read(latestSubstitutionsProvider(listId))[target0.id]?.isPending ?? false);
@@ -224,7 +286,7 @@ Future<void> runVerificationScan(BuildContext context, WidgetRef ref, {required 
         builder: (_) => VerdictPage(outcome: outcome, canPropose: canPropose),
       ),
     );
-    if (action == VerdictAction.putInBasket && outcome.item?.id != null) {
+    if ((action == VerdictAction.putInBasket || action == VerdictAction.takeAnyway) && outcome.item?.id != null) {
       await repo.setItemStatus(outcome.item!.id!, ItemStatus.found);
     }
     if (action == VerdictAction.propose && canPropose && context.mounted) {
@@ -295,48 +357,104 @@ class _ShopTile extends ConsumerWidget {
     final details = productDetailsLine(item.product);
     final hasPhoto = item.photoPath != null || item.product.imageUrl != null;
 
-    return Opacity(
-      opacity: done ? 0.55 : 1,
-      child: StickerBox(
-        key: Key('shop-${item.id}'),
-        padding: const EdgeInsets.all(12),
-        onTap: onOpen,
-        child: Row(children: [
-          if (hasPhoto) ...[ItemPhoto(item: item), const SizedBox(width: 12)],
+    // Lecteur d'écran : l'article est lu d'un seul coup.
+    final spoken = [
+      item.label,
+      '${formatQuantity(item.quantity)} ${t.unit(item.unit)}',
+      if (details.isNotEmpty) details,
+      if ((item.criteria ?? '').isNotEmpty) item.criteria!,
+      if (found) t.itemInBasket,
+      if (item.status == ItemStatus.missing) t.itemStatusMissing,
+    ].join('، ');
+
+    return StickerBox(
+      key: Key('shop-${item.id}'),
+      padding: const EdgeInsets.all(12),
+      // Déjà traité : fond gris clair, mais le texte reste bien lisible.
+      color: done ? AppColors.field : null,
+      shadow: done ? 0 : 1,
+      onTap: onOpen,
+      child: Row(
+        children: [
           Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(
-                item.label,
-                style: theme.textTheme.titleLarge?.copyWith(
-                  decoration: found ? TextDecoration.lineThrough : null,
-                ),
+            child: Semantics(
+              label: spoken,
+              button: true,
+              excludeSemantics: true,
+              child: Row(
+                children: [
+                  if (hasPhoto) ...[ItemPhoto(item: item), const SizedBox(width: 12)],
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          item.label,
+                          style: theme.textTheme.titleLarge?.copyWith(
+                            decoration: found ? TextDecoration.lineThrough : null,
+                            color: done ? AppColors.muted : null,
+                          ),
+                        ),
+                        if (details.isNotEmpty) Text(details, style: theme.textTheme.bodyMedium),
+                        if ((item.criteria ?? '').isNotEmpty)
+                          Text(
+                            item.criteria!,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodySmall?.copyWith(color: AppColors.muted),
+                          ),
+                        if (found)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 4),
+                            child: Pill(
+                              label: t.itemInBasket,
+                              color: AppColors.green,
+                              icon: Icons.shopping_basket_outlined,
+                            ),
+                          ),
+                        if (item.status == ItemStatus.missing)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 4),
+                            child: Pill(label: t.itemStatusMissing, color: AppColors.coral),
+                          )
+                        else if (substitution != null && substitution!.status != SubstitutionStatus.refused)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 4),
+                            child: SubstitutionPill(substitution: substitution!),
+                          ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  // Quantité et unité en gros (F16).
+                  Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        formatQuantity(item.quantity),
+                        style: TextStyle(
+                          fontFamily: AppTheme.font,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 28,
+                          height: 1.1,
+                          color: AppColors.greenDark,
+                        ),
+                      ),
+                      Text(
+                        t.unit(item.unit),
+                        style: TextStyle(
+                          fontFamily: AppTheme.font,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 17,
+                          color: AppColors.greenDark,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
-              if (details.isNotEmpty) Text(details, style: theme.textTheme.bodyMedium),
-              if ((item.criteria ?? '').isNotEmpty)
-                Text(item.criteria!, maxLines: 2, overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodySmall?.copyWith(color: AppColors.muted)),
-              if (item.status == ItemStatus.missing)
-                Padding(
-                  padding: const EdgeInsets.only(top: 4),
-                  child: Pill(label: t.itemStatusMissing, color: AppColors.coral),
-                )
-              else if (substitution != null && substitution!.status != SubstitutionStatus.refused)
-                Padding(
-                  padding: const EdgeInsets.only(top: 4),
-                  child: SubstitutionPill(substitution: substitution!),
-                ),
-            ]),
+            ),
           ),
-          const SizedBox(width: 8),
-          // Quantité et unité en gros (F16).
-          Column(mainAxisSize: MainAxisSize.min, children: [
-            Text(formatQuantity(item.quantity),
-                style: TextStyle(fontFamily: AppTheme.font, fontWeight: FontWeight.w700, fontSize: 28, height: 1.1,
-                    color: AppColors.greenDark)),
-            Text(t.unit(item.unit),
-                style: TextStyle(fontFamily: AppTheme.font, fontWeight: FontWeight.w600, fontSize: 17,
-                    color: AppColors.greenDark)),
-          ]),
           const SizedBox(width: 10),
           // Gros bouton pour cocher à la main (F07).
           SizedBox(
@@ -355,7 +473,7 @@ class _ShopTile extends ConsumerWidget {
               icon: const Icon(Icons.check_rounded, size: 32),
             ),
           ),
-        ]),
+        ],
       ),
     );
   }
@@ -386,91 +504,104 @@ class ItemDetailSheet extends ConsumerWidget {
     }
 
     Widget info(String label, String value) => Padding(
-          padding: const EdgeInsets.only(top: 10),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(label, style: theme.textTheme.labelMedium?.copyWith(color: AppColors.muted)),
-            Text(value, style: theme.textTheme.bodyLarge),
-          ]),
-        );
+      padding: const EdgeInsets.only(top: 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: theme.textTheme.labelMedium?.copyWith(color: AppColors.muted)),
+          Text(value, style: theme.textTheme.bodyLarge),
+        ],
+      ),
+    );
 
     return SafeArea(
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          if (item.photoPath != null || item.product.imageUrl != null)
-            Center(child: ItemPhoto(item: item, size: 200, radius: 20)),
-          const SizedBox(height: 12),
-          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(child: Text(item.label, style: theme.textTheme.headlineSmall)),
-            Text('${formatQuantity(item.quantity)} ${t.unit(item.unit)}',
-                style: theme.textTheme.headlineSmall?.copyWith(color: AppColors.greenDark)),
-          ]),
-          if (details.isNotEmpty) Text(details, style: theme.textTheme.titleMedium),
-          if ((item.criteria ?? '').isNotEmpty) info(t.itemCriteria, item.criteria!),
-          if (item.maxPrice != null) info(t.itemMaxPrice, formatQuantity(item.maxPrice!)),
-          info(t.itemSubstitution, t.substitution(item.substitutionRule)),
-          if ((item.note ?? '').isNotEmpty) info(t.itemNote, item.note!),
-          const SizedBox(height: 20),
-          if (item.product.barcode != null) ...[
-            OutlinedButton.icon(
-              key: const Key('detailScan'),
-              onPressed: () {
-                Navigator.of(context).pop();
-                onScan();
-              },
-              icon: const Icon(Icons.qr_code_scanner),
-              label: Text(t.itemCheckByScan),
-            ),
-            const SizedBox(height: 10),
-          ],
-          if (sub != null && sub.status != SubstitutionStatus.refused) ...[
-            Row(children: [
-              SubstitutionPill(substitution: sub),
-              const SizedBox(width: 8),
-              Expanded(child: Text(sub.label, style: theme.textTheme.bodyMedium)),
-            ]),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (item.photoPath != null || item.product.imageUrl != null)
+              Center(child: ItemPhoto(item: item, size: 200, radius: 20)),
             const SizedBox(height: 12),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: Text(item.label, style: theme.textTheme.headlineSmall)),
+                Text(
+                  '${formatQuantity(item.quantity)} ${t.unit(item.unit)}',
+                  style: theme.textTheme.headlineSmall?.copyWith(color: AppColors.greenDark),
+                ),
+              ],
+            ),
+            if (details.isNotEmpty) Text(details, style: theme.textTheme.titleMedium),
+            if ((item.criteria ?? '').isNotEmpty) info(t.itemCriteria, item.criteria!),
+            if (item.maxPrice != null) info(t.itemMaxPrice, formatQuantity(item.maxPrice!)),
+            info(t.itemSubstitution, t.substitution(item.substitutionRule)),
+            if ((item.note ?? '').isNotEmpty) info(t.itemNote, item.note!),
+            const SizedBox(height: 20),
+            if (item.product.barcode != null) ...[
+              OutlinedButton.icon(
+                key: const Key('detailScan'),
+                onPressed: () {
+                  Navigator.of(context).pop();
+                  onScan();
+                },
+                icon: const Icon(Icons.qr_code_scanner),
+                label: Text(t.itemCheckByScan),
+              ),
+              const SizedBox(height: 10),
+            ],
+            if (sub != null && sub.status != SubstitutionStatus.refused) ...[
+              Row(
+                children: [
+                  SubstitutionPill(substitution: sub),
+                  const SizedBox(width: 8),
+                  Expanded(child: Text(sub.label, style: theme.textTheme.bodyMedium)),
+                ],
+              ),
+              const SizedBox(height: 12),
+            ],
+            if (item.status == ItemStatus.pending && !waiting) ...[
+              OutlinedButton.icon(
+                key: const Key('detailPropose'),
+                onPressed: () async {
+                  final messengerContext = Navigator.of(context).context;
+                  final proposal = await showDialog<SubstitutionProposal>(
+                    context: context,
+                    builder: (_) => ProposeDialog(item: item),
+                  );
+                  if (proposal != null && messengerContext.mounted) {
+                    if (context.mounted) Navigator.of(context).pop();
+                    if (messengerContext.mounted) await sendProposal(messengerContext, ref, proposal);
+                  }
+                },
+                icon: const Icon(Icons.swap_horiz_rounded),
+                label: Text(t.detailPropose),
+              ),
+              const SizedBox(height: 10),
+            ],
+            if (item.status == ItemStatus.pending) ...[
+              FilledButton.icon(
+                key: const Key('detailFound'),
+                onPressed: () => set(ItemStatus.found),
+                icon: const Icon(Icons.check_rounded),
+                label: Text(t.itemFound),
+              ),
+              const SizedBox(height: 10),
+              OutlinedButton(
+                key: const Key('detailMissing'),
+                style: OutlinedButton.styleFrom(foregroundColor: AppColors.coralDark),
+                onPressed: () => set(ItemStatus.missing),
+                child: Text(t.itemMissing),
+              ),
+            ] else
+              OutlinedButton(
+                key: const Key('detailPending'),
+                onPressed: () => set(ItemStatus.pending),
+                child: Text(t.itemBackToPending),
+              ),
           ],
-          if (item.status == ItemStatus.pending && !waiting) ...[
-            OutlinedButton.icon(
-              key: const Key('detailPropose'),
-              onPressed: () async {
-                final messengerContext = Navigator.of(context).context;
-                final proposal = await showDialog<SubstitutionProposal>(
-                  context: context,
-                  builder: (_) => ProposeDialog(item: item),
-                );
-                if (proposal != null && messengerContext.mounted) {
-                  if (context.mounted) Navigator.of(context).pop();
-                  if (messengerContext.mounted) await sendProposal(messengerContext, ref, proposal);
-                }
-              },
-              icon: const Icon(Icons.swap_horiz_rounded),
-              label: Text(t.detailPropose),
-            ),
-            const SizedBox(height: 10),
-          ],
-          if (item.status == ItemStatus.pending) ...[
-            FilledButton.icon(
-              key: const Key('detailFound'),
-              onPressed: () => set(ItemStatus.found),
-              icon: const Icon(Icons.check_rounded),
-              label: Text(t.itemFound),
-            ),
-            const SizedBox(height: 10),
-            OutlinedButton(
-              key: const Key('detailMissing'),
-              style: OutlinedButton.styleFrom(foregroundColor: AppColors.coral),
-              onPressed: () => set(ItemStatus.missing),
-              child: Text(t.itemMissing),
-            ),
-          ] else
-            OutlinedButton(
-              key: const Key('detailPending'),
-              onPressed: () => set(ItemStatus.pending),
-              child: Text(t.itemBackToPending),
-            ),
-        ]),
+        ),
       ),
     );
   }
@@ -518,39 +649,46 @@ class _ProposeDialogState extends ConsumerState<ProposeDialog> {
     final ready = _label.text.trim().isNotEmpty && !_uploading;
     return AlertDialog(
       title: Text(t.proposeTitle),
-      content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(t.proposeHint(widget.item.label)),
-        const SizedBox(height: 12),
-        TextField(
-          key: const Key('proposeLabel'),
-          controller: _label,
-          autofocus: true,
-          decoration: InputDecoration(labelText: t.proposeLabel),
-          onChanged: (_) => setState(() {}),
-        ),
-        const SizedBox(height: 12),
-        Row(children: [
-          if (_photo != null) ...[SubstitutionPhoto(photo: _photo, size: 56, radius: 10), const SizedBox(width: 10)],
-          TextButton.icon(
-            key: const Key('proposePhoto'),
-            onPressed: _uploading ? null : _takePhoto,
-            icon: _uploading
-                ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                : const Icon(Icons.photo_camera_outlined),
-            label: Text(_photo == null ? t.proposeAddPhoto : t.proposeChangePhoto),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(t.proposeHint(widget.item.label)),
+          const SizedBox(height: 12),
+          TextField(
+            key: const Key('proposeLabel'),
+            controller: _label,
+            autofocus: true,
+            decoration: InputDecoration(labelText: t.proposeLabel),
+            onChanged: (_) => setState(() {}),
           ),
-        ]),
-      ]),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              if (_photo != null) ...[
+                SubstitutionPhoto(photo: _photo, size: 56, radius: 10),
+                const SizedBox(width: 10),
+              ],
+              TextButton.icon(
+                key: const Key('proposePhoto'),
+                onPressed: _uploading ? null : _takePhoto,
+                icon: _uploading
+                    ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                    : const Icon(Icons.photo_camera_outlined),
+                label: Text(_photo == null ? t.proposeAddPhoto : t.proposeChangePhoto),
+              ),
+            ],
+          ),
+        ],
+      ),
       actions: [
         TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(t.cancel)),
         FilledButton(
           key: const Key('proposeSend'),
           onPressed: ready
-              ? () => Navigator.of(context).pop(SubstitutionProposal(
-                    itemId: widget.item.id!,
-                    label: _label.text.trim(),
-                    photo: _photo,
-                  ))
+              ? () =>
+                    Navigator.of(context)
+                        .pop(SubstitutionProposal(itemId: widget.item.id!, label: _label.text.trim(), photo: _photo))
               : null,
           child: Text(t.proposeSend),
         ),

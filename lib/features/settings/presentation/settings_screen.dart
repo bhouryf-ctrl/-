@@ -12,10 +12,9 @@ import '../../households/data/household_repository.dart';
 import '../../lists/application/lists_providers.dart';
 import '../../notifications/application/push_providers.dart';
 import '../../notifications/data/push_service.dart';
-import '../../voice/application/voice_providers.dart';
-import '../../voice/data/voice_repository.dart';
+import '../../shopping/application/shopping_providers.dart';
 
-/// Réglages : compte, foyer, notifications, moteur vocal, export et suppression des données.
+/// Réglages : compte, foyer, notifications, sons, export et suppression des données.
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
 
@@ -28,8 +27,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   AppLocalizations get t => AppLocalizations.of(context);
 
-  void _say(String text) =>
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  void _say(String text) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
 
   Future<void> _guard(Future<void> Function() action) async {
     setState(() => _busy = true);
@@ -50,7 +48,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   Future<void> _editName() async {
     final name = await _askText(
-        title: t.displayNameLabel, initial: ref.read(displayNameProvider).value, fieldKey: 'displayNameField');
+      title: t.displayNameLabel,
+      initial: ref.read(displayNameProvider).value,
+      fieldKey: 'displayNameField',
+    );
     if (name == null) return;
     await _guard(() async {
       await ref.read(accountRepositoryProvider).setDisplayName(name);
@@ -61,7 +62,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   Future<void> _renameHousehold() async {
     final name = await _askText(
-        title: t.householdNameLabel, initial: ref.read(householdNameProvider).value, fieldKey: 'householdNameField');
+      title: t.householdNameLabel,
+      initial: ref.read(householdNameProvider).value,
+      fieldKey: 'householdNameField',
+    );
     final householdId = ref.read(householdIdProvider).value;
     if (name == null || householdId == null) return;
     await _guard(() async {
@@ -102,6 +106,27 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     }
   }
 
+  /// Se déconnecter, après confirmation : on prévient s'il reste des changements pas encore envoyés.
+  Future<void> _signOut() async {
+    final pending = ref.read(syncStateProvider).value?.pending ?? 0;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(t.signOutConfirmTitle),
+        content: Text(pending > 0 ? t.signOutPendingBody(pending) : t.signOutConfirmBody),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(t.cancel)),
+          FilledButton(
+            key: const Key('confirmSignOut'),
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text(t.signOutConfirm),
+          ),
+        ],
+      ),
+    );
+    if (ok == true) await _guard(_leaveDevice);
+  }
+
   Future<void> _delete() async {
     if (!ref.read(onlineProvider)) return _say(t.offlineUnavailable);
     final alone = (ref.read(membersProvider).value?.length ?? 1) <= 1;
@@ -135,7 +160,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(t.cancel)),
             FilledButton(
               key: Key(key),
-              style: FilledButton.styleFrom(backgroundColor: AppColors.coral),
+              style: FilledButton.styleFrom(backgroundColor: AppColors.coralDark),
               onPressed: () => Navigator.of(ctx).pop(true),
               child: Text(action),
             ),
@@ -153,9 +178,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final theme = Theme.of(context);
 
     Widget section(String title) => Padding(
-          padding: const EdgeInsets.fromLTRB(16, 20, 16, 4),
-          child: Text(title, style: theme.textTheme.titleSmall?.copyWith(color: AppColors.greenDark)),
-        );
+      padding: const EdgeInsets.fromLTRB(16, 20, 16, 4),
+      child: Text(title, style: theme.textTheme.titleSmall?.copyWith(color: AppColors.greenDark)),
+    );
 
     return Scaffold(
       appBar: AppBar(title: Text(t.settingsTitle)),
@@ -192,12 +217,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ListTile(
               leading: const Icon(Icons.group_outlined),
               title: Text(t.householdMembers),
-              subtitle: Text([
-                for (final m in members)
-                  m.id == user?.id
-                      ? t.memberYou((m.name ?? '').isEmpty ? t.memberUnnamed : m.name!)
-                      : ((m.name ?? '').isEmpty ? t.memberUnnamed : m.name!),
-              ].join('، ')),
+              subtitle: Text(
+                [
+                  for (final m in members)
+                    m.id == user?.id
+                        ? t.memberYou((m.name ?? '').isEmpty ? t.memberUnnamed : m.name!)
+                        : ((m.name ?? '').isEmpty ? t.memberUnnamed : m.name!),
+                ].join('، '),
+              ),
             ),
             ListTile(
               leading: const Icon(Icons.person_add_alt_1_outlined),
@@ -215,7 +242,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 key: const Key('substitutionDelay'),
                 segments: [
                   for (final m in substitutionDelays)
-                    ButtonSegment(value: m, label: Text(t.delayOption(m), key: Key('delay-$m'))),
+                    ButtonSegment(
+                      value: m,
+                      label: Text(t.delayOption(m), key: Key('delay-$m')),
+                    ),
                 ],
                 selected: {delay},
                 showSelectedIcon: false,
@@ -232,23 +262,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               value: pushAvailable && ref.watch(notificationsEnabledProvider),
               onChanged: pushAvailable ? _setNotifications : null,
             ),
-            ListTile(
-              leading: const Icon(Icons.mic_none),
-              title: Text(t.settingsVoiceEngine),
-              subtitle: Text(t.settingsVoiceEngineHint),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-              child: SegmentedButton<VoiceEngine>(
-                key: const Key('voiceEngine'),
-                segments: [
-                  ButtonSegment(value: VoiceEngine.google, label: Text(t.engineGoogle)),
-                  ButtonSegment(value: VoiceEngine.openai, label: Text(t.engineOpenai)),
-                ],
-                selected: {ref.watch(voiceEngineProvider)},
-                showSelectedIcon: false,
-                onSelectionChanged: (s) => ref.read(voiceEngineProvider.notifier).set(s.first),
-              ),
+            // Le moteur vocal reste un réglage technique : on garde le choix par défaut, sans l'afficher.
+            SwitchListTile(
+              key: const Key('soundsSwitch'),
+              secondary: const Icon(Icons.volume_up_outlined),
+              title: Text(t.soundsSetting),
+              subtitle: Text(t.soundsSettingHint),
+              value: ref.watch(soundsEnabledProvider),
+              onChanged: (on) => ref.read(soundsEnabledProvider.notifier).set(on),
             ),
 
             section(t.dataSection),
@@ -263,12 +284,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               key: const Key('signOut'),
               leading: const Icon(Icons.logout),
               title: Text(t.signOut),
-              onTap: () => _guard(_leaveDevice),
+              onTap: _signOut,
             ),
             ListTile(
               key: const Key('deleteAccount'),
-              leading: const Icon(Icons.delete_forever_outlined, color: AppColors.coral),
-              title: Text(t.deleteAccount, style: const TextStyle(color: AppColors.coral)),
+              leading: const Icon(Icons.delete_forever_outlined, color: AppColors.coralDark),
+              title: Text(t.deleteAccount, style: const TextStyle(color: AppColors.coralDark)),
               subtitle: Text(t.deleteAccountHint),
               onTap: _delete,
             ),

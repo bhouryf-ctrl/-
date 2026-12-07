@@ -192,6 +192,8 @@ void main() {
     // Scan en rayon d'un code inconnu : verdict tout de suite, sans chercher sur internet.
     await tester.tap(find.byKey(const Key('startShopping')));
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('confirmStartShopping')));
+    await tester.pumpAndSettle();
     scans.add('0000000000000');
     await tester.tap(find.byKey(const Key('shopScan')));
     await tester.pump();

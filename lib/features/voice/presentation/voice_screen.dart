@@ -23,10 +23,10 @@ enum _Phase { idle, recording, processing, review, error }
 /// Article détecté, modifiable avant l'ajout.
 class _Editable {
   _Editable(VoiceItem i, this.categoryId)
-      : label = TextEditingController(text: i.label),
-        quantity = TextEditingController(text: formatQuantity(i.quantity)),
-        unit = i.unit,
-        unitGuessed = i.unitGuessed;
+    : label = TextEditingController(text: i.label),
+      quantity = TextEditingController(text: formatQuantity(i.quantity)),
+      unit = i.unit,
+      unitGuessed = i.unitGuessed;
 
   final TextEditingController label;
   final TextEditingController quantity;
@@ -176,6 +176,7 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(voiceEngineProvider); // charge la préférence gardée avant l'enregistrement
     final t = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(t.voiceTitle)),
@@ -187,23 +188,25 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
           ? SafeArea(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-                child: Row(children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      key: const Key('voiceRetry'),
-                      onPressed: _saving ? null : () => setState(() => _phase = _Phase.idle),
-                      child: Text(t.voiceRetry),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        key: const Key('voiceRetry'),
+                        onPressed: _saving ? null : () => setState(() => _phase = _Phase.idle),
+                        child: Text(t.voiceRetry),
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: FilledButton(
-                      key: const Key('voiceAddAll'),
-                      onPressed: _saving ? null : _addAll,
-                      child: Text('${t.voiceAddAll} (${_items.length})'),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: FilledButton(
+                        key: const Key('voiceAddAll'),
+                        onPressed: _saving ? null : _addAll,
+                        child: Text('${t.voiceAddAll} (${_items.length})'),
+                      ),
                     ),
-                  ),
-                ]),
+                  ],
+                ),
               ),
             )
           : null,
@@ -217,66 +220,84 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(32),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text(
-            processing
-                ? t.voiceProcessing
-                : recording
-                    ? t.voiceListening
-                    : t.voiceIntro,
-            style: theme.textTheme.titleLarge,
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 8),
-          if (!recording && !processing)
-            Text(t.voiceExample,
-                style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.muted), textAlign: TextAlign.center),
-          if (recording) Text(t.voiceSeconds(_seconds), key: const Key('voiceTimer'), style: theme.textTheme.titleMedium),
-          const SizedBox(height: 40),
-          SizedBox(
-            width: 132,
-            height: 132,
-            child: processing
-                ? const Padding(padding: EdgeInsets.all(36), child: CircularProgressIndicator(strokeWidth: 5))
-                : Stack(alignment: Alignment.center, children: [
-                    if (recording)
-                      SizedBox.expand(
-                        child: CircularProgressIndicator(
-                          value: _seconds / maxVoiceSeconds,
-                          strokeWidth: 5,
-                          color: AppColors.coral,
-                          backgroundColor: AppColors.line,
-                        ),
-                      ),
-                    Material(
-                      color: recording ? AppColors.coral : AppColors.green,
-                      shape: const CircleBorder(),
-                      elevation: 4,
-                      child: InkWell(
-                        key: const Key('voiceMic'),
-                        customBorder: const CircleBorder(),
-                        onTap: recording ? _stop : _start,
-                        child: SizedBox(
-                          width: 108,
-                          height: 108,
-                          child: Icon(recording ? Icons.stop_rounded : Icons.mic, color: Colors.white, size: 52,
-                              semanticLabel: recording ? t.voiceStop : t.voiceStart),
-                        ),
-                      ),
-                    ),
-                  ]),
-          ),
-          if (_phase == _Phase.error && _message != null) ...[
-            const SizedBox(height: 32),
-            StickerBox(
-              color: AppColors.coral.withValues(alpha: .08),
-              shadow: 0,
-              padding: const EdgeInsets.all(16),
-              child: Text(_message!, key: const Key('voiceMessage'), textAlign: TextAlign.center,
-                  style: theme.textTheme.bodyLarge),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              processing
+                  ? t.voiceProcessing
+                  : recording
+                  ? t.voiceListening
+                  : t.voiceIntro,
+              style: theme.textTheme.titleLarge,
+              textAlign: TextAlign.center,
             ),
+            const SizedBox(height: 8),
+            if (!recording && !processing)
+              Text(
+                t.voiceExample,
+                style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.muted),
+                textAlign: TextAlign.center,
+              ),
+            if (recording)
+              Text(t.voiceSeconds(_seconds), key: const Key('voiceTimer'), style: theme.textTheme.titleMedium),
+            const SizedBox(height: 40),
+            SizedBox(
+              width: 132,
+              height: 132,
+              child: processing
+                  ? const Padding(padding: EdgeInsets.all(36), child: CircularProgressIndicator(strokeWidth: 5))
+                  : Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        if (recording)
+                          SizedBox.expand(
+                            child: CircularProgressIndicator(
+                              value: _seconds / maxVoiceSeconds,
+                              strokeWidth: 5,
+                              color: AppColors.coral,
+                              backgroundColor: AppColors.line,
+                            ),
+                          ),
+                        Material(
+                          color: recording ? AppColors.coral : AppColors.green,
+                          shape: const CircleBorder(),
+                          elevation: 4,
+                          child: InkWell(
+                            key: const Key('voiceMic'),
+                            customBorder: const CircleBorder(),
+                            onTap: recording ? _stop : _start,
+                            child: SizedBox(
+                              width: 108,
+                              height: 108,
+                              child: Icon(
+                                recording ? Icons.stop_rounded : Icons.mic,
+                                color: Colors.white,
+                                size: 52,
+                                semanticLabel: recording ? t.voiceStop : t.voiceStart,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+            ),
+            if (_phase == _Phase.error && _message != null) ...[
+              const SizedBox(height: 32),
+              StickerBox(
+                color: AppColors.coral.withValues(alpha: .08),
+                shadow: 0,
+                padding: const EdgeInsets.all(16),
+                child: Text(
+                  _message!,
+                  key: const Key('voiceMessage'),
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodyLarge,
+                ),
+              ),
+            ],
           ],
-        ]),
+        ),
       ),
     );
   }
@@ -294,17 +315,21 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
             color: AppColors.greenTint,
             shadow: 0,
             padding: const EdgeInsets.all(16),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(t.voiceHeard, style: theme.textTheme.labelMedium?.copyWith(color: AppColors.greenDark)),
-              const SizedBox(height: 4),
-              Text(_result?.transcript ?? '', key: const Key('voiceTranscript'),
-                  style: theme.textTheme.bodyLarge),
-              if (engine != null) ...[
-                const SizedBox(height: 6),
-                Text(t.voiceEngineUsed(engine == VoiceEngine.google ? t.engineGoogle : t.engineOpenai),
-                    style: theme.textTheme.labelSmall?.copyWith(color: AppColors.muted)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(t.voiceHeard, style: theme.textTheme.labelMedium?.copyWith(color: AppColors.greenDark)),
+                const SizedBox(height: 4),
+                Text(_result?.transcript ?? '', key: const Key('voiceTranscript'), style: theme.textTheme.bodyLarge),
+                if (engine != null) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    t.voiceEngineUsed(engine == VoiceEngine.google ? t.engineGoogle : t.engineOpenai),
+                    style: theme.textTheme.labelSmall?.copyWith(color: AppColors.muted),
+                  ),
+                ],
               ],
-            ]),
+            ),
           ),
           const SizedBox(height: 16),
           for (final (index, item) in _items.indexed)
@@ -346,71 +371,78 @@ class _ItemCard extends StatelessWidget {
     const gap = SizedBox(height: 10);
     return StickerBox(
       padding: const EdgeInsets.fromLTRB(14, 6, 14, 14),
-      child: Column(children: [
-        Row(children: [
-          Expanded(
-            child: TextFormField(
-              key: Key('voiceLabel$index'),
-              controller: item.label,
-              style: Theme.of(context).textTheme.titleMedium,
-              decoration: InputDecoration(labelText: t.itemLabel),
-              validator: (v) => (v ?? '').trim().isEmpty ? t.fieldRequired : null,
-            ),
-          ),
-          IconButton(
-            key: Key('voiceRemove$index'),
-            tooltip: t.voiceRemoveItem,
-            onPressed: onRemove,
-            icon: const Icon(Icons.close),
-          ),
-        ]),
-        gap,
-        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Expanded(
-            child: TextFormField(
-              key: Key('voiceQuantity$index'),
-              controller: item.quantity,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
-              decoration: InputDecoration(labelText: t.itemQuantity),
-              validator: (v) {
-                final n = parseDecimal(v);
-                return n == null || n <= 0 ? t.numberInvalid : null;
-              },
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: DropdownButtonFormField<ItemUnit>(
-              key: Key('voiceUnit$index'),
-              initialValue: item.unit,
-              decoration: InputDecoration(
-                labelText: t.itemUnit,
-                helperText: item.unitGuessed ? t.unitToConfirm : null,
-                helperStyle: const TextStyle(color: AppColors.carrot),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: TextFormField(
+                  key: Key('voiceLabel$index'),
+                  controller: item.label,
+                  style: Theme.of(context).textTheme.titleMedium,
+                  decoration: InputDecoration(labelText: t.itemLabel),
+                  validator: (v) => (v ?? '').trim().isEmpty ? t.fieldRequired : null,
+                ),
               ),
-              items: [for (final u in ItemUnit.values) DropdownMenuItem(value: u, child: Text(t.unit(u)))],
-              onChanged: (u) {
-                item.unit = u ?? item.unit;
-                item.unitGuessed = false;
-                onChanged();
-              },
-            ),
+              IconButton(
+                key: Key('voiceRemove$index'),
+                tooltip: t.voiceRemoveItem,
+                onPressed: onRemove,
+                icon: const Icon(Icons.close),
+              ),
+            ],
           ),
-        ]),
-        gap,
-        DropdownButtonFormField<String>(
-          key: Key('voiceCategory$index'),
-          initialValue: categories.any((c) => c.id == item.categoryId) ? item.categoryId : null,
-          decoration: InputDecoration(labelText: t.itemCategory),
-          items: [for (final c in categories) DropdownMenuItem(value: c.id, child: Text(c.nameAr))],
-          onChanged: (id) {
-            item.categoryId = id;
-            onChanged();
-          },
-          validator: (v) => v == null ? t.fieldRequired : null,
-        ),
-      ]),
+          gap,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: TextFormField(
+                  key: Key('voiceQuantity$index'),
+                  controller: item.quantity,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+                  decoration: InputDecoration(labelText: t.itemQuantity),
+                  validator: (v) {
+                    final n = parseDecimal(v);
+                    return n == null || n <= 0 ? t.numberInvalid : null;
+                  },
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: DropdownButtonFormField<ItemUnit>(
+                  key: Key('voiceUnit$index'),
+                  initialValue: item.unit,
+                  decoration: InputDecoration(
+                    labelText: t.itemUnit,
+                    helperText: item.unitGuessed ? t.unitToConfirm : null,
+                    helperStyle: const TextStyle(color: AppColors.carrotText),
+                  ),
+                  items: [for (final u in ItemUnit.values) DropdownMenuItem(value: u, child: Text(t.unit(u)))],
+                  onChanged: (u) {
+                    item.unit = u ?? item.unit;
+                    item.unitGuessed = false;
+                    onChanged();
+                  },
+                ),
+              ),
+            ],
+          ),
+          gap,
+          DropdownButtonFormField<String>(
+            key: Key('voiceCategory$index'),
+            initialValue: categories.any((c) => c.id == item.categoryId) ? item.categoryId : null,
+            decoration: InputDecoration(labelText: t.itemCategory),
+            items: [for (final c in categories) DropdownMenuItem(value: c.id, child: Text(c.nameAr))],
+            onChanged: (id) {
+              item.categoryId = id;
+              onChanged();
+            },
+            validator: (v) => v == null ? t.fieldRequired : null,
+          ),
+        ],
+      ),
     );
   }
 }

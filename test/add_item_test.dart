@@ -51,7 +51,8 @@ void main() {
     await tester.pumpAndSettle();
 
     final item = lists.items.single;
-    expect((item.label, item.quantity, item.unit, item.categoryId), ('طماطم', 5, ItemUnit.piece, 'c-other'));
+    expect((item.label, item.quantity, item.unit, item.categoryId), ('طماطم', 5, ItemUnit.piece, 'c-leg'));
+    // Le rayon est deviné (طماطم → خضرة) au lieu de « حاجات أخرى ».
     expect(find.text(ar.quickAdded('طماطم')), findsOneWidget);
 
     // La feuille reste ouverte pour enchaîner ; « 2 كيلو بطاطا » donne 2 kg.

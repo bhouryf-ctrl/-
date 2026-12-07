@@ -61,8 +61,7 @@ import 'app_localizations_ar.dart';
 /// be consistent with the languages listed in the AppLocalizations.supportedLocales
 /// property.
 abstract class AppLocalizations {
-  AppLocalizations(String locale)
-    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  AppLocalizations(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -70,8 +69,7 @@ abstract class AppLocalizations {
     return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
   }
 
-  static const LocalizationsDelegate<AppLocalizations> delegate =
-      _AppLocalizationsDelegate();
+  static const LocalizationsDelegate<AppLocalizations> delegate = _AppLocalizationsDelegate();
 
   /// A list of this localizations delegate along with the default localizations
   /// delegates.
@@ -82,11 +80,10 @@ abstract class AppLocalizations {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
-      <LocalizationsDelegate<dynamic>>[
-        delegate,
-        ...GlobalMaterialLocalizations.delegates,
-      ];
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
+    delegate,
+    ...GlobalMaterialLocalizations.delegates,
+  ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[Locale('ar')];
@@ -466,7 +463,7 @@ abstract class AppLocalizations {
   /// No description provided for @itemDeleted.
   ///
   /// In ar, this message translates to:
-  /// **'تفسخت {label}'**
+  /// **'{label} تنحّات'**
   String itemDeleted(String label);
 
   /// No description provided for @itemSheetNew.
@@ -538,7 +535,7 @@ abstract class AppLocalizations {
   /// No description provided for @itemQuantity.
   ///
   /// In ar, this message translates to:
-  /// **'الكمية'**
+  /// **'قدّاش'**
   String get itemQuantity;
 
   /// No description provided for @itemUnit.
@@ -574,7 +571,7 @@ abstract class AppLocalizations {
   /// No description provided for @itemMaxPrice.
   ///
   /// In ar, this message translates to:
-  /// **'أقصى سوم (دينار)'**
+  /// **'أكثر سوم (بالدينار)'**
   String get itemMaxPrice;
 
   /// No description provided for @itemSubstitution.
@@ -1246,7 +1243,7 @@ abstract class AppLocalizations {
   /// No description provided for @recapPending.
   ///
   /// In ar, this message translates to:
-  /// **'ما تعلّمتش'**
+  /// **'تستنّى في الجواب'**
   String get recapPending;
 
   /// No description provided for @recapBackToLists.
@@ -1342,7 +1339,7 @@ abstract class AppLocalizations {
   /// No description provided for @substitutionProposed.
   ///
   /// In ar, this message translates to:
-  /// **'البديل المقترح'**
+  /// **'البديل اللي جابو'**
   String get substitutionProposed;
 
   /// No description provided for @substitutionAccept.
@@ -1516,7 +1513,7 @@ abstract class AppLocalizations {
   /// No description provided for @offlinePending.
   ///
   /// In ar, this message translates to:
-  /// **'{count, plural, =1{تبديلة وحدة تستنّى} =2{زوز تبديلات يستنّاو} few{{count} تبديلات يستنّاو} other{{count} تبديلة تستنّى}}'**
+  /// **'{count, plural, =1{حاجة وحدة مازالت ما تبعثتش} =2{زوز حاجات مازالو ما تبعثوش} few{{count} حاجات مازالو ما تبعثوش} other{{count} حاجة مازالو ما تبعثوش}}'**
   String offlinePending(int count);
 
   /// No description provided for @offlineUnavailable.
@@ -1704,10 +1701,267 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'التطبيق'**
   String get appSection;
+
+  /// No description provided for @verdictTakeAnyway.
+  ///
+  /// In ar, this message translates to:
+  /// **'نخوذها هكا'**
+  String get verdictTakeAnyway;
+
+  /// No description provided for @shoppingAllDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'لقيت كل شي، يعطيك الصحة!'**
+  String get shoppingAllDone;
+
+  /// No description provided for @shoppingFinishShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'كمّلت'**
+  String get shoppingFinishShort;
+
+  /// No description provided for @itemInBasket.
+  ///
+  /// In ar, this message translates to:
+  /// **'في القفّة'**
+  String get itemInBasket;
+
+  /// No description provided for @forgotPassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسيت كلمة السر؟'**
+  String get forgotPassword;
+
+  /// No description provided for @forgotPasswordNeedEmail.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب الإيميل متاعك الفوق، ونبعثولك رابط'**
+  String get forgotPasswordNeedEmail;
+
+  /// No description provided for @forgotPasswordSent.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعثنالك إيميل فيه رابط باش تختار كلمة سر جديدة'**
+  String get forgotPasswordSent;
+
+  /// No description provided for @showPassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'ورّي كلمة السر'**
+  String get showPassword;
+
+  /// No description provided for @hidePassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'خبّي كلمة السر'**
+  String get hidePassword;
+
+  /// No description provided for @newPasswordTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة سر جديدة'**
+  String get newPasswordTitle;
+
+  /// No description provided for @newPasswordBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار كلمة سر جديدة للحساب متاعك.'**
+  String get newPasswordBody;
+
+  /// No description provided for @newPasswordSave.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل كلمة السر'**
+  String get newPasswordSave;
+
+  /// No description provided for @newPasswordSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تبدّلت كلمة السر'**
+  String get newPasswordSaved;
+
+  /// No description provided for @startShoppingConfirmTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تبدا القضية توّا؟'**
+  String get startShoppingConfirmTitle;
+
+  /// No description provided for @startShoppingConfirmBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'شريكك باش يوصلو تنبيه إلّي القضية بدات.'**
+  String get startShoppingConfirmBody;
+
+  /// No description provided for @startShoppingConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيه، نبدا'**
+  String get startShoppingConfirm;
+
+  /// No description provided for @listRename.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدّل الإسم'**
+  String get listRename;
+
+  /// No description provided for @listDelete.
+  ///
+  /// In ar, this message translates to:
+  /// **'احذف الليستة'**
+  String get listDelete;
+
+  /// No description provided for @listDeleteConfirmTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحذف «{title}»؟'**
+  String listDeleteConfirmTitle(String title);
+
+  /// No description provided for @listDeleteConfirmBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'الليستة والحوايج اللي فيها يتنحّاو عندكم الزوز.'**
+  String get listDeleteConfirmBody;
+
+  /// No description provided for @listDeleted.
+  ///
+  /// In ar, this message translates to:
+  /// **'الليستة تنحّات'**
+  String get listDeleted;
+
+  /// No description provided for @listMenu.
+  ///
+  /// In ar, this message translates to:
+  /// **'خيارات الليستة'**
+  String get listMenu;
+
+  /// No description provided for @itemDelete.
+  ///
+  /// In ar, this message translates to:
+  /// **'احذف الحاجة'**
+  String get itemDelete;
+
+  /// No description provided for @signOutConfirmTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تخرج من الحساب؟'**
+  String get signOutConfirmTitle;
+
+  /// No description provided for @signOutConfirmBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنجم ترجع وقتلّي تحب بنفس الإيميل.'**
+  String get signOutConfirmBody;
+
+  /// No description provided for @signOutPendingBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{فمّا حاجة وحدة مازالت ما تبعثتش} other{فمّا {count} حوايج مازالو ما تبعثوش}}. كان تخرج توّا يضيعو، استنّى حتى يرجع الإنترنت.'**
+  String signOutPendingBody(int count);
+
+  /// No description provided for @signOutConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيه، نخرج'**
+  String get signOutConfirm;
+
+  /// No description provided for @unsavedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحب تسجّل؟'**
+  String get unsavedTitle;
+
+  /// No description provided for @unsavedBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدّلت حوايج في الفيشة وما سجّلتهمش.'**
+  String get unsavedBody;
+
+  /// No description provided for @unsavedDiscard.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما تسجّلش'**
+  String get unsavedDiscard;
+
+  /// No description provided for @soundsSetting.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصوت والرعشة'**
+  String get soundsSetting;
+
+  /// No description provided for @soundsSettingHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'كي تسكاني حاجة في الحانوت'**
+  String get soundsSettingHint;
+
+  /// No description provided for @welcomeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'داركم واجدة! 🎉'**
+  String get welcomeTitle;
+
+  /// No description provided for @welcomeBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'قلّنا إسمك واستدعي شريكك باش تقضيو مع بعضكم.'**
+  String get welcomeBody;
+
+  /// No description provided for @welcomeNameLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'شنوّة إسمك؟'**
+  String get welcomeNameLabel;
+
+  /// No description provided for @welcomeInvite.
+  ///
+  /// In ar, this message translates to:
+  /// **'استدعي شريكك'**
+  String get welcomeInvite;
+
+  /// No description provided for @welcomeLater.
+  ///
+  /// In ar, this message translates to:
+  /// **'من بعد'**
+  String get welcomeLater;
+
+  /// No description provided for @inviteShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'استدعي'**
+  String get inviteShort;
+
+  /// No description provided for @saveItemError.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما نجمناش نسجّلو الحاجة، عاود جرّب'**
+  String get saveItemError;
+
+  /// No description provided for @createListError.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما نجمناش نعملو الليستة، عاود جرّب'**
+  String get createListError;
+
+  /// No description provided for @quantityLess.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقّص'**
+  String get quantityLess;
+
+  /// No description provided for @quantityMore.
+  ///
+  /// In ar, this message translates to:
+  /// **'زيد'**
+  String get quantityMore;
+
+  /// No description provided for @itemMoreDetails.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل أخرى (الماركة، الحجم، السوم)'**
+  String get itemMoreDetails;
 }
 
-class _AppLocalizationsDelegate
-    extends LocalizationsDelegate<AppLocalizations> {
+class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
   const _AppLocalizationsDelegate();
 
   @override
@@ -1716,8 +1970,7 @@ class _AppLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['ar'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>['ar'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;

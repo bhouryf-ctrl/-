@@ -23,6 +23,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   final _password = TextEditingController();
   bool _signUp = false;
   bool _busy = false;
+  bool _showPassword = false;
   String? _message;
 
   @override
@@ -73,9 +74,21 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
         return null;
       }
       final result = await repo.signUpWithEmail(email, password);
-      return result == SignUpResult.needsEmailConfirmation
-          ? t.checkEmailToConfirm
-          : null;
+      return result == SignUpResult.needsEmailConfirmation ? t.checkEmailToConfirm : null;
+    });
+  }
+
+  /// « نسيت كلمة السر؟ » : envoie le lien à l'adresse saisie.
+  Future<void> _forgotPassword() async {
+    final t = AppLocalizations.of(context);
+    final email = _email.text.trim();
+    if (!_emailPattern.hasMatch(email)) {
+      setState(() => _message = t.forgotPasswordNeedEmail);
+      return;
+    }
+    await _run((repo) async {
+      await repo.sendPasswordReset(email);
+      return t.forgotPasswordSent;
     });
   }
 
@@ -97,17 +110,19 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     const Center(child: BrandLogo(size: 150)),
-                    Text(t.appTitle,
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.displaySmall?.copyWith(color: AppColors.green)),
+                    Text(
+                      t.appTitle,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.displaySmall?.copyWith(color: AppColors.greenDark),
+                    ),
                     const SizedBox(height: 4),
-                    Text(t.signInTitle,
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.titleMedium),
+                    Text(t.signInTitle, textAlign: TextAlign.center, style: theme.textTheme.titleMedium),
                     const SizedBox(height: 4),
-                    Text(t.signInSubtitle,
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.bodyLarge?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+                    Text(
+                      t.signInSubtitle,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodyLarge?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                    ),
                     const SizedBox(height: 32),
                     TextFormField(
                       key: const Key('email'),
@@ -116,24 +131,38 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                       autofillHints: const [AutofillHints.email],
                       textDirection: TextDirection.ltr,
                       decoration: InputDecoration(labelText: t.emailLabel),
-                      validator: (v) => _emailPattern.hasMatch(v?.trim() ?? '')
-                          ? null
-                          : t.emailInvalid,
+                      validator: (v) => _emailPattern.hasMatch(v?.trim() ?? '') ? null : t.emailInvalid,
                     ),
                     const SizedBox(height: 16),
                     TextFormField(
                       key: const Key('password'),
                       controller: _password,
-                      obscureText: true,
+                      obscureText: !_showPassword,
                       textDirection: TextDirection.ltr,
                       autofillHints: const [AutofillHints.password],
-                      decoration: InputDecoration(labelText: t.passwordLabel),
-                      validator: (v) => (v?.length ?? 0) >= minPasswordLength
-                          ? null
-                          : t.passwordTooShort(minPasswordLength),
+                      decoration: InputDecoration(
+                        labelText: t.passwordLabel,
+                        suffixIcon: IconButton(
+                          key: const Key('togglePassword'),
+                          tooltip: _showPassword ? t.hidePassword : t.showPassword,
+                          icon: Icon(_showPassword ? Icons.visibility_off_outlined : Icons.visibility_outlined),
+                          onPressed: () => setState(() => _showPassword = !_showPassword),
+                        ),
+                      ),
+                      validator: (v) =>
+                          (v?.length ?? 0) >= minPasswordLength ? null : t.passwordTooShort(minPasswordLength),
                       onFieldSubmitted: (_) => _submitEmail(),
                     ),
-                    const SizedBox(height: 24),
+                    if (!_signUp)
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: TextButton(
+                          key: const Key('forgotPassword'),
+                          onPressed: _busy ? null : _forgotPassword,
+                          child: Text(t.forgotPassword),
+                        ),
+                      ),
+                    const SizedBox(height: 12),
                     FilledButton(
                       key: const Key('submit'),
                       onPressed: _busy ? null : _submitEmail,
@@ -143,9 +172,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                       onPressed: _busy
                           ? null
                           : () => setState(() {
-                                _signUp = !_signUp;
-                                _message = null;
-                              }),
+                              _signUp = !_signUp;
+                              _message = null;
+                            }),
                       child: Text(_signUp ? t.switchToSignIn : t.switchToSignUp),
                     ),
                     if (_message != null) ...[
@@ -154,29 +183,30 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                         color: AppColors.greenTint,
                         shadow: 0,
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                        child: Text(_message!,
-                            key: const Key('authMessage'),
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
+                        child: Text(
+                          _message!,
+                          key: const Key('authMessage'),
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                        ),
                       ),
                     ],
                     const SizedBox(height: 16),
-                    Row(children: [
-                      const Expanded(child: Divider()),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        child: Text(t.orDivider),
-                      ),
-                      const Expanded(child: Divider()),
-                    ]),
+                    Row(
+                      children: [
+                        const Expanded(child: Divider()),
+                        Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: Text(t.orDivider)),
+                        const Expanded(child: Divider()),
+                      ],
+                    ),
                     const SizedBox(height: 16),
                     OutlinedButton.icon(
                       onPressed: _busy
                           ? null
                           : () => _run((r) async {
-                                await r.signInWithApple();
-                                return null;
-                              }),
+                              await r.signInWithApple();
+                              return null;
+                            }),
                       icon: const Icon(Icons.apple),
                       label: Text(t.continueWithApple),
                     ),
@@ -185,9 +215,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                       onPressed: _busy
                           ? null
                           : () => _run((r) async {
-                                await r.signInWithGoogle();
-                                return null;
-                              }),
+                              await r.signInWithGoogle();
+                              return null;
+                            }),
                       icon: const Icon(Icons.g_mobiledata),
                       label: Text(t.continueWithGoogle),
                     ),

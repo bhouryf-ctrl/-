@@ -113,6 +113,10 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('createHousehold')));
       await tester.pumpAndSettle();
+      // Accueil : prénom et invitation, « من بعد » pour passer.
+      expect(find.text(ar.welcomeTitle), findsOneWidget);
+      await tester.tap(find.byKey(const Key('welcomeLater')));
+      await tester.pumpAndSettle();
       expect(find.text(ar.listsTitle), findsOneWidget);
     });
 
@@ -120,11 +124,15 @@ void main() {
       await tester.pumpWidget(appWith(auth: FakeAuthRepository(user: signedIn)));
       await tester.pumpAndSettle();
       await tester.enterText(find.byKey(const Key('inviteCode')), 'ZZZZ9999');
+      await tester.ensureVisible(find.byKey(const Key('joinButton')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('joinButton')));
       await tester.pumpAndSettle();
       expect(find.text(ar.inviteNotFound), findsOneWidget);
 
       await tester.enterText(find.byKey(const Key('inviteCode')), 'abcd-2345');
+      await tester.ensureVisible(find.byKey(const Key('joinButton')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('joinButton')));
       await tester.pumpAndSettle();
       expect(find.text(ar.listsTitle), findsOneWidget);
@@ -190,7 +198,11 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('خضرة').last);
       await tester.pumpAndSettle();
-      await tester.enterText(find.widgetWithText(TextFormField, ar.itemBrand), 'Bio');
+      // Marque et format sont rangés sous « تفاصيل أخرى ».
+      await tester.ensureVisible(find.text(ar.itemMoreDetails));
+      await tester.tap(find.text(ar.itemMoreDetails));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('itemBrand')), 'Bio');
       await tester.tap(find.byKey(const Key('saveItem')));
       await tester.pumpAndSettle();
 
@@ -230,6 +242,9 @@ void main() {
     await tester.ensureVisible(find.byKey(const Key('signOut')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('signOut')));
+    await tester.pumpAndSettle();
+    expect(find.text(ar.signOutConfirmTitle), findsOneWidget);
+    await tester.tap(find.byKey(const Key('confirmSignOut')));
     await tester.pumpAndSettle();
     expect(find.text(ar.signInTitle), findsOneWidget);
   });
