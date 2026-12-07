@@ -1,0 +1,39 @@
+{
+  "@@locale": "ar",
+  "@@context": "Textes de l'interface en dialecte tunisien (derja), alphabet arabe. À relire par le porteur de projet.",
+
+  "appTitle": "القضية",
+  "@appTitle": {"description": "Nom de l'application"},
+
+  "signInTitle": "مرحبا بيك في القضية",
+  "signInSubtitle": "القضية متاعكم مع بعضكم، من غير تعب",
+  "emailLabel": "الإيميل",
+  "passwordLabel": "كلمة السر",
+  "signInButton": "أدخل",
+  "signUpButton": "اعمل حساب جديد",
+  "switchToSignUp": "ما عندكش حساب؟ اعمل واحد",
+  "switchToSignIn": "عندك حساب؟ أدخل",
+  "orDivider": "ولّا",
+  "continueWithApple": "كمّل بـ Apple",
+  "continueWithGoogle": "كمّل بـ Google",
+
+  "emailInvalid": "الإيميل هذا موش صحيح",
+  "passwordTooShort": "كلمة السر لازم فيها {min} حروف على الأقل",
+  "@passwordTooShort": {"placeholders": {"min": {"type": "int"}}},
+  "authInvalidCredentials": "الإيميل ولّا كلمة السر موش صحاح، عاود ثبّت",
+  "authErrorGeneric": "صارت مشكلة صغيرة، عاود جرّب",
+  "checkEmailToConfirm": "بعثنالك إيميل، أكّد منّو حسابك وارجع أدخل",
+  "backendNotConfigured": "التطبيق مازال موش مربوط بالسرفور",
+
+  "householdTitle": "الدار",
+  "householdPlaceholder": "هنا تعمل داركم ولّا تدخل لدار عندك فيها دعوة، بالرابط ولّا بالـ QR",
+
+  "listsTitle": "الليستات متاعي",
+  "listsEmpty": "ما عندك حتى ليستة توّا",
+  "newList": "ليستة جديدة",
+  "comingSoon": "جاية قريب",
+
+  "settingsTitle": "الإعدادات",
+  "accountSection": "الحساب",
+  "signOut": "أخرج من الحساب"
+}
