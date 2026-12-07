@@ -45,6 +45,8 @@ def with_extra(extra, square=False):
     # Les étincelles du coin haut droit laissent la place à la coche.
     body = body.replace('<path d="M868 148 Q868 180 900 180 Q868 180 868 212 Q868 180 836 180 Q868 180 868 148 Z" fill="#27C27A"/>', "")
     body = body.replace('<path d="M868 148 Q868 180 900 180 Q868 180 868 212 Q868 180 836 180 Q868 180 868 148 Z" fill="#FFE14D"/>', "")
+    # Le nom « القضية » en noir (demande du porteur de projet).
+    body = body.replace('fill="#fff">القضية</text>', f'fill="{INK}">القضية</text>')
     return body + extra
 
 
@@ -54,3 +56,26 @@ if __name__ == "__main__":
     for name, extra in {"a": badge(790, 520), "b": ticket(744, 250)}.items():
         open(f"logo_check_{name}.svg", "w").write(svg(STYLE + with_extra(extra)))
         open(f"logo_check_{name}_square.svg", "w").write(svg(STYLE + with_extra(extra, square=True)))
+
+
+def icon_body(transparent=False):
+    """Icône du téléphone : logo A sans le nom (illisible en petit), sans étincelles."""
+    body = with_extra(badge(790, 520), square=True)
+    import re
+    body = re.sub(r'<text [^>]*>[^<]*</text>', '', body)
+    body = re.sub(r'<path d="M(170 174|880 734)[^"]*" fill="#[0-9A-F]+"/>', '', body)
+    if transparent:
+        body = body.replace('<rect width="1024" height="1024" fill="#FFFFFF"/>', '')
+    return body
+
+
+def write_icons():
+    open("icon_a.svg", "w").write(svg(STYLE + icon_body()))
+    # Avant-plan de l'icône adaptative Android : dans la zone sûre (66 % du centre).
+    fg = icon_body(transparent=True)
+    open("icon_a_foreground.svg", "w").write(
+        svg(f'<g transform="translate(512 512) scale(0.62) translate(-512 -540)">{fg}</g>'))
+
+
+if __name__ == "__main__":
+    write_icons()

@@ -1,0 +1,7 @@
+# Copier en android/key.properties (ignoré par git) et remplir.
+# Créer la clé une seule fois :
+#   keytool -genkey -v -keystore ~/alqadhiya-upload.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+storePassword=A_REMPLIR
+keyPassword=A_REMPLIR
+keyAlias=upload
+storeFile=/chemin/vers/alqadhiya-upload.jks

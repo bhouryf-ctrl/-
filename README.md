@@ -3,7 +3,7 @@
 Application de courses partagées pour les couples — Flutter (iOS et Android), Supabase en région UE.
 La spécification complète est dans [`SPEC.md`](SPEC.md).
 
-## État : phases 1 à 7
+## État : phases 1 à 8
 
 - Projet Flutter, bundle `tn.alqadhiya.app`, nom affiché « القضية ».
 - Interface en tunisien (derja), alphabet arabe, de droite à gauche, police Readex Pro embarquée.
@@ -33,7 +33,12 @@ La spécification complète est dans [`SPEC.md`](SPEC.md).
   modification gagne, un article trouvé n'est jamais « décoché » par un envoi en retard). Scan sans
   réseau sur les produits déjà connus. Favoris « اللي نشريو ديما » (F12). Réglages : prénom, foyer,
   membres, export JSON et suppression du compte (Edge Function `account`).
-- Logo : koffa « Sticker pop », nom en Rakkas, fond blanc (`design/logo/`, `assets/brand/`).
+- Logo : koffa « Sticker pop » avec pastille verte cochée, nom « القضية » en noir (Rakkas), fond blanc
+  (`design/logo/`, `assets/brand/`).
+- Phase 8 : icône du téléphone (koffa et coche, sans le nom ; icône adaptative Android), écran de
+  démarrage blanc avec le logo complet, signature Android par `android/key.properties`, fiches des
+  stores, déclarations de données, captures et politique de confidentialité : tout est dans
+  [`store/`](store/README.md).
 
 ## Lancer sur ton téléphone
 
