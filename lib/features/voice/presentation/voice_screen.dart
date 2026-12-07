@@ -415,6 +415,7 @@ class _ItemCard extends StatelessWidget {
               Expanded(
                 child: DropdownButtonFormField<ItemUnit>(
                   key: Key('voiceUnit$index'),
+                  isExpanded: true, // « pièce(s) », « paquet(s) » : plus longs en français qu'en tunisien
                   initialValue: item.unit,
                   decoration: InputDecoration(
                     labelText: t.itemUnit,
@@ -434,6 +435,7 @@ class _ItemCard extends StatelessWidget {
           gap,
           DropdownButtonFormField<String>(
             key: Key('voiceCategory$index'),
+            isExpanded: true,
             initialValue: categories.any((c) => c.id == item.categoryId) ? item.categoryId : null,
             decoration: InputDecoration(labelText: t.itemCategory),
             items: [for (final c in categories) DropdownMenuItem(value: c.id, child: Text(t.categoryName(c)))],
