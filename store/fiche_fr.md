@@ -6,7 +6,7 @@ L'interface de l'application est en derja : la description le dit clairement pou
 ## Nom de l'application (App Store 30 / Google Play 30)
 
 <!-- name -->
-Al-Qadhiya – courses à deux
+Al-Qadya – courses à deux
 <!-- /name -->
 
 ## Sous-titre (App Store, 30)
@@ -36,7 +36,7 @@ courses,liste,couple,partagée,scan,code-barres,supermarché,Tunisie,derja,panie
 ## Description (App Store 4000 / Google Play 4000)
 
 <!-- description -->
-Al-Qadhiya (القضية, « les courses » en tunisien) aide les couples à faire les courses ensemble, sans coups de fil ni erreurs de produit.
+Al-Qadya (القضية, « les courses » en tunisien) aide les couples à faire les courses ensemble, sans coups de fil ni erreurs de produit.
 
 Celui qui a besoin de quelque chose l'ajoute à la liste : en l'écrivant, en le dictant, en scannant le code-barres, en collant un lien ou en prenant une photo. Celui qui fait les courses trouve tout ce qu'il faut : photo, marque, format et quantité.
 
@@ -61,7 +61,7 @@ Toujours synchronisés
 • Fonctionne sans réseau : liste, fiches et scan restent disponibles, et tout se synchronise au retour du réseau.
 • Les articles achetés souvent se réajoutent en un geste.
 
-Al-Qadhiya ne surveille pas celui qui fait les courses : elle aide le couple à se comprendre.
+Al-Qadya ne surveille pas celui qui fait les courses : elle aide le couple à se comprendre.
 
 L'interface est en tunisien (derja), en alphabet arabe.
 
@@ -71,5 +71,5 @@ Vos données sont hébergées dans l'Union européenne. Vous pouvez les exporter
 ## Notes de version (première version)
 
 <!-- whatsnew -->
-Première version d'Al-Qadhiya. Dites-nous ce que vous en pensez !
+Première version d'Al-Qadya. Dites-nous ce que vous en pensez !
 <!-- /whatsnew -->

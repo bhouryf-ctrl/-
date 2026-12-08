@@ -1,4 +1,4 @@
-# Al-Qadhiya (القضية)
+# Al-Qadya (القضية)
 
 Application de courses partagées pour les couples — Flutter (iOS et Android), Supabase en région UE.
 La spécification complète est dans [`SPEC.md`](SPEC.md).

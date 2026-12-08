@@ -1,6 +1,6 @@
 # Publication sur l'App Store et Google Play
 
-Tout ce qu'il faut pour publier Al-Qadhiya. La politique de confidentialité est complète ; il reste à la mettre en ligne.
+Tout ce qu'il faut pour publier Al-Qadya. La politique de confidentialité est complète ; il reste à la mettre en ligne.
 
 | Fichier | Contenu |
 | --- | --- |

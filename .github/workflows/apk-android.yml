@@ -92,7 +92,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: apk-langues
-          name: Al-Qadhiya — version FR/EN (APK de test)
+          name: Al-Qadya — version FR/EN (APK de test)
           prerelease: true
           target_commitish: ${{ github.sha }}
           body: |
