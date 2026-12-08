@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/google_logo.dart';
 import '../../../core/widgets/sticker.dart';
 import '../../../core/config/env.dart';
 import '../../../l10n/gen/app_localizations.dart';
@@ -222,7 +223,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                               await r.signInWithGoogle();
                               return null;
                             }),
-                      icon: const Icon(Icons.g_mobiledata),
+                      icon: const GoogleLogo(),
                       label: Text(t.continueWithGoogle),
                     ),
                   ],

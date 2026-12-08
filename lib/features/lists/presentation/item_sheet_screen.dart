@@ -377,7 +377,9 @@ class _ItemSheetScreenState extends ConsumerState<ItemSheetScreen> {
                 isExpanded: true,
                 initialValue: _categoryId,
                 decoration: InputDecoration(labelText: t.itemCategory),
-                items: [for (final c in categories.value!) DropdownMenuItem(value: c.id, child: Text(c.nameAr))],
+                items: [
+                  for (final c in categories.value!) DropdownMenuItem(value: c.id, child: Text(t.categoryName(c))),
+                ],
                 onChanged: (id) => setState(() => _categoryId = id),
                 validator: (v) => v == null ? t.fieldRequired : null,
               ),

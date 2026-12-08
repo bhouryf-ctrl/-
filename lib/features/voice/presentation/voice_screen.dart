@@ -434,7 +434,7 @@ class _ItemCard extends StatelessWidget {
             key: Key('voiceCategory$index'),
             initialValue: categories.any((c) => c.id == item.categoryId) ? item.categoryId : null,
             decoration: InputDecoration(labelText: t.itemCategory),
-            items: [for (final c in categories) DropdownMenuItem(value: c.id, child: Text(c.nameAr))],
+            items: [for (final c in categories) DropdownMenuItem(value: c.id, child: Text(t.categoryName(c)))],
             onChanged: (id) {
               item.categoryId = id;
               onChanged();

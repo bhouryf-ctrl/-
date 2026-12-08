@@ -82,15 +82,23 @@ class ListScreen extends ConsumerWidget {
         actions: [
           Padding(
             padding: const EdgeInsetsDirectional.only(end: 8),
-            child: TextButton.icon(
-              key: const Key('startShopping'),
-              onPressed: openShopping,
-              icon: Icon(status == ListStatus.done ? Icons.receipt_long_outlined : Icons.shopping_basket_outlined),
-              label: Text(switch (status) {
-                ListStatus.shopping => t.shoppingOpen,
-                ListStatus.done => t.shoppingRecap,
-                _ => t.shoppingStart,
-              }),
+            // Largeur bornée : en français ou en anglais, le libellé passe sur deux lignes plutôt que de déborder.
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .45),
+              child: TextButton.icon(
+                key: const Key('startShopping'),
+                onPressed: openShopping,
+                icon: Icon(status == ListStatus.done ? Icons.receipt_long_outlined : Icons.shopping_basket_outlined),
+                label: Text(
+                  switch (status) {
+                    ListStatus.shopping => t.shoppingOpen,
+                    ListStatus.done => t.shoppingRecap,
+                    _ => t.shoppingStart,
+                  },
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
             ),
           ),
         ],
@@ -113,7 +121,7 @@ class ListScreen extends ConsumerWidget {
                   padding: const EdgeInsets.only(top: 18, bottom: 10),
                   child: Row(
                     children: [
-                      Pill(label: cat?.nameAr ?? t.uncategorized, color: colorOf(cat)),
+                      Pill(label: cat == null ? t.uncategorized : t.categoryName(cat), color: colorOf(cat)),
                       const SizedBox(width: 8),
                       Text('${catItems.length}', style: Theme.of(context).textTheme.labelMedium),
                     ],

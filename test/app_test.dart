@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:alqadhiya/app.dart';
+import 'package:alqadhiya/core/l10n/app_language.dart';
 import 'package:alqadhiya/features/account/application/account_providers.dart';
 import 'package:alqadhiya/features/lists/data/offline_lists_repository.dart';
 import 'package:alqadhiya/features/auth/application/auth_providers.dart';
@@ -38,30 +39,32 @@ Widget appWith({
   FakeAccountRepository? account,
   FakeExportSharer? sharer,
   Stream<SyncState>? sync,
-}) =>
-    ProviderScope(
-      overrides: [
-        authRepositoryProvider.overrideWithValue(auth),
-        householdRepositoryProvider.overrideWithValue(households ?? FakeHouseholdRepository()),
-        listsRepositoryProvider.overrideWithValue(lists ?? FakeListsRepository()),
-        incomingLinksProvider.overrideWithValue(links ?? const Stream.empty()),
-        productLookupRepositoryProvider.overrideWithValue(lookup ?? FakeProductLookupRepository()),
-        voiceRepositoryProvider.overrideWithValue(voice ?? FakeVoiceRepository()),
-        voiceRecorderProvider.overrideWithValue(recorder ?? FakeVoiceRecorder()),
-        // Chaque scan « lit » le code suivant de la liste ; null quand elle est vide (scan annulé).
-        barcodeScannerProvider.overrideWithValue((_) async => (scans?.isEmpty ?? true) ? null : scans!.removeAt(0)),
-        verdictFeedbackProvider.overrideWithValue(feedback ?? FakeVerdictFeedback()),
-        screenAwakeProvider.overrideWithValue(awake ?? FakeScreenAwake()),
-        substitutionsRepositoryProvider
-            .overrideWithValue(substitutions ?? FakeSubstitutionsRepository(lists ?? FakeListsRepository())),
-        if (push != null) pushServiceProvider.overrideWithValue(push),
-        pushTokenStoreProvider.overrideWithValue(tokens ?? FakePushTokenStore()),
-        accountRepositoryProvider.overrideWithValue(account ?? FakeAccountRepository()),
-        exportSharerProvider.overrideWithValue(sharer ?? FakeExportSharer()),
-        if (sync != null) syncStateProvider.overrideWith((_) => sync),
-      ],
-      child: const AlQadhiyaApp(),
-    );
+  AppLanguage language = AppLanguage.tunisian,
+}) => ProviderScope(
+  overrides: [
+    authRepositoryProvider.overrideWithValue(auth),
+    householdRepositoryProvider.overrideWithValue(households ?? FakeHouseholdRepository()),
+    listsRepositoryProvider.overrideWithValue(lists ?? FakeListsRepository()),
+    incomingLinksProvider.overrideWithValue(links ?? const Stream.empty()),
+    productLookupRepositoryProvider.overrideWithValue(lookup ?? FakeProductLookupRepository()),
+    voiceRepositoryProvider.overrideWithValue(voice ?? FakeVoiceRepository()),
+    voiceRecorderProvider.overrideWithValue(recorder ?? FakeVoiceRecorder()),
+    // Chaque scan « lit » le code suivant de la liste ; null quand elle est vide (scan annulé).
+    barcodeScannerProvider.overrideWithValue((_) async => (scans?.isEmpty ?? true) ? null : scans!.removeAt(0)),
+    verdictFeedbackProvider.overrideWithValue(feedback ?? FakeVerdictFeedback()),
+    screenAwakeProvider.overrideWithValue(awake ?? FakeScreenAwake()),
+    substitutionsRepositoryProvider.overrideWithValue(
+      substitutions ?? FakeSubstitutionsRepository(lists ?? FakeListsRepository()),
+    ),
+    if (push != null) pushServiceProvider.overrideWithValue(push),
+    pushTokenStoreProvider.overrideWithValue(tokens ?? FakePushTokenStore()),
+    accountRepositoryProvider.overrideWithValue(account ?? FakeAccountRepository()),
+    exportSharerProvider.overrideWithValue(sharer ?? FakeExportSharer()),
+    if (sync != null) syncStateProvider.overrideWith((_) => sync),
+    appLanguageProvider.overrideWith(() => AppLanguageChoice(initial: language, persist: false)),
+  ],
+  child: const AlQadhiyaApp(),
+);
 
 const signedIn = AppUser(id: 'u1', email: 'a@b.tn');
 
@@ -140,20 +143,28 @@ void main() {
 
     testWidgets('un lien d’invitation pré-remplit le code', (tester) async {
       final links = StreamController<Uri>();
-      await tester.pumpWidget(appWith(auth: FakeAuthRepository(user: signedIn), links: links.stream));
+      await tester.pumpWidget(
+        appWith(
+          auth: FakeAuthRepository(user: signedIn),
+          links: links.stream,
+        ),
+      );
       await tester.pumpAndSettle();
       links.add(Uri.parse('tn.alqadhiya.app://join?code=abcd2345'));
       await tester.pumpAndSettle();
       final field = tester.widget<EditableText>(
-          find.descendant(of: find.byKey(const Key('inviteCode')), matching: find.byType(EditableText)));
+        find.descendant(of: find.byKey(const Key('inviteCode')), matching: find.byType(EditableText)),
+      );
       expect(field.controller.text, 'ABCD2345');
     });
 
     testWidgets('l’écran d’invitation affiche le code', (tester) async {
-      await tester.pumpWidget(appWith(
-        auth: FakeAuthRepository(user: signedIn),
-        households: FakeHouseholdRepository(householdId: 'h1'),
-      ));
+      await tester.pumpWidget(
+        appWith(
+          auth: FakeAuthRepository(user: signedIn),
+          households: FakeHouseholdRepository(householdId: 'h1'),
+        ),
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip(ar.inviteAction));
       await tester.pumpAndSettle();
@@ -167,11 +178,13 @@ void main() {
       tester.view.devicePixelRatio = 2.5;
       addTearDown(tester.view.reset);
       final lists = FakeListsRepository();
-      await tester.pumpWidget(appWith(
-        auth: FakeAuthRepository(user: signedIn),
-        households: FakeHouseholdRepository(householdId: 'h1'),
-        lists: lists,
-      ));
+      await tester.pumpWidget(
+        appWith(
+          auth: FakeAuthRepository(user: signedIn),
+          households: FakeHouseholdRepository(householdId: 'h1'),
+          lists: lists,
+        ),
+      );
       await tester.pumpAndSettle();
       expect(find.text(ar.listsEmpty), findsOneWidget);
 
@@ -231,10 +244,12 @@ void main() {
   });
 
   testWidgets('déconnexion depuis les réglages', (tester) async {
-    await tester.pumpWidget(appWith(
-      auth: FakeAuthRepository(user: signedIn),
-      households: FakeHouseholdRepository(householdId: 'h1'),
-    ));
+    await tester.pumpWidget(
+      appWith(
+        auth: FakeAuthRepository(user: signedIn),
+        households: FakeHouseholdRepository(householdId: 'h1'),
+      ),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip(ar.settingsTitle));
     await tester.pumpAndSettle();

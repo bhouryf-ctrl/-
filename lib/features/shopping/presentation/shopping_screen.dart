@@ -156,7 +156,10 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
               for (final (cat, catItems) in groups) ...[
                 Padding(
                   padding: const EdgeInsets.only(top: 18, bottom: 10),
-                  child: Text(cat?.nameAr ?? t.uncategorized, style: Theme.of(context).textTheme.titleLarge),
+                  child: Text(
+                    cat == null ? t.uncategorized : t.categoryName(cat),
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
                 ),
                 // Les articles à chercher d'abord, ceux déjà traités en bas.
                 for (final item in [
@@ -365,7 +368,7 @@ class _ShopTile extends ConsumerWidget {
       if ((item.criteria ?? '').isNotEmpty) item.criteria!,
       if (found) t.itemInBasket,
       if (item.status == ItemStatus.missing) t.itemStatusMissing,
-    ].join('، ');
+    ].join(t.listSeparator);
 
     return StickerBox(
       key: Key('shop-${item.id}'),

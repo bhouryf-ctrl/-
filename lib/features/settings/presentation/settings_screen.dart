@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/app_language.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../l10n/gen/app_localizations.dart';
@@ -72,6 +73,33 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       await ref.read(accountRepositoryProvider).renameHousehold(householdId, name);
       ref.invalidate(householdNameProvider);
     });
+  }
+
+  String _languageName(AppLanguage? language) => switch (language) {
+    null => t.languageSystem,
+    AppLanguage.tunisian => t.languageTunisian,
+    AppLanguage.french => t.languageFrench,
+    AppLanguage.english => t.languageEnglish,
+  };
+
+  Future<void> _chooseLanguage() async {
+    final current = ref.read(appLanguageProvider);
+    final picked = await showDialog<(AppLanguage?,)>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: Text(t.languageSetting),
+        children: [
+          for (final option in <AppLanguage?>[null, ...AppLanguage.values])
+            ListTile(
+              key: Key('language_${option?.name ?? 'system'}'),
+              title: Text(_languageName(option)),
+              trailing: option == current ? const Icon(Icons.check_rounded) : null,
+              onTap: () => Navigator.of(context).pop((option,)),
+            ),
+        ],
+      ),
+    );
+    if (picked != null) await ref.read(appLanguageProvider.notifier).set(picked.$1);
   }
 
   Future<void> _setNotifications(bool on) async {
@@ -223,7 +251,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     m.id == user?.id
                         ? t.memberYou((m.name ?? '').isEmpty ? t.memberUnnamed : m.name!)
                         : ((m.name ?? '').isEmpty ? t.memberUnnamed : m.name!),
-                ].join('، '),
+                ].join(t.listSeparator),
               ),
             ),
             ListTile(
@@ -254,6 +282,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
 
             section(t.appSection),
+            ListTile(
+              key: const Key('languageSetting'),
+              leading: const Icon(Icons.translate_rounded),
+              title: Text(t.languageSetting),
+              subtitle: Text(_languageName(ref.watch(appLanguageProvider))),
+              onTap: _chooseLanguage,
+            ),
             SwitchListTile(
               key: const Key('notificationsSwitch'),
               secondary: const Icon(Icons.notifications_none_rounded),

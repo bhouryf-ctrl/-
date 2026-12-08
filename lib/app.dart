@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWid
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'core/l10n/app_language.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'core/widgets/offline_banner.dart';
@@ -10,7 +11,7 @@ import 'features/auth/presentation/new_password_screen.dart';
 import 'features/notifications/presentation/push_listener.dart';
 import 'l10n/gen/app_localizations.dart';
 
-/// Langue unique de l'application : tunisien, alphabet arabe.
+/// Langue de référence de l'application : tunisien, alphabet arabe.
 const appLocale = Locale('ar', 'TN');
 
 class AlQadhiyaApp extends ConsumerWidget {
@@ -23,8 +24,10 @@ class AlQadhiyaApp extends ConsumerWidget {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
-      locale: appLocale,
-      supportedLocales: const [appLocale],
+      // Choix gardé dans les réglages, sinon la langue du téléphone (tunisien par défaut).
+      locale: ref.watch(appLanguageProvider)?.locale,
+      supportedLocales: AppLanguage.locales,
+      localeListResolutionCallback: (devices, _) => AppLanguage.resolve(devices?.firstOrNull),
       localizationsDelegates: const [
         AppLocalizations.delegate,
         GlobalMaterialLocalizations.delegate,

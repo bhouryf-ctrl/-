@@ -7,6 +7,8 @@ La spécification complète est dans [`SPEC.md`](SPEC.md).
 
 - Projet Flutter, bundle `tn.alqadhiya.app`, nom affiché « القضية ».
 - Interface en tunisien (derja), alphabet arabe, de droite à gauche, police Readex Pro embarquée.
+  Français et anglais disponibles (`lib/l10n/app_fr.arb`, `app_en.arb`) : langue du téléphone par défaut,
+  tunisien sinon, et choix gardé dans Réglages → Langue. Les noms des rayons sont traduits par leur slug.
 - Textes dans `lib/l10n/app_ar.arb` (aucun texte en dur).
 - Riverpod (état), go_router (navigation) ; écrans Connexion, Mes listes, Foyer, Réglages.
 - Connexion par e-mail (Supabase Auth) ; Apple et Google câblés, à activer dans Supabase.

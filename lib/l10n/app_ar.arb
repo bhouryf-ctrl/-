@@ -524,5 +524,32 @@
         "type": "int"
       }
     }
+  },
+  "languageSetting": "اللغة",
+  "languageSystem": "لغة التليفون",
+  "languageTunisian": "تونسي",
+  "languageFrench": "Français",
+  "languageEnglish": "English",
+  "@languageTunisian": {
+    "description": "Nom de la langue dans sa propre langue : identique dans tous les fichiers."
+  },
+  "listSeparator": "، ",
+  "@listSeparator": {
+    "description": "Séparateur entre éléments d'une énumération."
+  },
+  "categoryFruits": "غلة",
+  "categoryLegumes": "خضرة",
+  "categoryBoucherie": "جزار",
+  "categoryPoissonnerie": "حوت",
+  "categoryCremerie": "حليب و مشتقاتو",
+  "categoryBoulangerie": "خبز و مرطبات",
+  "categoryEpicerie": "عطرية",
+  "categoryBoissons": "مشروبات",
+  "categorySurgeles": "مجمّد",
+  "categoryHygiene": "نظافة و تنظيف",
+  "categoryBebe": "صغار",
+  "categoryOther": "حاجات أخرى",
+  "@categoryFruits": {
+    "description": "Noms des rayons par slug ; la base garde name_ar, ces textes servent à traduire."
   }
 }

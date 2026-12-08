@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_ar.dart';
+import 'app_localizations_en.dart';
+import 'app_localizations_fr.dart';
 
 // ignore_for_file: type=lint
 
@@ -61,7 +63,8 @@ import 'app_localizations_ar.dart';
 /// be consistent with the languages listed in the AppLocalizations.supportedLocales
 /// property.
 abstract class AppLocalizations {
-  AppLocalizations(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -69,7 +72,8 @@ abstract class AppLocalizations {
     return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
   }
 
-  static const LocalizationsDelegate<AppLocalizations> delegate = _AppLocalizationsDelegate();
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
 
   /// A list of this localizations delegate along with the default localizations
   /// delegates.
@@ -80,13 +84,18 @@ abstract class AppLocalizations {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
-    delegate,
-    ...GlobalMaterialLocalizations.delegates,
-  ];
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ];
 
   /// A list of this localizations delegate's supported locales.
-  static const List<Locale> supportedLocales = <Locale>[Locale('ar')];
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('ar'),
+    Locale('en'),
+    Locale('fr'),
+  ];
 
   /// Nom de l'application
   ///
@@ -1959,9 +1968,118 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تفاصيل أخرى (الماركة، الحجم، السوم)'**
   String get itemMoreDetails;
+
+  /// No description provided for @languageSetting.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللغة'**
+  String get languageSetting;
+
+  /// No description provided for @languageSystem.
+  ///
+  /// In ar, this message translates to:
+  /// **'لغة التليفون'**
+  String get languageSystem;
+
+  /// Nom de la langue dans sa propre langue : identique dans tous les fichiers.
+  ///
+  /// In ar, this message translates to:
+  /// **'تونسي'**
+  String get languageTunisian;
+
+  /// No description provided for @languageFrench.
+  ///
+  /// In ar, this message translates to:
+  /// **'Français'**
+  String get languageFrench;
+
+  /// No description provided for @languageEnglish.
+  ///
+  /// In ar, this message translates to:
+  /// **'English'**
+  String get languageEnglish;
+
+  /// Séparateur entre éléments d'une énumération.
+  ///
+  /// In ar, this message translates to:
+  /// **'، '**
+  String get listSeparator;
+
+  /// Noms des rayons par slug ; la base garde name_ar, ces textes servent à traduire.
+  ///
+  /// In ar, this message translates to:
+  /// **'غلة'**
+  String get categoryFruits;
+
+  /// No description provided for @categoryLegumes.
+  ///
+  /// In ar, this message translates to:
+  /// **'خضرة'**
+  String get categoryLegumes;
+
+  /// No description provided for @categoryBoucherie.
+  ///
+  /// In ar, this message translates to:
+  /// **'جزار'**
+  String get categoryBoucherie;
+
+  /// No description provided for @categoryPoissonnerie.
+  ///
+  /// In ar, this message translates to:
+  /// **'حوت'**
+  String get categoryPoissonnerie;
+
+  /// No description provided for @categoryCremerie.
+  ///
+  /// In ar, this message translates to:
+  /// **'حليب و مشتقاتو'**
+  String get categoryCremerie;
+
+  /// No description provided for @categoryBoulangerie.
+  ///
+  /// In ar, this message translates to:
+  /// **'خبز و مرطبات'**
+  String get categoryBoulangerie;
+
+  /// No description provided for @categoryEpicerie.
+  ///
+  /// In ar, this message translates to:
+  /// **'عطرية'**
+  String get categoryEpicerie;
+
+  /// No description provided for @categoryBoissons.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشروبات'**
+  String get categoryBoissons;
+
+  /// No description provided for @categorySurgeles.
+  ///
+  /// In ar, this message translates to:
+  /// **'مجمّد'**
+  String get categorySurgeles;
+
+  /// No description provided for @categoryHygiene.
+  ///
+  /// In ar, this message translates to:
+  /// **'نظافة و تنظيف'**
+  String get categoryHygiene;
+
+  /// No description provided for @categoryBebe.
+  ///
+  /// In ar, this message translates to:
+  /// **'صغار'**
+  String get categoryBebe;
+
+  /// No description provided for @categoryOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'حاجات أخرى'**
+  String get categoryOther;
 }
 
-class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
   const _AppLocalizationsDelegate();
 
   @override
@@ -1970,7 +2088,8 @@ class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> 
   }
 
   @override
-  bool isSupported(Locale locale) => <String>['ar'].contains(locale.languageCode);
+  bool isSupported(Locale locale) =>
+      <String>['ar', 'en', 'fr'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
@@ -1981,6 +2100,10 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
   switch (locale.languageCode) {
     case 'ar':
       return AppLocalizationsAr();
+    case 'en':
+      return AppLocalizationsEn();
+    case 'fr':
+      return AppLocalizationsFr();
   }
 
   throw FlutterError(

@@ -54,7 +54,8 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get authInvalidCredentials => 'الإيميل ولّا كلمة السر موش صحاح، عاود ثبّت';
+  String get authInvalidCredentials =>
+      'الإيميل ولّا كلمة السر موش صحاح، عاود ثبّت';
 
   @override
   String get authErrorGeneric => 'صارت مشكلة صغيرة، عاود جرّب';
@@ -90,7 +91,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get signOut => 'أخرج من الحساب';
 
   @override
-  String get householdIntro => 'باش تبداو، اعمل داركم ولّا ادخل لدار عندك فيها دعوة';
+  String get householdIntro =>
+      'باش تبداو، اعمل داركم ولّا ادخل لدار عندك فيها دعوة';
 
   @override
   String get createHouseholdTitle => 'اعمل دار جديدة';
@@ -475,7 +477,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String voiceAdded(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'تزادو $count حوايج', one: 'تزادت حاجة');
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تزادو $count حوايج',
+      one: 'تزادت حاجة',
+    );
     return '$_temp0';
   }
 
@@ -510,7 +517,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String shoppingRemaining(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'باقي $count', zero: 'كمّلت الكل');
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'باقي $count',
+      zero: 'كمّلت الكل',
+    );
     return '$_temp0';
   }
 
@@ -716,19 +728,23 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsNotifications => 'التنبيهات';
 
   @override
-  String get settingsNotificationsHint => 'ليستة تبعثت، قضية بدات، بديل، قضية كملت';
+  String get settingsNotificationsHint =>
+      'ليستة تبعثت، قضية بدات، بديل، قضية كملت';
 
   @override
-  String get settingsNotificationsUnavailable => 'التنبيهات مازالت موش مربوطة في النسخة هاذي';
+  String get settingsNotificationsUnavailable =>
+      'التنبيهات مازالت موش مربوطة في النسخة هاذي';
 
   @override
-  String get notificationsDenied => 'التنبيهات مسكّرة في التليفون، تنجم تحلّها من الإعدادات';
+  String get notificationsDenied =>
+      'التنبيهات مسكّرة في التليفون، تنجم تحلّها من الإعدادات';
 
   @override
   String get settingsSubstitutionDelay => 'وقت الجواب على البديل';
 
   @override
-  String get settingsSubstitutionDelayHint => 'كان ما جاوبتش في الوقت، تتطبّق القاعدة اللي اخترتها للحاجة';
+  String get settingsSubstitutionDelayHint =>
+      'كان ما جاوبتش في الوقت، تتطبّق القاعدة اللي اخترتها للحاجة';
 
   @override
   String delayOption(int minutes) {
@@ -800,7 +816,8 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get offlineUnavailable => 'هاذي يلزمها إنترنت، جرّبها كي ترجع الكونكسيون';
+  String get offlineUnavailable =>
+      'هاذي يلزمها إنترنت، جرّبها كي ترجع الكونكسيون';
 
   @override
   String get addFromFavorites => 'اللي نشريو ديما';
@@ -812,7 +829,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get favoritesEmpty => 'مازال ما شرينا حتى شي';
 
   @override
-  String get favoritesEmptyHint => 'كي تكمّل قضية، الحاجات اللي تشرات يظهرو هوني';
+  String get favoritesEmptyHint =>
+      'كي تكمّل قضية، الحاجات اللي تشرات يظهرو هوني';
 
   @override
   String favoriteAdded(String label) {
@@ -888,10 +906,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get deleteConfirmTitle => 'متأكّد؟';
 
   @override
-  String get deleteConfirmBodyShared => 'الحساب متاعك يتفسخ. الدار والليستات يقعدو للّي معاك.';
+  String get deleteConfirmBodyShared =>
+      'الحساب متاعك يتفسخ. الدار والليستات يقعدو للّي معاك.';
 
   @override
-  String get deleteConfirmBodyAlone => 'إنت وحدك في الدار: الحساب، الدار، الليستات والتصاور الكل يتفسخو.';
+  String get deleteConfirmBodyAlone =>
+      'إنت وحدك في الدار: الحساب، الدار، الليستات والتصاور الكل يتفسخو.';
 
   @override
   String get continueLabel => 'كمّل';
@@ -924,10 +944,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get forgotPassword => 'نسيت كلمة السر؟';
 
   @override
-  String get forgotPasswordNeedEmail => 'اكتب الإيميل متاعك الفوق، ونبعثولك رابط';
+  String get forgotPasswordNeedEmail =>
+      'اكتب الإيميل متاعك الفوق، ونبعثولك رابط';
 
   @override
-  String get forgotPasswordSent => 'بعثنالك إيميل فيه رابط باش تختار كلمة سر جديدة';
+  String get forgotPasswordSent =>
+      'بعثنالك إيميل فيه رابط باش تختار كلمة سر جديدة';
 
   @override
   String get showPassword => 'ورّي كلمة السر';
@@ -951,7 +973,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get startShoppingConfirmTitle => 'تبدا القضية توّا؟';
 
   @override
-  String get startShoppingConfirmBody => 'شريكك باش يوصلو تنبيه إلّي القضية بدات.';
+  String get startShoppingConfirmBody =>
+      'شريكك باش يوصلو تنبيه إلّي القضية بدات.';
 
   @override
   String get startShoppingConfirm => 'إيه، نبدا';
@@ -968,7 +991,8 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get listDeleteConfirmBody => 'الليستة والحوايج اللي فيها يتنحّاو عندكم الزوز.';
+  String get listDeleteConfirmBody =>
+      'الليستة والحوايج اللي فيها يتنحّاو عندكم الزوز.';
 
   @override
   String get listDeleted => 'الليستة تنحّات';
@@ -1046,4 +1070,58 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get itemMoreDetails => 'تفاصيل أخرى (الماركة، الحجم، السوم)';
+
+  @override
+  String get languageSetting => 'اللغة';
+
+  @override
+  String get languageSystem => 'لغة التليفون';
+
+  @override
+  String get languageTunisian => 'تونسي';
+
+  @override
+  String get languageFrench => 'Français';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get listSeparator => '، ';
+
+  @override
+  String get categoryFruits => 'غلة';
+
+  @override
+  String get categoryLegumes => 'خضرة';
+
+  @override
+  String get categoryBoucherie => 'جزار';
+
+  @override
+  String get categoryPoissonnerie => 'حوت';
+
+  @override
+  String get categoryCremerie => 'حليب و مشتقاتو';
+
+  @override
+  String get categoryBoulangerie => 'خبز و مرطبات';
+
+  @override
+  String get categoryEpicerie => 'عطرية';
+
+  @override
+  String get categoryBoissons => 'مشروبات';
+
+  @override
+  String get categorySurgeles => 'مجمّد';
+
+  @override
+  String get categoryHygiene => 'نظافة و تنظيف';
+
+  @override
+  String get categoryBebe => 'صغار';
+
+  @override
+  String get categoryOther => 'حاجات أخرى';
 }
