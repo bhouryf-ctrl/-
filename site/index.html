@@ -18,6 +18,7 @@
   .btn { display:flex; align-items:center; justify-content:center; gap:10px; width:100%; padding:14px 18px; border-radius:16px;
          font-weight:700; font-size:1.05rem; text-decoration:none; border:2px solid var(--ink); }
   .btn.android { background:var(--green); color:#fff; border-color:var(--greenDark); }
+  .btn.web { background:var(--greenDark); color:#fff; border-color:var(--greenDark); }
   .btn.ios { background:#fff; color:var(--muted); border-color:var(--line); cursor:default; }
   .btn small { display:block; font-weight:500; font-size:.8rem; }
   main { max-width:760px; margin:0 auto; padding:8px 20px 40px; }
@@ -37,6 +38,9 @@
   <h1>قضية الدار بالزوز وبلا غلطة</h1>
   <p>قول بصوتك، سكاني الكود-بار، وفي الحانوت ثبّت إلّي في يدّك هي الحاجة الصحيحة قبل ما تحطها في القفّة.</p>
   <div class="buttons">
+    <a class="btn web" href="app/">
+      <span>🌐</span><span>استعملها في المتصفّح<small>Ouvrir dans le navigateur (ordinateur, iPhone, Android)</small></span>
+    </a>
     <a class="btn android" href="downloads/alqadhiya.apk" download>
       <span>⬇︎</span><span>نزّل لـ Android<small>Télécharger pour Android (APK)</small></span>
     </a>
@@ -65,7 +69,8 @@
   </ol>
 
   <h2>وعلى iPhone؟</h2>
-  <p>Apple ما تخلّيش تركّب تطبيقة من سيت. القضية باش تكون على App Store قريب.</p>
+  <p>القضية باش تكون على App Store قريب. توّا تنجم تستعملها في Safari: انزل على «استعملها في المتصفّح»، من بعد زر المشاركة ← «زيد للشاشة الرئيسية»، وتولّي عندك كيف التطبيقة.</p>
+  <p class="note">في المتصفّح: لازمك الإنترنت، والإشعارات موش خدّامة.</p>
 
   <section class="fr" lang="fr">
     <h2>Al-Qadhiya, les courses à deux</h2>
@@ -78,7 +83,9 @@
       <li>Touchez « Installer ».</li>
     </ol>
     <h2>iPhone</h2>
-    <p>Apple ne permet pas d'installer une application depuis un site web : Al-Qadhiya arrive bientôt sur l'App Store.</p>
+    <p>Al-Qadhiya arrive bientôt sur l'App Store. En attendant, utilisez la version web dans Safari : touchez « Ouvrir dans le navigateur », puis Partager → « Sur l'écran d'accueil ».</p>
+    <h2>Version web</h2>
+    <p>Elle fonctionne sur ordinateur et sur téléphone, avec le même compte et les mêmes listes. Elle demande une connexion Internet (pas de mode hors ligne) et n'envoie pas de notifications.</p>
   </section>
 </main>
 

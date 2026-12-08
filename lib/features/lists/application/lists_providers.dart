@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -26,8 +27,13 @@ final localDbProvider = Provider<LocalDb>((ref) {
 /// Listes et articles : base locale synchronisée avec Supabase (hors-ligne compris).
 final listsRepositoryProvider = Provider<ListsRepository>((ref) {
   final remote = SupabaseListsRepository(Supabase.instance.client);
-  if (!Env.isSupabaseConfigured) return remote;
-  final repo = OfflineListsRepository(ref.watch(localDbProvider), remote, connectivity: ref.watch(connectivityProvider));
+  // Sur le web : directement Supabase, sans base locale (le hors-ligne reste propre au téléphone).
+  if (!Env.isSupabaseConfigured || kIsWeb) return remote;
+  final repo = OfflineListsRepository(
+    ref.watch(localDbProvider),
+    remote,
+    connectivity: ref.watch(connectivityProvider),
+  );
   ref.onDispose(repo.dispose);
   return repo;
 });
@@ -46,9 +52,7 @@ final syncStateProvider = StreamProvider<SyncState>((ref) async* {
 /// Vrai tant qu'on n'a pas constaté de coupure.
 final onlineProvider = Provider<bool>((ref) => ref.watch(syncStateProvider).value?.online ?? true);
 
-final categoriesProvider = FutureProvider<List<Category>>(
-  (ref) => ref.watch(listsRepositoryProvider).categories(),
-);
+final categoriesProvider = FutureProvider<List<Category>>((ref) => ref.watch(listsRepositoryProvider).categories());
 
 /// Listes du foyer, synchronisées en temps réel, les plus récentes d'abord.
 final householdListsProvider = StreamProvider<List<ShoppingList>>((ref) {

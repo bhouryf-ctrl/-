@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
+
 /// Configuration injectée au build avec `--dart-define`.
 ///
 /// Seules des valeurs publiques vont ici : l'URL du projet Supabase et sa clé
@@ -5,11 +7,13 @@
 /// dans les Edge Functions.
 abstract final class Env {
   static const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
-  static const supabasePublishableKey =
-      String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
+  static const supabasePublishableKey = String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
 
   /// Schéma de lien profond utilisé pour le retour de connexion Apple/Google.
-  static const authRedirectUrl = 'tn.alqadhiya.app://login-callback';
+  static const _appRedirectUrl = 'tn.alqadhiya.app://login-callback';
+
+  /// Sur le web, le lien de l'e-mail ramène à la page de l'application elle-même.
+  static String get authRedirectUrl => kIsWeb ? '${Uri.base.origin}${Uri.base.path}' : _appRedirectUrl;
 
   /// Firebase Cloud Messaging (valeurs publiques des fichiers google-services.json
   /// et GoogleService-Info.plist), passées avec `--dart-define-from-file`.
@@ -20,9 +24,7 @@ abstract final class Env {
   static const firebaseIosApiKey = String.fromEnvironment('FIREBASE_IOS_API_KEY');
   static const firebaseIosAppId = String.fromEnvironment('FIREBASE_IOS_APP_ID');
 
-  static bool get isFirebaseConfigured =>
-      firebaseProjectId.isNotEmpty && firebaseSenderId.isNotEmpty;
+  static bool get isFirebaseConfigured => firebaseProjectId.isNotEmpty && firebaseSenderId.isNotEmpty;
 
-  static bool get isSupabaseConfigured =>
-      supabaseUrl.isNotEmpty && supabasePublishableKey.isNotEmpty;
+  static bool get isSupabaseConfigured => supabaseUrl.isNotEmpty && supabasePublishableKey.isNotEmpty;
 }

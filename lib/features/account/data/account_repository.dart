@@ -1,4 +1,7 @@
 import 'dart:convert';
+
+import 'package:flutter/foundation.dart' show kIsWeb;
+
 import 'dart:io';
 
 import 'package:path_provider/path_provider.dart';
@@ -38,12 +41,15 @@ class SupabaseAccountRepository implements AccountRepository {
   }
 
   @override
-  Future<void> setDisplayName(String name) =>
-      _db.from('profiles').update({'display_name': name.trim()}).eq('id', _uid);
+  Future<void> setDisplayName(String name) => _db.from('profiles').update({'display_name': name.trim()}).eq('id', _uid);
 
   @override
   Future<List<Member>> members(String householdId) async {
-    final rows = await _db.from('profiles').select('id, display_name').eq('household_id', householdId).order('created_at');
+    final rows = await _db
+        .from('profiles')
+        .select('id, display_name')
+        .eq('household_id', householdId)
+        .order('created_at');
     return [for (final r in rows) Member(id: r['id'] as String, name: r['display_name'] as String?)];
   }
 
@@ -79,13 +85,26 @@ class FileExportSharer implements ExportSharer {
 
   @override
   Future<void> share(String json, {required String subject}) async {
-    final dir = await getTemporaryDirectory();
     final day = DateTime.now().toIso8601String().substring(0, 10);
+    if (kIsWeb) {
+      // Navigateur : le fichier est téléchargé directement.
+      await SharePlus.instance.share(
+        ShareParams(
+          subject: subject,
+          files: [XFile.fromData(utf8.encode(json), mimeType: 'application/json', name: 'alqadhiya-$day.json')],
+          fileNameOverrides: ['alqadhiya-$day.json'],
+        ),
+      );
+      return;
+    }
+    final dir = await getTemporaryDirectory();
     final file = File('${dir.path}/alqadhiya-$day.json');
     await file.writeAsString(json);
-    await SharePlus.instance.share(ShareParams(
-      subject: subject,
-      files: [XFile(file.path, mimeType: 'application/json')],
-    ));
+    await SharePlus.instance.share(
+      ShareParams(
+        subject: subject,
+        files: [XFile(file.path, mimeType: 'application/json')],
+      ),
+    );
   }
 }

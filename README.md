@@ -103,3 +103,17 @@ flutter test
 supabase/tests/run_local.sh   # migrations + scénarios RLS sur un Postgres 16 local (18 refus attendus)
 cd supabase/functions && deno test tests/   # Edge Functions lookup-product, parse-voice, notify et account
 ```
+
+## Version web
+
+Même code Flutter, servie par le site Render sous `/app/`. Elle parle directement à Supabase,
+sans base locale ni hors-ligne, et sans notifications. Pour la reconstruire :
+
+```
+flutter build web --release --no-web-resources-cdn --base-href /app/ --dart-define-from-file=<url et clé publique>
+rm -rf site/app && cp -r build/web site/app
+(cd site/app && rm -f flutter.js.map canvaskit/*.symbols canvaskit/*/*.symbols canvaskit/skwasm* canvaskit/wimp*)
+```
+
+Dans Supabase → Authentication → URL Configuration, ajoute aussi `https://alqadhiya.onrender.com/app/`
+aux Redirect URLs (confirmation du compte et mot de passe oublié depuis le navigateur).
