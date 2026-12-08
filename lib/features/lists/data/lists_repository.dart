@@ -161,28 +161,30 @@ class SupabaseListsRepository implements RemoteListsRepository {
   }
 
   @override
-  Future<void> deleteItem(String itemId) => _db.from('list_items').delete().eq('id', itemId);
+  Future<void> deleteItem(String itemId) async =>
+      await _db.from('list_items').delete().eq('id', itemId);
 
   @override
-  Future<void> renameList(String listId, String title) =>
-      _db.from('shopping_lists').update({'title': title.trim()}).eq('id', listId);
+  Future<void> renameList(String listId, String title) async =>
+      await _db.from('shopping_lists').update({'title': title.trim()}).eq('id', listId);
 
   @override
-  Future<void> deleteList(String listId) => _db.from('shopping_lists').delete().eq('id', listId);
+  Future<void> deleteList(String listId) async =>
+      await _db.from('shopping_lists').delete().eq('id', listId);
 
   @override
-  Future<void> setItemStatus(String itemId, ItemStatus status, {DateTime? changedAt}) => _db
+  Future<void> setItemStatus(String itemId, ItemStatus status, {DateTime? changedAt}) async => await _db
       .from('list_items')
       .update({'status': status.name, 'changed_at': (changedAt ?? DateTime.now()).toUtc().toIso8601String()})
       .eq('id', itemId);
 
   @override
-  Future<void> setListStatus(String listId, ListStatus status, {String? shopperId}) =>
-      _db.from('shopping_lists').update({'status': status.name, 'shopper_id': ?shopperId}).eq('id', listId);
+  Future<void> setListStatus(String listId, ListStatus status, {String? shopperId}) async =>
+      await _db.from('shopping_lists').update({'status': status.name, 'shopper_id': ?shopperId}).eq('id', listId);
 
   @override
-  Future<void> recordScan({required String itemId, required String barcode, required String verdict, String? id}) =>
-      _db.from('scans').upsert({
+  Future<void> recordScan({required String itemId, required String barcode, required String verdict, String? id}) async =>
+      await _db.from('scans').upsert({
         'id': ?id,
         'item_id': itemId,
         'barcode': barcode,

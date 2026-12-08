@@ -41,7 +41,8 @@ class SupabaseAccountRepository implements AccountRepository {
   }
 
   @override
-  Future<void> setDisplayName(String name) => _db.from('profiles').update({'display_name': name.trim()}).eq('id', _uid);
+  Future<void> setDisplayName(String name) async =>
+      await _db.from('profiles').update({'display_name': name.trim()}).eq('id', _uid);
 
   @override
   Future<List<Member>> members(String householdId) async {
@@ -60,8 +61,8 @@ class SupabaseAccountRepository implements AccountRepository {
   }
 
   @override
-  Future<void> renameHousehold(String householdId, String name) =>
-      _db.from('households').update({'name': name.trim()}).eq('id', householdId);
+  Future<void> renameHousehold(String householdId, String name) async =>
+      await _db.from('households').update({'name': name.trim()}).eq('id', householdId);
 
   @override
   Future<String> exportJson() async {

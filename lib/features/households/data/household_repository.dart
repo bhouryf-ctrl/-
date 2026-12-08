@@ -93,8 +93,8 @@ class SupabaseHouseholdRepository implements HouseholdRepository {
   }
 
   @override
-  Future<void> setSubstitutionDelay(String householdId, int minutes) =>
-      _db.from('households').update({'substitution_delay_minutes': minutes}).eq('id', householdId);
+  Future<void> setSubstitutionDelay(String householdId, int minutes) async =>
+      await _db.from('households').update({'substitution_delay_minutes': minutes}).eq('id', householdId);
 
   Future<T> _rpc<T>(String fn, Map<String, dynamic>? params) async {
     try {
