@@ -77,24 +77,28 @@ Future<void> shot(WidgetTester tester, String name) async {
   await expectLater(find.byType(MaterialApp), matchesGoldenFile('shots/$name.png'));
 }
 
-/// Liste de démonstration : quelques articles par rayon, deux déjà achetés.
-Future<(DemoLists, String)> demoWorld({ListStatus status = ListStatus.sent}) async {
+/// Liste de démonstration : quelques articles par rayon. En français, les articles sont écrits en français
+/// (la dictée les écrit dans la langue de l'appli).
+Future<(DemoLists, String)> demoWorld({ListStatus status = ListStatus.sent, bool french = false}) async {
+  String w(String ar, String fr) => french ? fr : ar;
   final lists = DemoLists();
-  final l = await lists.createList('h1', 'قضية السبت');
-  final dinner = await lists.createList('h1', 'عشاء الجمعة');
-  final eid = await lists.createList('h1', 'قضية العيد');
+  final l = await lists.createList('h1', w('قضية السبت', 'Samedi'));
+  final dinner = await lists.createList('h1', w('عشاء الجمعة', 'Dîner'));
+  final eid = await lists.createList('h1', w('قضية العيد', 'Aïd'));
   await lists.setListStatus(eid.id, ListStatus.done);
-  await lists.saveItem(ListItem(listId: dinner.id, label: 'حوت', categoryId: 'c-other'), householdId: 'h1');
+  await lists.saveItem(ListItem(listId: dinner.id, label: w('حوت', 'Poisson'), categoryId: 'c-other'), householdId: 'h1');
   final items = [
-    ListItem(listId: l.id, label: 'طماطم', categoryId: 'c-leg', quantity: 2, unit: ItemUnit.kg,
-        criteria: 'حمراء وصحاح'),
-    ListItem(listId: l.id, label: 'بطاطا', categoryId: 'c-leg', quantity: 3, unit: ItemUnit.kg),
-    ListItem(listId: l.id, label: 'دجاج', categoryId: 'c-bouch', quantity: 1, unit: ItemUnit.kg),
-    ListItem(listId: l.id, label: 'حليب', categoryId: 'c-crem', quantity: 6, unit: ItemUnit.piece, product: delice),
-    ListItem(listId: l.id, label: 'خبز طابونة', categoryId: 'c-boul', quantity: 4, unit: ItemUnit.piece),
-    ListItem(listId: l.id, label: 'ماء', categoryId: 'c-boi', quantity: 6, unit: ItemUnit.piece, product: safia15,
-        substitutionRule: SubstitutionRule.sameBrand),
-    ListItem(listId: l.id, label: 'برتقال', categoryId: 'c-fruit', quantity: 2, unit: ItemUnit.kg),
+    ListItem(listId: l.id, label: w('طماطم', 'Tomates'), categoryId: 'c-leg', quantity: 2, unit: ItemUnit.kg,
+        criteria: w('حمراء وصحاح', 'bien rouges')),
+    ListItem(listId: l.id, label: w('بطاطا', 'Pommes de terre'), categoryId: 'c-leg', quantity: 3, unit: ItemUnit.kg),
+    ListItem(listId: l.id, label: w('دجاج', 'Poulet'), categoryId: 'c-bouch', quantity: 1, unit: ItemUnit.kg),
+    ListItem(listId: l.id, label: w('حليب', 'Lait'), categoryId: 'c-crem', quantity: 6, unit: ItemUnit.piece,
+        product: delice),
+    ListItem(listId: l.id, label: w('خبز طابونة', 'Pain tabouna'), categoryId: 'c-boul', quantity: 4,
+        unit: ItemUnit.piece),
+    ListItem(listId: l.id, label: w('ماء', 'Eau'), categoryId: 'c-boi', quantity: 6, unit: ItemUnit.piece,
+        product: safia15, substitutionRule: SubstitutionRule.sameBrand),
+    ListItem(listId: l.id, label: w('برتقال', 'Oranges'), categoryId: 'c-fruit', quantity: 2, unit: ItemUnit.kg),
   ];
   for (final i in items) {
     await lists.saveItem(i, householdId: 'h1');
@@ -199,7 +203,15 @@ void main() {
 
   demo('05 remplacement proposé', (tester) async {
     phone(tester);
-    final (lists, _) = await demoWorld(status: ListStatus.shopping);
+    final lists = DemoLists();
+    final l = await lists.createList('h1', 'قضية السبت');
+    await lists.saveItem(
+        ListItem(listId: l.id, label: 'ماء', categoryId: 'c-boi', quantity: 6, product: safia15,
+            substitutionRule: SubstitutionRule.sameBrand),
+        householdId: 'h1');
+    await lists.saveItem(ListItem(listId: l.id, label: 'طماطم', categoryId: 'c-leg', quantity: 2, unit: ItemUnit.kg),
+        householdId: 'h1');
+    await lists.setListStatus(l.id, ListStatus.shopping);
     final subs = FakeSubstitutionsRepository(lists);
     await tester.pumpWidget(appWith(
       auth: FakeAuthRepository(user: signedIn),
@@ -212,14 +224,15 @@ void main() {
     await tester.pumpAndSettle();
     await subs.propose(SubstitutionProposal(itemId: itemOf(lists, 'ماء').id!, label: 'Safia 0.5 l', brand: 'Safia'));
     await tester.pumpAndSettle();
+    await shot(tester, '05a_attente');
     await tester.tap(find.byKey(Key('subPill-${itemOf(lists, 'ماء').id}')));
-    await shot(tester, '05_remplacement');
+    await shot(tester, '05b_remplacement');
   });
 
   demo('06 liste en français', (tester) async {
     phone(tester);
-    final (lists, _) = await demoWorld();
-    await lists.setItemStatus(itemOf(lists, 'برتقال').id!, ItemStatus.found);
+    final (lists, _) = await demoWorld(french: true);
+    await lists.setItemStatus(itemOf(lists, 'Oranges').id!, ItemStatus.found);
     await tester.pumpWidget(appWith(
       auth: FakeAuthRepository(user: signedIn),
       households: FakeHouseholdRepository(householdId: 'h1'),
@@ -227,7 +240,19 @@ void main() {
       language: AppLanguage.french,
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('قضية السبت'));
+    await tester.tap(find.text('Samedi'));
     await shot(tester, '06_francais');
+  });
+
+  demo('07 liste en anglais', (tester) async {
+    phone(tester);
+    final (lists, _) = await demoWorld(french: true);
+    await tester.pumpWidget(appWith(
+      auth: FakeAuthRepository(user: signedIn),
+      households: FakeHouseholdRepository(householdId: 'h1'),
+      lists: lists,
+      language: AppLanguage.english,
+    ));
+    await shot(tester, '07_anglais');
   });
 }
