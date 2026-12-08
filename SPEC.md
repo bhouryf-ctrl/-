@@ -1,10 +1,10 @@
-# Al-Qadhiya — spécification pour Claude Code
+# Al-Qadya — spécification pour Claude Code
 
-> Source : onglet « Pour Claude Code » du cahier des charges Al-Qadhiya (القضية).
+> Source : onglet « Pour Claude Code » du cahier des charges Al-Qadya (القضية).
 
 ## Produit en bref
 
-Al-Qadhiya (القضية, « les courses » en tunisien) est une application de courses partagées pour les couples. Le demandeur décrit chaque article à la voix, par scan, par lien ou par photo ; l'acheteur vérifie en rayon, par scan, qu'il prend le bon produit.
+Al-Qadya (القضية, « les courses » en tunisien) est une application de courses partagées pour les couples. Le demandeur décrit chaque article à la voix, par scan, par lien ou par photo ; l'acheteur vérifie en rayon, par scan, qu'il prend le bon produit.
 
 ### Règles impératives
 
