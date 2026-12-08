@@ -10,6 +10,9 @@ abstract final class Env {
   static const supabasePublishableKey = String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
 
   /// Schéma de lien profond utilisé pour le retour de connexion Apple/Google.
+  /// Connexion Apple : à activer (--dart-define=APPLE_SIGN_IN=true) une fois configurée dans Supabase.
+  static const appleSignInEnabled = bool.fromEnvironment('APPLE_SIGN_IN');
+
   static const _appRedirectUrl = 'tn.alqadhiya.app://login-callback';
 
   /// Sur le web, le lien de l'e-mail ramène à la page de l'application elle-même.

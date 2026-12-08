@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/sticker.dart';
+import '../../../core/config/env.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../application/auth_providers.dart';
 import '../data/auth_repository.dart';
@@ -200,17 +201,20 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                       ],
                     ),
                     const SizedBox(height: 16),
-                    OutlinedButton.icon(
-                      onPressed: _busy
-                          ? null
-                          : () => _run((r) async {
-                              await r.signInWithApple();
-                              return null;
-                            }),
-                      icon: const Icon(Icons.apple),
-                      label: Text(t.continueWithApple),
-                    ),
-                    const SizedBox(height: 12),
+                    // Apple demande un compte Apple Developer : bouton masqué tant qu'il n'est pas configuré.
+                    if (Env.appleSignInEnabled) ...[
+                      OutlinedButton.icon(
+                        onPressed: _busy
+                            ? null
+                            : () => _run((r) async {
+                                await r.signInWithApple();
+                                return null;
+                              }),
+                        icon: const Icon(Icons.apple),
+                        label: Text(t.continueWithApple),
+                      ),
+                      const SizedBox(height: 12),
+                    ],
                     OutlinedButton.icon(
                       onPressed: _busy
                           ? null
