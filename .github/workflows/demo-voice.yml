@@ -19,16 +19,17 @@ jobs:
       - name: Voix off
         run: |
           set +e
-          for v in coral ash; do
+          # Phrases à (re)générer : lignes « voix phrase » de demo/voice.trigger, par exemple « coral s3 ».
+          grep -E '^[a-z]+ s[0-9]$' demo/voice.trigger | while read v s; do
             mkdir -p demo/audio/$v
-            for s in s1 s2 s3 s4 s5 s6 s7 s8 s9; do
+            {
               code=$(curl -s -D h.txt -o demo/audio/$v/$s.wav -w '%{http_code}' --max-time 90 \
                 "https://cfidfybktgycvmhwmjrt.supabase.co/functions/v1/demo-tts?seg=$s&voice=$v")
               model=$(grep -i '^x-model' h.txt | tr -d '\r' | cut -d' ' -f2)
               size=$(stat -c %s demo/audio/$v/$s.wav)
               echo "$v $s http=$code model=$model bytes=$size" | tee -a report.txt
-              if [ "$code" != "200" ]; then head -c 400 demo/audio/$v/$s.wav >> report.txt; echo >> report.txt; rm demo/audio/$v/$s.wav; fi
-            done
+              if [ "$code" != "200" ]; then head -c 400 demo/audio/$v/$s.wav >> report.txt; echo >> report.txt; git checkout -- demo/audio/$v/$s.wav 2>/dev/null; fi
+            }
           done
       - name: Ajout à la branche
         run: |
