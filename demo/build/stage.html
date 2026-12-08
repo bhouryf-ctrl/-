@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: Readex; src: url(fonts/ReadexPro-Regular.ttf); font-weight: 400; }
+  @font-face { font-family: Readex; src: url(fonts/ReadexPro-Medium.ttf); font-weight: 500; }
+  @font-face { font-family: Readex; src: url(fonts/ReadexPro-SemiBold.ttf); font-weight: 600; }
+  @font-face { font-family: Readex; src: url(fonts/ReadexPro-Bold.ttf); font-weight: 700; }
+  :root {
+    --ink: #16201B; --muted: #636D68; --green: #17A061; --greenDark: #0E7A49; --greenTint: #E8F6EE;
+    --coral: #FF3D5A; --coralDark: #C42841; --straw: #F5B83D; --sky: #3D8BFF; --carrot: #FF8A1F; --cream: #FFF7EA;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #000; }
+  body { font-family: Readex, sans-serif; color: var(--ink); }
+  #stage { position: absolute; inset: 0; overflow: hidden; background: var(--cream); }
+  .abs { position: absolute; }
+  .center { left: 50%; top: 50%; }
+  .blob { position: absolute; border-radius: 50%; filter: blur(60px); opacity: .55; }
+  .caption { position: absolute; left: 70px; right: 70px; text-align: center; font-weight: 700; font-size: 74px;
+    line-height: 1.25; color: var(--ink); }
+  .caption .hl { padding: 0 18px; border-radius: 22px; color: #fff; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  .sub { font-weight: 500; font-size: 46px; color: var(--muted); }
+  .phone { position: absolute; width: 640px; height: 1387px; border-radius: 86px; background: #0d1210;
+    padding: 18px; box-shadow: 0 60px 120px rgba(22, 32, 27, .28), 0 18px 40px rgba(22, 32, 27, .18), inset 0 0 0 3px #2a332f; }
+  .phone .screen { position: relative; width: 100%; height: 100%; border-radius: 70px; overflow: hidden; background: #fff; }
+  .phone .screen img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+  .phone .status { position: absolute; left: 0; right: 0; top: 0; height: 40px; direction: ltr; display: flex;
+    justify-content: space-between; align-items: center; padding: 10px 44px 0; font: 600 20px Readex; color: var(--ink); z-index: 5; }
+  .phone .island { position: absolute; top: 12px; left: 50%; width: 132px; height: 34px; margin-left: -66px;
+    border-radius: 20px; background: #0d1210; z-index: 6; }
+  .bubble { position: absolute; padding: 34px 44px; border-radius: 48px; font-weight: 700; font-size: 66px;
+    box-shadow: 0 24px 60px rgba(22, 32, 27, .16); white-space: nowrap; }
+  .chip { display: inline-block; padding: 18px 38px; border-radius: 999px; font-weight: 700; font-size: 50px; margin: 0 10px;
+    box-shadow: 0 14px 34px rgba(22, 32, 27, .14); }
+  .ring { position: absolute; border-radius: 50%; border: 10px solid var(--green); }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script>
+const $ = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstChild; };
+const stage = document.getElementById('stage');
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const E = {
+  lin: (x) => x,
+  out: (x) => 1 - Math.pow(1 - x, 3),
+  inOut: (x) => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2,
+  back: (x) => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); },
+};
+// Progression de t entre t0 et t1, avec courbe.
+const p = (t, t0, t1, ease = E.out) => ease(clamp((t - t0) / (t1 - t0)));
+const lerp = (a, b, k) => a + (b - a) * k;
+
+function phone(src, extra = '') {
+  return $(`<div class="phone" ${extra}><div class="screen">
+    <div class="island"></div>
+    <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+    <img src="${src}"></div></div>`);
+}
+function setImg(el, src) { const img = el.querySelector('img'); if (!img.src.endsWith(src)) img.src = src; }
+function place(el, { x = 540, y = 960, s = 1, r = 0, o = 1, w = null, h = null }) {
+  const W = w ?? el.offsetWidth, H = h ?? el.offsetHeight;
+  el.style.left = (x - W / 2) + 'px'; el.style.top = (y - H / 2) + 'px';
+  el.style.transform = `scale(${s}) rotate(${r}deg)`; el.style.opacity = o;
+}
+function bg(color, blobs = []) {
+  stage.style.background = color;
+  for (const [x, y, size, c, o] of blobs) {
+    const b = $(`<div class="blob"></div>`);
+    Object.assign(b.style, { left: (x - size / 2) + 'px', top: (y - size / 2) + 'px', width: size + 'px', height: size + 'px', background: c, opacity: o ?? .55 });
+    stage.appendChild(b);
+  }
+}
+// Zoom sur l'écran du téléphone : facteur z, point focal (fx, fy) en fraction de l'écran.
+function zoomScreen(ph, z, fx = .5, fy = .5) {
+  const img = ph.querySelector('img');
+  img.style.transformOrigin = `${fx * 100}% ${fy * 100}%`;
+  img.style.transform = `scale(${z})`;
+}
+
+const SCENES = {};
+let current = null, els = {};
+window.renderAt = (name, t) => {
+  if (current !== name) { stage.innerHTML = ''; stage.style.background = ''; els = SCENES[name].build(); current = name; }
+  SCENES[name].render(t, els);
+};
+</script>
+<script src="scenes.js"></script>
+</body>
+</html>
