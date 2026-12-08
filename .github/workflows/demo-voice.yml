@@ -1,0 +1,47 @@
+# Voix off de la vidéo démo : récupère les 9 phrases auprès de la fonction temporaire demo-tts
+# (Supabase, clé OpenAI côté serveur) et les ajoute à la branche demo-video, dans demo/audio/.
+name: Voix démo
+
+on:
+  push:
+    branches: [demo-video]
+    paths: [demo/voice.trigger]
+
+permissions:
+  contents: write
+
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Voix off
+        run: |
+          set +e
+          for v in coral ash; do
+            mkdir -p demo/audio/$v
+            for s in s1 s2 s3 s4 s5 s6 s7 s8 s9; do
+              code=$(curl -s -D h.txt -o demo/audio/$v/$s.wav -w '%{http_code}' --max-time 90 \
+                "https://cfidfybktgycvmhwmjrt.supabase.co/functions/v1/demo-tts?seg=$s&voice=$v")
+              model=$(grep -i '^x-model' h.txt | tr -d '\r' | cut -d' ' -f2)
+              size=$(stat -c %s demo/audio/$v/$s.wav)
+              echo "$v $s http=$code model=$model bytes=$size" | tee -a report.txt
+              if [ "$code" != "200" ]; then head -c 400 demo/audio/$v/$s.wav >> report.txt; echo >> report.txt; rm demo/audio/$v/$s.wav; fi
+            done
+          done
+      - name: Ajout à la branche
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add demo/audio || true
+          git diff --cached --quiet || git commit -m "Voix off démo (automatique)"
+          git push
+      - name: Compte rendu
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set +e
+          { echo '### Voix démo'; echo '```'; cat report.txt; echo '```'; } > body.md
+          gh api repos/${{ github.repository }}/commits/${{ github.sha }}/comments -F body=@body.md > /dev/null
