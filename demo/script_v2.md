@@ -15,5 +15,5 @@ ou tout d'un coup avec une petite pause entre chaque réplique.
 | 7 | Sami | نسكاني le code-barres… vert؟ هو بيدو. Orange؟ نفس الماركة، أما موش نفس الـ format. | scan |
 | 8 | Sami | ما لقيتش الماء الكبير… نبعثلها proposition. | remplacement |
 | 9 | Meriem | إيه، خوذ الصغير، ما فما حتى مشكل. | remplacement |
-| 10 | Meriem | وكل حاجة يشريها، يعلّم عليها. Et en plus، بالتونسي، en français ولا in English. | cocher, langues |
-| 11 | Les deux | القضية… قضيتكم بالزوز، sans stress! نزّلوها توّا. | appel à l'action |
+| 10 | Meriem | وكل حاجة يشريها، يعلّم عليها. Et en plus، l'application بالتونسي، بالفرنسي ولا بالأنقليزي. | cocher, langues |
+| 11 | Les deux | القضية… قضيتكم بالزوز، sans stress! هبّطوها توّا. | appel à l'action |
