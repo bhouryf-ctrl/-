@@ -9,8 +9,8 @@ import 'package:alqadhiya/core/locale/app_language.dart';
 import 'package:alqadhiya/features/lists/domain/models.dart';
 import 'package:alqadhiya/features/substitutions/domain/substitution.dart';
 import 'package:alqadhiya/features/voice/data/voice_repository.dart';
-import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
+import 'package:flutter/painting.dart' show debugDisableShadows;
+import 'package:flutter/services.dart' show FontLoader, rootBundle;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

@@ -45,7 +45,7 @@ jobs:
             echo "### Captures démo : ${{ steps.shots.outcome }}"
             echo '```'
             ls test/demo/shots 2>/dev/null
-            grep -E "\[E\]|All tests passed|Some tests failed" logs-shots.txt | tail -n 20
+            grep -E "\[E\]|All tests passed|Some tests failed|Error:|error:" logs-shots.txt | tail -n 40
             echo '---'
             grep -n -A 30 "EXCEPTION CAUGHT BY\|Expected:" logs-shots.txt | head -n 120
             echo '```'
