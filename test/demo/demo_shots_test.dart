@@ -1,10 +1,9 @@
 // Captures d'écran pour la vidéo de démonstration (pas un test fonctionnel).
-// Lancé seulement avec DEMO_SHOTS=1 :
-//   DEMO_SHOTS=1 flutter test test/demo/demo_shots_test.dart --update-goldens
+// Lancé seulement avec --dart-define=DEMO_SHOTS=true :
+//   flutter test test/demo/demo_shots_test.dart --dart-define=DEMO_SHOTS=true --update-goldens
 // Les images arrivent dans test/demo/shots/ (1080 x 2340, vraies polices et icônes).
 
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:alqadhiya/core/locale/app_language.dart';
 import 'package:alqadhiya/features/lists/domain/models.dart';
@@ -19,7 +18,7 @@ import '../app_test.dart' show appWith, signedIn;
 import '../fakes.dart';
 import '../shopping_test.dart' show safia05, safia15;
 
-final _demo = Platform.environment['DEMO_SHOTS'] == '1';
+const _demo = bool.fromEnvironment('DEMO_SHOTS');
 
 const demoCategories = [
   Category(id: 'c-fruit', slug: 'fruits', nameAr: 'غلة', sortOrder: 10),

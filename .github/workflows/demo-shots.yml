@@ -27,7 +27,7 @@ jobs:
         continue-on-error: true
         run: |
           set -o pipefail
-          DEMO_SHOTS=1 flutter test test/demo/demo_shots_test.dart --update-goldens --reporter expanded 2>&1 | tee logs-shots.txt
+          flutter test test/demo/demo_shots_test.dart --dart-define=DEMO_SHOTS=true --update-goldens --reporter expanded 2>&1 | tee logs-shots.txt
       - name: Ajout des images à la branche
         run: |
           git config user.name "github-actions[bot]"
@@ -40,6 +40,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          set +e
           {
             echo "### Captures démo : ${{ steps.shots.outcome }}"
             echo '```'
