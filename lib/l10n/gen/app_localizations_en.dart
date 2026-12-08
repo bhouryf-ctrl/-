@@ -166,7 +166,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get newListTitle => 'New list';
 
   @override
-  String get listTitleLabel => 'List name';
+  String get listTitleLabel => 'Give the list a name';
 
   @override
   String get listTitleHint => 'e.g. Saturday shopping';

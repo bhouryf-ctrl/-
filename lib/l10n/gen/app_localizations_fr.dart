@@ -167,7 +167,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get newListTitle => 'Nouvelle liste';
 
   @override
-  String get listTitleLabel => 'Nom de la liste';
+  String get listTitleLabel => 'Donner un nom à la liste';
 
   @override
   String get listTitleHint => 'Ex. : courses du samedi';

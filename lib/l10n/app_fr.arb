@@ -48,7 +48,7 @@
   "inviteShareMessage": "Viens faire les courses avec moi sur Al-Qadhiya 🧺\nCode : {code}\n{link}",
   "inviteAction": "Inviter",
   "newListTitle": "Nouvelle liste",
-  "listTitleLabel": "Nom de la liste",
+  "listTitleLabel": "Donner un nom à la liste",
   "listTitleHint": "Ex. : courses du samedi",
   "create": "Créer",
   "cancel": "Annuler",

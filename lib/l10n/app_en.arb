@@ -48,7 +48,7 @@
   "inviteShareMessage": "Come shop with me on Al-Qadhiya 🧺\nCode: {code}\n{link}",
   "inviteAction": "Invite",
   "newListTitle": "New list",
-  "listTitleLabel": "List name",
+  "listTitleLabel": "Give the list a name",
   "listTitleHint": "e.g. Saturday shopping",
   "create": "Create",
   "cancel": "Cancel",
