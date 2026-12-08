@@ -64,12 +64,18 @@ class SupabaseListsRepository implements RemoteListsRepository {
   }
 
   @override
+  // Pas de filtre côté Realtime : un flux filtré ne reçoit pas les suppressions. Le serveur (RLS) ne renvoie
+  // déjà que les listes du foyer ; on filtre ici par sécurité.
   Stream<List<ShoppingList>> watchLists(String householdId) => _db
       .from('shopping_lists')
       .stream(primaryKey: ['id'])
-      .eq('household_id', householdId)
       .order('updated_at')
-      .map((rows) => rows.map(ShoppingList.fromRow).toList());
+      .map(
+        (rows) => [
+          for (final r in rows)
+            if (r['household_id'] == householdId) ShoppingList.fromRow(r),
+        ],
+      );
 
   @override
   Future<ShoppingList> createList(String householdId, String title, {String? id}) async {
@@ -82,8 +88,17 @@ class SupabaseListsRepository implements RemoteListsRepository {
   }
 
   @override
-  Stream<List<ListItem>> watchItems(String listId) =>
-      _db.from('list_items').stream(primaryKey: ['id']).eq('list_id', listId).asyncMap(_withProducts);
+  // Même raison : sans filtre Realtime, un article supprimé disparaît tout de suite de l'écran.
+  Stream<List<ListItem>> watchItems(String listId) => _db
+      .from('list_items')
+      .stream(primaryKey: ['id'])
+      .map(
+        (rows) => [
+          for (final r in rows)
+            if (r['list_id'] == listId) r,
+        ],
+      )
+      .asyncMap(_withProducts);
 
   @override
   Stream<List<ListItem>> watchHouseholdItems() =>
