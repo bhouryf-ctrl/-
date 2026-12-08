@@ -1,0 +1,52 @@
+# Captures d'écran de l'appli pour la vidéo de démonstration (test/demo/demo_shots_test.dart).
+# Les images sont ajoutées à la branche demo-video, dans test/demo/shots/.
+name: Captures démo
+
+on:
+  push:
+    branches: [demo-video]
+    paths: [test/demo/**, .github/workflows/demo-shots.yml, lib/**]
+
+permissions:
+  contents: write
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Dépendances et textes
+        run: flutter pub get && flutter gen-l10n
+      - name: Captures
+        id: shots
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          DEMO_SHOTS=1 flutter test test/demo/demo_shots_test.dart --update-goldens --reporter expanded 2>&1 | tee logs-shots.txt
+      - name: Ajout des images à la branche
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add test/demo/shots/*.png || true
+          git diff --cached --quiet || git commit -m "Captures démo (automatique)"
+          git push
+      - name: Compte rendu sur le commit
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "### Captures démo : ${{ steps.shots.outcome }}"
+            echo '```'
+            ls test/demo/shots 2>/dev/null
+            grep -E "\[E\]|All tests passed|Some tests failed" logs-shots.txt | tail -n 20
+            echo '---'
+            grep -n -A 30 "EXCEPTION CAUGHT BY\|Expected:" logs-shots.txt | head -n 120
+            echo '```'
+          } > report.md
+          gh api repos/${{ github.repository }}/commits/${{ github.sha }}/comments -F body=@report.md > /dev/null
