@@ -75,6 +75,20 @@ void main() {
     expect(find.text(ar.listsEmpty), findsOneWidget);
   });
 
+  testWidgets('supprimer la liste depuis la liste ouverte', (tester) async {
+    final lists = await openApp(tester);
+    await tester.tap(find.text('قضية السبت'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('listScreenMenu')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('deleteList')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('confirmDeleteList')));
+    await tester.pumpAndSettle();
+    expect(lists.lists, isEmpty);
+    expect(find.text(ar.listsEmpty), findsOneWidget);
+  });
+
   testWidgets('fiche modifiée : on demande avant de partir sans enregistrer', (tester) async {
     final lists = await openApp(tester);
     await tester.tap(find.text('قضية السبت'));

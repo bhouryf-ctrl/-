@@ -90,68 +90,73 @@ Color listStatusColor(ListStatus s) => switch (s) {
   ListStatus.done => AppColors.muted,
 };
 
+/// Menu d'une liste (renommer, supprimer), depuis la liste des listes ou depuis la liste ouverte.
+/// Renvoie true si la liste a été supprimée.
+Future<bool> showListMenu(BuildContext context, WidgetRef ref, ShoppingList list) async {
+  final t = AppLocalizations.of(context);
+  final choice = await showModalBottomSheet<String>(
+    context: context,
+    showDragHandle: true,
+    builder: (ctx) => SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ListTile(
+            key: const Key('renameList'),
+            leading: const Icon(Icons.edit_outlined),
+            title: Text(t.listRename),
+            onTap: () => Navigator.pop(ctx, 'rename'),
+          ),
+          ListTile(
+            key: const Key('deleteList'),
+            leading: const Icon(Icons.delete_outline, color: AppColors.coralDark),
+            title: Text(t.listDelete, style: const TextStyle(color: AppColors.coralDark)),
+            onTap: () => Navigator.pop(ctx, 'delete'),
+          ),
+        ],
+      ),
+    ),
+  );
+  if (!context.mounted || choice == null) return false;
+  final repo = ref.read(listsRepositoryProvider);
+  if (choice == 'rename') {
+    final title = await showDialog<String>(
+      context: context,
+      builder: (_) => _NewListDialog(initial: list.title),
+    );
+    if (title != null && title != list.title) await repo.renameList(list.id, title);
+    return false;
+  }
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: Text(t.listDeleteConfirmTitle(list.title)),
+      content: Text(t.listDeleteConfirmBody),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(t.cancel)),
+        FilledButton(
+          key: const Key('confirmDeleteList'),
+          style: FilledButton.styleFrom(backgroundColor: AppColors.coralDark),
+          onPressed: () => Navigator.pop(ctx, true),
+          child: Text(t.delete),
+        ),
+      ],
+    ),
+  );
+  if (ok != true) return false;
+  await repo.deleteList(list.id);
+  if (context.mounted) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.listDeleted)));
+  }
+  return true;
+}
+
 class _ListCard extends ConsumerWidget {
   const _ListCard({required this.list, required this.index});
   final ShoppingList list;
   final int index;
 
-  Future<void> _menu(BuildContext context, WidgetRef ref) async {
-    final t = AppLocalizations.of(context);
-    final choice = await showModalBottomSheet<String>(
-      context: context,
-      showDragHandle: true,
-      builder: (ctx) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              key: const Key('renameList'),
-              leading: const Icon(Icons.edit_outlined),
-              title: Text(t.listRename),
-              onTap: () => Navigator.pop(ctx, 'rename'),
-            ),
-            ListTile(
-              key: const Key('deleteList'),
-              leading: const Icon(Icons.delete_outline, color: AppColors.coralDark),
-              title: Text(t.listDelete, style: const TextStyle(color: AppColors.coralDark)),
-              onTap: () => Navigator.pop(ctx, 'delete'),
-            ),
-          ],
-        ),
-      ),
-    );
-    if (!context.mounted || choice == null) return;
-    final repo = ref.read(listsRepositoryProvider);
-    if (choice == 'rename') {
-      final title = await showDialog<String>(
-        context: context,
-        builder: (_) => _NewListDialog(initial: list.title),
-      );
-      if (title != null && title != list.title) await repo.renameList(list.id, title);
-      return;
-    }
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(t.listDeleteConfirmTitle(list.title)),
-        content: Text(t.listDeleteConfirmBody),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(t.cancel)),
-          FilledButton(
-            key: const Key('confirmDeleteList'),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.coralDark),
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(t.delete),
-          ),
-        ],
-      ),
-    );
-    if (ok != true) return;
-    await repo.deleteList(list.id);
-    if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.listDeleted)));
-    }
-  }
+  Future<void> _menu(BuildContext context, WidgetRef ref) => showListMenu(context, ref, list);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

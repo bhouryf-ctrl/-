@@ -11,7 +11,7 @@ import '../../households/application/household_providers.dart';
 import '../application/lists_providers.dart';
 import '../domain/models.dart';
 import 'labels.dart';
-import 'lists_screen.dart' show EmptyState;
+import 'lists_screen.dart' show EmptyState, showListMenu;
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/sticker.dart';
 import '../../products/presentation/add_item_flow.dart';
@@ -80,6 +80,16 @@ class ListScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text(title),
         actions: [
+          if (list != null)
+            IconButton(
+              key: const Key('listScreenMenu'),
+              tooltip: t.listMenu,
+              icon: const Icon(Icons.more_vert_rounded),
+              onPressed: () async {
+                final deleted = await showListMenu(context, ref, list);
+                if (deleted && context.mounted) context.pop();
+              },
+            ),
           Padding(
             padding: const EdgeInsetsDirectional.only(end: 8),
             // Largeur bornée : en français ou en anglais, le libellé passe sur deux lignes plutôt que de déborder.
