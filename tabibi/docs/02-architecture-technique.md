@@ -153,8 +153,16 @@ flowchart LR
   lue par un modèle de vision (Claude). La sortie est en JSON : examen, date, centre, conclusion citée,
   valeurs avec leurs références, réponse à l'indication, points d'attention. Même consigne que D6 : rappels
   factuels, rien d'inventé. Le contexte envoyé est minimal (âge, sexe, indication, allergies, antécédents).
-- **Interdit en version 1** : envoyer les images médicales elles-mêmes à un modèle généraliste pour les
-  interpréter.
+- **Interdit** : envoyer les images médicales elles-mêmes à un modèle généraliste pour les interpréter ou y
+  repérer des zones.
+- **Aide à la lecture des images** : visionneuse (DICOM dans la vraie version, par exemple avec Cornerstone.js),
+  points d'attention calculés **à partir du dossier et du compte rendu seulement** (règles simples, sans IA sur
+  l'image), grille de lecture par type d'examen (table `grilles_lecture`, modifiable), cases cochées enregistrées
+  avec l'examen.
+- **Option partenaire certifié (CADe)** **[DÉCISION]** : l'image est envoyée à l'API d'un éditeur certifié, qui
+  renvoie des zones et des libellés. Tabibi les affiche dans un calque séparé, avec le nom du logiciel, sa version
+  et son statut réglementaire, et le médecin peut les masquer. Prérequis : contrat de traitement de données,
+  autorisation en Tunisie, lieu de traitement des images (décision D1).
 - **Plus tard** : réception automatique depuis les laboratoires et les centres d'imagerie (e-mail dédié par
   cabinet, ou API des partenaires), avec rapprochement automatique patient et examen, confirmé par la secrétaire.
 

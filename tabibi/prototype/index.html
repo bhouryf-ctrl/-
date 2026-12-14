@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tabibi prototype</title>
-<meta name="claude:search" content="Prototype cliquable d'un logiciel de cabinet médical au logo de bâton d'Esculape : salle d'attente du jour, fiche patient, consultation avec constantes, ordonnance bilingue français-arabe imprimable, rendez-vous avec rappel WhatsApp, caisse du jour, assistant vocal qui résume la consultation et signale les points d'attention, certificats médicaux numérotés avec registre, suivi des examens demandés avec lecture des comptes rendus de radiologie et de biologie, reprise des dossiers papier par photo avec validation et import d'une liste Excel. Interface verte et blanche de type logiciel médical, avec un mode médecin et un mode secrétaire. Toutes les données sont fictives.">
+<meta name="claude:search" content="Prototype cliquable d'un logiciel de cabinet médical au logo de bâton d'Esculape : salle d'attente du jour, fiche patient, consultation avec constantes, ordonnance bilingue français-arabe imprimable, rendez-vous avec rappel WhatsApp, caisse du jour, assistant vocal qui résume la consultation et signale les points d'attention, certificats médicaux numérotés avec registre, suivi des examens demandés, aide à la lecture des images (visionneuse, grille de lecture, points d'attention tirés du dossier), avec lecture des comptes rendus de radiologie et de biologie, reprise des dossiers papier par photo avec validation et import d'une liste Excel. Interface verte et blanche de type logiciel médical, avec un mode médecin et un mode secrétaire. Toutes les données sont fictives.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Manrope:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap">
 <style>
@@ -186,6 +186,7 @@ footer{border-top:1px solid var(--line);padding:16px max(3vw,16px);color:var(--m
 .cbody{flex:1;font-size:13.5px;line-height:1.7}.cbody .num{font-size:11px;color:#555;text-align:center;margin:-6px 0 10px}.cbody .ct{margin:0 0 10px;text-align:justify}.cbody .ar{direction:rtl;text-align:right;font-size:14.5px}
 .sheet .ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 54px/1 Manrope,sans-serif;color:rgba(195,16,43,.16);transform:rotate(-28deg);pointer-events:none}
 #ceprev .sheet{max-width:100%}
+.viewer{background:#000;border-radius:8px;overflow:auto;max-height:62vh;text-align:center}.viewer img{display:block;margin:0 auto;max-width:none}
 .sticky{position:sticky;top:12px}
 @media(max-width:900px){.sticky{position:static}}
 </style>
@@ -215,7 +216,7 @@ footer{border-top:1px solid var(--line);padding:16px max(3vw,16px);color:var(--m
 
 <script>
 {
-const KEY='tabibi-demo-v4';
+const KEY='tabibi-demo-v5';
 const pad=n=>String(n).padStart(2,'0');
 const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d)};
@@ -322,7 +323,7 @@ function seed(){
   {id:'e1',pid:'p1',lib:'Bilan biologique : HbA1c, Créatinine, Bilan lipidique',indication:'Suivi diabète de type 2 et HTA',demande:addDays(-9),statut:'recu',recu:addDays(-2),doc:'sample-bio'},
   {id:'e2',pid:'p7',lib:'IRM du rachis lombaire',indication:'Lombalgies chroniques, recherche de conflit discal',demande:addDays(-25),statut:'recu',recu:addDays(-1),doc:'sample-irm'},
   {id:'e3',pid:'p4',lib:'Radiographie des genoux',indication:'Douleurs des genoux, bilan de gonarthrose',demande:addDays(-40),statut:'demande',doc:null,sample:'sample-genou'},
-  {id:'e4',pid:'p2',lib:'Radiographie du thorax',indication:'Toux fébrile, éliminer une pneumopathie',demande:addDays(-40),statut:'lu',recu:addDays(-38),doc:'sample-rx',note:'Normale.'}]};
+  {id:'e4',images:['svg-thorax'],pid:'p2',lib:'Radiographie du thorax',indication:'Toux fébrile, éliminer une pneumopathie',demande:addDays(-40),statut:'lu',recu:addDays(-38),doc:'sample-rx',note:'Normale.'}]};
 }
 
 let S;
@@ -819,6 +820,7 @@ function readModal(id){
   ${pts.length?`<div class="sec"><h3>Points d'attention</h3>${pts.map(x=>`<div class="pa ${NIV[x.niveau][1]}"><span><b>${NIV[x.niveau][0]}</b> · ${esc(x.texte)}</span></div>`).join('')}</div>`:''}
   ${R.ajouts.length&&e.statut!=='lu'?`<div class="sec"><h3>Ajouter au dossier</h3>${R.ajouts.map((a,i)=>`<label class="ck" style="margin-top:6px"><input type="checkbox" data-ra="${i}" checked> Antécédent : ${esc(a)}</label>`).join('')}</div>`:''}`
   :`<h3>Lecture du résultat</h3><p class="note">Dans le prototype, la lecture automatique n'est simulée que sur les comptes rendus d'exemple. Notez la conclusion vous-même.</p>`}
+  ${imgSection(e)}
   <div class="sec"><label for="rdnote">Note du médecin</label><textarea id="rdnote" placeholder="Ex. revoir le patient pour adapter le traitement">${esc(S.rd.note)}</textarea></div>
   <p class="note">Tabibi lit le compte rendu écrit par le radiologue ou le laboratoire : il n'interprète pas les images.</p>
   <div class="row" style="justify-content:flex-end;margin-top:12px">${p.cons?`<a class="btn" style="text-decoration:none;display:inline-flex;align-items:center" target="_blank" rel="noopener" href="https://wa.me/216${p.tel.replace(/\D/g,'')}?text=${encodeURIComponent(convText(p))}">Convoquer le patient (WhatsApp)</a>`:''}
@@ -932,6 +934,60 @@ function certSave(){
   <p class="note">Si la fenêtre d'impression ne s'ouvre pas ici, ouvrez le fichier du prototype directement dans votre navigateur.</p>`,true);
  document.getElementById('print').innerHTML=certSheet(k);
  if(S.view!=='consult')render();toast(`Certificat n° ${num} ajouté au registre`);
+}
+
+/* ---------- Aide à la lecture des images (sans analyse de l'image) ---------- */
+const isImg=e=>/radiograph|irm|scanner|échograph|mammograph/i.test(e.lib);
+const THORAX=(()=>{let r='';for(let i=0;i<8;i++){const y=125+i*29;r+=`<path d="M190 ${y}Q120 ${y-12} 88 ${y+26}" stroke="#727272" stroke-width="6" fill="none"/><path d="M210 ${y}Q280 ${y-12} 312 ${y+26}" stroke="#727272" stroke-width="6" fill="none"/>`}
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 440"><rect width="400" height="440" fill="#080808"/><defs><radialGradient id="l" cx="50%" cy="45%" r="65%"><stop offset="0" stop-color="#2c2c2c"/><stop offset="1" stop-color="#151515"/></radialGradient></defs><path d="M50 440Q30 210 115 70Q160 38 200 38Q240 38 285 70Q370 210 350 440Z" fill="#404040"/><path d="M92 368Q76 205 138 98Q170 80 186 112L186 334Q150 378 92 368Z" fill="url(#l)"/><path d="M308 368Q324 205 262 98Q230 80 214 112L214 334Q250 378 308 368Z" fill="url(#l)"/>${r}<rect x="191" y="40" width="18" height="380" fill="#a3a3a3" opacity=".55"/><path d="M178 214Q146 250 160 322Q205 352 268 322Q296 280 252 228Q220 204 178 214Z" fill="#8f8f8f" opacity=".9"/><path d="M76 112Q140 90 190 106M324 112Q260 90 210 106" stroke="#d2d2d2" stroke-width="11" fill="none" stroke-linecap="round"/><text x="16" y="30" fill="#ddd" font-size="22" font-family="sans-serif">D</text><text x="250" y="428" fill="#bbb" font-size="13" font-family="sans-serif">Image fictive dessinée</text></svg>`;
+ return'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)})();
+const imgSrc=s=>s==='svg-thorax'?THORAX:s;
+const GRILLES=[
+ [/thorax/i,['Qualité : face, bonne inspiration, pas de rotation','Trachée et médiastin centrés','Cœur : taille et contours','Hiles','Poumons : comparer les deux côtés, du sommet à la base','Plèvre et culs-de-sac','Coupoles diaphragmatiques','Os et parties molles','Sondes ou matériel éventuels']],
+ [/genou/i,['Clichés en charge, face et profil','Interlignes fémoro-tibiaux interne et externe','Ostéophytes','Axe du membre','Os sous-chondral','Rotule (profil)','Parties molles']],
+ [/./,['Identité du patient et date de l\'examen','Côté et région examinés','Comparer avec les images antérieures','S\'appuyer sur le compte rendu du radiologue']]
+];
+const grille=e=>GRILLES.find(([re])=>re.test(e.lib))[1];
+function imgPoints(e){
+ const p=pat(e.pid),R=READS[e.doc],out=[];
+ out.push(['info',`Question posée : ${e.indication}`]);
+ out.push(R?.conclusion?['info',`Compte rendu du radiologue : « ${R.conclusion} »`]:['important','Compte rendu du radiologue non joint : l\'image seule ne suffit pas, attendez le compte rendu.']);
+ const prev=S.E.filter(x=>x.pid===e.pid&&x.id!==e.id&&x.lib===e.lib&&(x.images||[]).length&&x.demande<e.demande);
+ out.push(prev.length?['a_faire',`Image antérieure du ${fmtShort(prev[0].demande)} disponible : comparez.`]:['info','Aucune image antérieure du même type dans le dossier pour comparer.']);
+ if(p.antecedents.length)out.push(['info',`Antécédents à garder en tête : ${p.antecedents.join(' ; ')}`]);
+ if(p.allergies.length&&/scanner|irm/i.test(e.lib))out.push(['important',`Allergies connues (${p.allergies.map(a=>a.sub).join(', ')}) : à signaler au centre en cas d'injection de produit de contraste.`]);
+ return out;
+}
+function imgViewer(id,ix=0){
+ const e=S.E.find(x=>x.id===id);e.grille=e.grille||{};S.iv={id,ix,z:1,inv:false,c:100,b:100};
+ const draw=()=>{const v=S.iv,G=grille(e);
+  modal(`${dh('Aide à la lecture · '+esc(e.lib)+' · '+esc(fullName(pat(e.pid))))}
+  <div class="rep"><div>
+   <div class="row" style="margin-bottom:8px"><button class="btn s" data-act="ivz" data-v="-1" aria-label="Dézoomer">−</button><button class="btn s" data-act="ivz" data-v="1" aria-label="Zoomer">+</button>
+   <button class="btn s" data-act="ivinv" aria-pressed="${v.inv}">Inverser</button><button class="btn s" data-act="ivreset">Réinitialiser</button>
+   ${e.images.length>1?e.images.map((_,i)=>`<button class="btn s" data-act="ivpage" data-v="${i}" aria-pressed="${i===v.ix}">Image ${i+1}</button>`).join(''):''}</div>
+   <div class="row" style="margin-bottom:8px"><label for="ivc" style="margin:0">Contraste</label><input id="ivc" type="range" min="50" max="250" value="${v.c}" style="flex:1;min-height:30px;padding:0"><label for="ivb" style="margin:0">Luminosité</label><input id="ivb" type="range" min="40" max="200" value="${v.b}" style="flex:1;min-height:30px;padding:0"></div>
+   <div class="viewer" id="viewer"><img id="ivimg" src="${esc(imgSrc(e.images[v.ix]))}" alt="Image de l'examen" style="width:${v.z*100}%;filter:${ivFilter(v)}"></div>
+   <p class="note">Outils d'affichage seulement : zoom, contraste, inversion. La vraie version lira le format DICOM.</p></div>
+  <div><h3>Points d'attention</h3><p class="note">Tirés du dossier, de la question posée et du compte rendu. <b>Tabibi n'analyse pas l'image.</b></p>
+   ${imgPoints(e).map(([n,t])=>`<div class="pa ${NIV[n][1]}"><span><b>${NIV[n][0]}</b> · ${esc(t)}</span></div>`).join('')}
+   <h3 style="margin-top:16px">Grille de lecture systématique</h3><p class="note">Aide-mémoire à cocher pendant votre lecture.</p>
+   ${G.map((g,i)=>`<label class="ck" style="margin-top:6px"><input type="checkbox" data-gr="${i}" ${e.grille[i]?'checked':''}> ${esc(g)}</label>`).join('')}
+   <p class="note" style="margin-top:10px">${Object.values(e.grille).filter(Boolean).length} / ${G.length} points vérifiés.</p>
+   <p class="note">Repérage automatique de zones sur l'image : uniquement avec un logiciel partenaire certifié (option à l'étude), jamais par Tabibi.</p>
+   <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn p" data-act="exread" data-id="${e.id}">Retour au résultat</button></div></div></div>`,true);
+  const f=()=>{document.getElementById('ivimg').style.filter=ivFilter(S.iv)};
+  document.getElementById('ivc').addEventListener('input',ev=>{S.iv.c=+ev.target.value;f()});
+  document.getElementById('ivb').addEventListener('input',ev=>{S.iv.b=+ev.target.value;f()});
+ };
+ imgViewer.draw=draw;draw();
+}
+const ivFilter=v=>`contrast(${v.c}%) brightness(${v.b}%)${v.inv?' invert(1)':''}`;
+function imgSection(e){
+ if(!isImg(e))return'';e.images=e.images||[];
+ return`<div class="sec"><h3>Images</h3>${e.images.length?`<div class="thumbs">${e.images.map((s,i)=>`<button data-act="ivopen" data-id="${e.id}" data-v="${i}" style="background:none;border:0;padding:0" aria-label="Ouvrir l'image ${i+1}"><img class="thumb" src="${esc(imgSrc(s))}" alt=""></button>`).join('')}</div>`:'<p class="note">Aucune image jointe (CD remis au patient, ou lien vers le centre de radiologie).</p>'}
+  <div class="row" style="margin-top:8px">${e.images.length?`<button class="btn p s" data-act="ivopen" data-id="${e.id}" data-v="0">Aide à la lecture</button>`:''}
+  <label class="btn s" for="imgin" style="display:inline-flex;align-items:center;margin:0;color:var(--ink)">Ajouter une image</label><input id="imgin" type="file" accept="image/*" hidden data-ex="${e.id}"></div></div>`;
 }
 
 /* ---------- Reprise des dossiers papier ---------- */
@@ -1097,6 +1153,11 @@ const A={
  newrdv:e=>rdvForm(e.dataset.id),
  rfpick:()=>{const f=S.rf;S.picking=true;pickPatient('Choisir le patient',pid=>{S.picking=false;f.pid=pid;rdvForm.draw()})},
  scan:e=>scanModal(e.dataset.id),
+ ivopen:e=>{const n=document.getElementById('rdnote');const x=S.E.find(y=>y.id===e.dataset.id);if(n&&x.statut==='lu')x.note=n.value;imgViewer(e.dataset.id,+e.dataset.v||0)},
+ ivz:e=>{S.iv.z=Math.min(4,Math.max(1,S.iv.z+(+e.dataset.v)*.5));document.getElementById('ivimg').style.width=S.iv.z*100+'%'},
+ ivinv:e=>{S.iv.inv=!S.iv.inv;e.setAttribute('aria-pressed',S.iv.inv);document.getElementById('ivimg').style.filter=ivFilter(S.iv)},
+ ivreset:()=>{Object.assign(S.iv,{z:1,inv:false,c:100,b:100});imgViewer.draw()},
+ ivpage:e=>{S.iv.ix=+e.dataset.v;const k={...S.iv};imgViewer.draw();Object.assign(S.iv,k);imgViewer.draw()},
  cefor:e=>certEditor(e.dataset.id),
  cenew:()=>{S.picking=true;pickPatient('Certificat pour quel patient ?',pid=>{S.picking=false;certEditor(pid)})},
  cetype:e=>{S.ce.type=e.dataset.v;certEditor.draw()},
@@ -1152,6 +1213,8 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{
  const ra=e.target.dataset.ra;if(ra!=null&&S.rd){S.rd.add[+ra]=e.target.checked;return}
  const cf=e.target.dataset.cf;if(cf&&S.ce){S.ce.d[cf]=e.target.type==='checkbox'?e.target.checked:e.target.type==='number'?(+e.target.value||0):e.target.value;certPrev();return}
+ const gr=e.target.dataset.gr;if(gr!=null&&S.iv){const x=S.E.find(y=>y.id===S.iv.id);x.grille[+gr]=e.target.checked;save();const k={...S.iv};imgViewer.draw();Object.assign(S.iv,k);document.getElementById('ivimg').style.cssText=`width:${k.z*100}%;filter:${ivFilter(k)}`;return}
+ if(e.target.id==='imgin'){const x=S.E.find(y=>y.id===e.target.dataset.ex),f=e.target.files[0];if(x&&f)shrink(f).then(src=>{if(!src)return;x.images=x.images||[];x.images.push(src);save();readModal(x.id);toast('Image ajoutée')});return}
  const pi=e.target.dataset.pi;if(pi!=null&&S.rep){S.rep.props[+pi].ok=e.target.checked;return}
  const ii=e.target.dataset.ii;if(ii!=null&&S.imp){S.imp[+ii].ok=e.target.checked;drawImp();return}
  const i=e.target.dataset.li;if(i!=null&&S.cons){S.cons.lignes[+i][e.target.dataset.f]=e.target.value;save();

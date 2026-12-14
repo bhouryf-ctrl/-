@@ -262,6 +262,21 @@ d'IRM, de scanner, d'échographie et de biologie.
 - Le médecin marque le résultat comme **lu**, ajoute une note, et peut ajouter au dossier les antécédents proposés
   (après validation).
 
+**Aide à la lecture des images (S) : une assistance au médecin, pas un travail de radiologue**
+- **Visionneuse** : zoom, contraste, luminosité, inversion, comparaison avec une image antérieure ; format
+  DICOM dans la vraie version.
+- **Points d'attention tirés du contexte, jamais de l'image** : question posée, conclusion du compte rendu
+  citée, absence de compte rendu (« l'image seule ne suffit pas »), image antérieure disponible pour comparer,
+  antécédents utiles, allergies à signaler en cas d'injection de produit de contraste.
+- **Grille de lecture systématique** à cocher, selon le type d'examen (par exemple thorax : qualité, médiastin,
+  cœur, hiles, poumons, plèvre, coupoles, os). C'est un aide-mémoire ; ce que le médecin coche est enregistré
+  avec l'examen.
+- **Limite assumée** : Tabibi n'analyse pas les pixels et ne repère aucune zone sur l'image. Un repérage
+  automatique (détection d'une fracture, d'une opacité…) est une fonction de **dispositif médical**, même
+  présentée comme une aide. Il ne serait possible qu'en option, avec un **logiciel partenaire certifié**
+  (marquage CE ou équivalent, autorisation en Tunisie), dont le nom et le statut seraient affichés à côté de chaque
+  repérage, après avis réglementaire et contrat avec l'éditeur **[DÉCISION]**.
+
 **Relances et information du patient**
 - Liste des examens **sans résultat depuis plus de 3 semaines**, pour relancer le patient.
 - Message WhatsApp « Vos résultats sont arrivés, merci de prendre rendez-vous ». Ce message **ne contient jamais
