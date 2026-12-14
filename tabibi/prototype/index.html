@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tabibi prototype</title>
-<meta name="claude:search" content="Prototype cliquable d'un logiciel de cabinet médical : salle d'attente du jour, fiche patient, consultation avec constantes, ordonnance bilingue français-arabe imprimable, rendez-vous avec rappel WhatsApp et caisse du jour. Interface bleue et blanche de type logiciel médical, avec un mode médecin et un mode secrétaire. Toutes les données sont fictives.">
+<meta name="claude:search" content="Prototype cliquable d'un logiciel de cabinet médical au logo de bâton d'Esculape : salle d'attente du jour, fiche patient, consultation avec constantes, ordonnance bilingue français-arabe imprimable, rendez-vous avec rappel WhatsApp et caisse du jour. Interface verte et blanche de type logiciel médical, avec un mode médecin et un mode secrétaire. Toutes les données sont fictives.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap">
 <style>
 :root{color-scheme:light dark;
---bg:light-dark(#ffffff,#0e1620);--surf:light-dark(#f2f6f9,#16212c);--card:light-dark(#ffffff,#1a2733);
---line:light-dark(#d9e2ea,#2b3a47);--ink:light-dark(#0f1b26,#e8eef3);--mute:light-dark(#566876,#9db0c0);
---pri:light-dark(#0d5c91,#62b4ec);--on-pri:light-dark(#ffffff,#05131e);--prisoft:light-dark(#e3f0f9,#173349);
---hdr:light-dark(#0b4a75,#0a2b44);--red:light-dark(#c3102b,#ff7584);--redsoft:light-dark(#fdeced,#3b161c);
+--bg:light-dark(#ffffff,#0c1613);--surf:light-dark(#f1f7f4,#14211c);--card:light-dark(#ffffff,#192822);
+--line:light-dark(#d5e3dc,#2a3d35);--ink:light-dark(#0f1d18,#e7f0ec);--mute:light-dark(#53675f,#9db5ab);
+--pri:light-dark(#0a7a55,#4fd3a2);--on-pri:light-dark(#ffffff,#04190f);--prisoft:light-dark(#e1f4eb,#123326);
+--hdr:light-dark(#075c41,#06301f);--red:light-dark(#c3102b,#ff7584);--redsoft:light-dark(#fdeced,#3b161c);
 --amber:light-dark(#8a5a00,#f4c46a);--ambersoft:light-dark(#fff4dc,#3a2c10)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -36,7 +36,7 @@ header{background:var(--hdr);color:#fff;padding:12px max(3vw,16px) 0}
 .clock{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
 .seg{display:inline-flex;background:rgba(255,255,255,.12);border-radius:10px;padding:3px}
 .seg button{border:0;background:none;color:#fff;padding:8px 12px;border-radius:8px;min-height:40px;font-size:14px;font-weight:600}
-.seg button[aria-pressed=true]{background:#fff;color:#0b4a75}
+.seg button[aria-pressed=true]{background:#fff;color:#075c41}
 .net{border:1px solid rgba(255,255,255,.35);background:none;color:#fff;border-radius:999px;padding:6px 12px;font-size:13px;min-height:40px}
 .net.off{background:#ffd36b;color:#2a1d00;border-color:#ffd36b}
 nav{display:flex;gap:4px;margin-top:10px;overflow-x:auto}
@@ -135,8 +135,10 @@ td.n,th.n{text-align:end;font-variant-numeric:tabular-nums}
 
 /* Ordonnance A5 */
 .sheet{background:#fff;color:#111;width:100%;max-width:560px;aspect-ratio:148/210;margin:0 auto;padding:6% 7%;border:1px solid #ccd;display:flex;flex-direction:column;font-size:13px;line-height:1.45}
-.sheet .sh{display:grid;grid-template-columns:1fr 1fr;gap:10px;border-bottom:2px solid #0b4a75;padding-bottom:10px}
-.sheet .sh b{font-size:15px;color:#0b4a75}
+.sheet .sh{display:grid;grid-template-columns:1fr 1fr;gap:10px;border-bottom:2px solid #0a6b4b;padding-bottom:10px}
+.sheet .sh b{font-size:15px;color:#0a6b4b}
+.sheet .mark{display:flex;justify-content:center;margin:-4px 0 0}.sheet .mark .logo{width:30px;height:30px}.sheet .mark rect{fill:#e1f4eb}
+.brand{align-items:center}.brand .logo{width:36px;height:36px;flex:none}.brand .ar{align-self:baseline}
 .sheet .sh .ar{text-align:right;direction:rtl}
 .sheet .who{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin:14px 0 6px}
 .sheet h4{text-align:center;letter-spacing:.02em;margin:8px 0 12px;font-size:16px}
@@ -166,7 +168,7 @@ footer{border-top:1px solid var(--line);padding:16px max(3vw,16px);color:var(--m
 <body>
 <header>
   <div class="top">
-    <div class="brand">Tabibi <span class="ar" lang="ar">طبيبي</span></div>
+    <div class="brand"><svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#fff"/><path d="M20 6v29" stroke="#0a6b4b" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="5.5" r="2.4" fill="#0a6b4b"/><path d="M14.5 31c9-1.5 9.5-6 5.5-7.2-5-1.5-6.5-5.5.5-7 6.5-1.4 6-5.2 1.8-6.2" fill="none" stroke="#14a06f" stroke-width="2.6" stroke-linecap="round"/><circle cx="21.5" cy="10.2" r="1.9" fill="#14a06f"/></svg>Tabibi <span class="ar" lang="ar">طبيبي</span></div>
     <div class="cab">Cabinet du Dr Leïla Ben Salah · Médecine générale</div>
     <span class="clock" id="clock">09:40</span>
     <div class="seg" role="group" aria-label="Rôle">
@@ -538,7 +540,7 @@ function sheetHTML(p,lignes,langue,day){
  return`<div class="sheet"><div class="sh"><div><b>Dr Leïla Ben Salah</b><br>Médecine générale<br>Conventionnée CNAM<br>Tél. 71 555 010</div>
   <div class="ar" lang="ar"><b>الدكتورة ليلى بن صالح</b><br>طب عام<br>متعاقدة مع الكنام<br>الهاتف <span dir="ltr">71 555 010</span></div></div>
   <div class="who"><span>${civ(p)} ${esc(fullName(p))} · ${age(p)}${parseInt(age(p))<15||age(p).includes('mois')?` · ${esc(p.poids)} kg`:''}</span><span>Tunis, le ${fmtShort(day)}</span></div>
-  <h4>ORDONNANCE</h4><ol>${lignes.map(l=>`<li><b>${esc(l.nom)}</b><span class="p">${esc(posoFr(l))}</span>${bi&&posoAr(l)?`<span class="ar" lang="ar">${esc(posoAr(l))}</span>`:''}</li>`).join('')}</ol>
+  <div class="mark"><svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#fff"/><path d="M20 6v29" stroke="#0a6b4b" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="5.5" r="2.4" fill="#0a6b4b"/><path d="M14.5 31c9-1.5 9.5-6 5.5-7.2-5-1.5-6.5-5.5.5-7 6.5-1.4 6-5.2 1.8-6.2" fill="none" stroke="#14a06f" stroke-width="2.6" stroke-linecap="round"/><circle cx="21.5" cy="10.2" r="1.9" fill="#14a06f"/></svg></div><h4>ORDONNANCE</h4><ol>${lignes.map(l=>`<li><b>${esc(l.nom)}</b><span class="p">${esc(posoFr(l))}</span>${bi&&posoAr(l)?`<span class="ar" lang="ar">${esc(posoAr(l))}</span>`:''}</li>`).join('')}</ol>
   <div class="sig"><div>Document fictif · prototype Tabibi</div><div>Signature et cachet</div></div></div>`;
 }
 function preview(p,lignes,langue,day){
