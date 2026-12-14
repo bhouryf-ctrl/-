@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tabibi prototype</title>
-<meta name="claude:search" content="Prototype cliquable d'un logiciel de cabinet médical au logo de bâton d'Esculape : salle d'attente du jour, fiche patient, consultation avec constantes, ordonnance bilingue français-arabe imprimable, rendez-vous avec rappel WhatsApp, caisse du jour, assistant vocal qui résume la consultation et signale les points d'attention, suivi des examens demandés avec lecture des comptes rendus de radiologie et de biologie, reprise des dossiers papier par photo avec validation et import d'une liste Excel. Interface verte et blanche de type logiciel médical, avec un mode médecin et un mode secrétaire. Toutes les données sont fictives.">
+<meta name="claude:search" content="Prototype cliquable d'un logiciel de cabinet médical au logo de bâton d'Esculape : salle d'attente du jour, fiche patient, consultation avec constantes, ordonnance bilingue français-arabe imprimable, rendez-vous avec rappel WhatsApp, caisse du jour, assistant vocal qui résume la consultation et signale les points d'attention, certificats médicaux numérotés avec registre, suivi des examens demandés avec lecture des comptes rendus de radiologie et de biologie, reprise des dossiers papier par photo avec validation et import d'une liste Excel. Interface verte et blanche de type logiciel médical, avec un mode médecin et un mode secrétaire. Toutes les données sont fictives.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Manrope:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap">
 <style>
@@ -183,6 +183,9 @@ footer{border-top:1px solid var(--line);padding:16px max(3vw,16px);color:var(--m
 .report{background:#fff;color:#111;border:1px solid #cfd6dc;border-radius:6px;padding:16px 18px;font-size:14px;line-height:1.5}
 .report .rh{display:flex;justify-content:space-between;gap:10px;border-bottom:2px solid #333;padding-bottom:6px;margin-bottom:8px}.report .rh span{color:#888;font-size:12px}
 .report h5{font-size:16px;text-align:center;margin:10px 0}.report table{font-size:13px}.report th,.report td{border-color:#ddd;color:#111}.report p{margin:6px 0}
+.cbody{flex:1;font-size:13.5px;line-height:1.7}.cbody .num{font-size:11px;color:#555;text-align:center;margin:-6px 0 10px}.cbody .ct{margin:0 0 10px;text-align:justify}.cbody .ar{direction:rtl;text-align:right;font-size:14.5px}
+.sheet .ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 54px/1 Manrope,sans-serif;color:rgba(195,16,43,.16);transform:rotate(-28deg);pointer-events:none}
+#ceprev .sheet{max-width:100%}
 .sticky{position:sticky;top:12px}
 @media(max-width:900px){.sticky{position:static}}
 </style>
@@ -212,7 +215,7 @@ footer{border-top:1px solid var(--line);padding:16px max(3vw,16px);color:var(--m
 
 <script>
 {
-const KEY='tabibi-demo-v3';
+const KEY='tabibi-demo-v4';
 const pad=n=>String(n).padStart(2,'0');
 const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d)};
@@ -261,7 +264,7 @@ const MODELES=[
  {nom:'Rhinopharyngite enfant',l:()=>[L('Paracétamol','2,4 % sirop enfant','1','4','3 j'),L('Sérum physiologique','unidoses','1','4','5 j')]},
  {nom:'Diabète et HTA, renouvellement',l:()=>[L('Metformine','850 mg','1','2','3 mois','apres'),L('Amlodipine','5 mg','1','1','3 mois','matin')]}
 ];
-const ACTES=[['consultation','Consultation',50],['controle','Contrôle',30],['ecg','Consultation + ECG',70],['gratuit','Gratuit',0]];
+const ACTES=[['consultation','Consultation',50],['controle','Contrôle',30],['ecg','Consultation + ECG',70],['certificat','Certificat seul',20],['gratuit','Gratuit',0]];
 const MODES=[['especes','Espèces'],['cheque','Chèque'],['carte','Carte'],['virement','Virement']];
 const COUV={cnam_privee:'CNAM · filière privée',cnam_publique:'CNAM · filière publique',cnam_remb:'CNAM · remboursement',assurance:'Assurance privée',aucune:'Sans couverture'};
 const STAT={prevu:'Prévu',arrive:'Arrivé',en_cours:'En consultation',vu:'Vu',absent:'Absent'};
@@ -312,7 +315,10 @@ function seed(){
  const H=[410,360,450,520,330,480].map((t,i)=>{const day=addDays(i-6);return{day,total:parse(day).getDay()===0?0:t}});
  const PAP={p1:'repris',p4:'repris',p5:'a_reprendre',p6:'a_reprendre',p7:'a_reprendre'};
  P.forEach(p=>{p.papier=PAP[p.id]||null;p.scans=[];if(p.papier==='repris')p.repris={par:'Dr Leïla Ben Salah',le:addDays(-20)}});
- return{day:TODAY,t0:Date.now(),clock0:9*60+40,role:'medecin',view:'salle',pid:null,offline:false,pending:0,P,C,R,Y,H,cons:null,E:[
+ return{day:TODAY,t0:Date.now(),clock0:9*60+40,role:'medecin',view:'salle',pid:null,offline:false,pending:0,P,C,R,Y,H,cons:null,kseq:141,K:[
+  {id:'k1',num:TODAY.slice(0,4)+'-0139',pid:'p3',type:'noncontagion',langue:'bilingue',d:{},date:addDays(-10)},
+  {id:'k2',num:TODAY.slice(0,4)+'-0140',pid:'p6',type:'aptitude',langue:'fr',d:{objet:'stage en entreprise'},date:addDays(-3)},
+  {id:'k3',num:TODAY.slice(0,4)+'-0141',pid:'p4',type:'sport',langue:'fr',d:{sport:'marche nordique',compet:false},date:addDays(-1)}],E:[
   {id:'e1',pid:'p1',lib:'Bilan biologique : HbA1c, Créatinine, Bilan lipidique',indication:'Suivi diabète de type 2 et HTA',demande:addDays(-9),statut:'recu',recu:addDays(-2),doc:'sample-bio'},
   {id:'e2',pid:'p7',lib:'IRM du rachis lombaire',indication:'Lombalgies chroniques, recherche de conflit discal',demande:addDays(-25),statut:'recu',recu:addDays(-1),doc:'sample-irm'},
   {id:'e3',pid:'p4',lib:'Radiographie des genoux',indication:'Douleurs des genoux, bilan de gonarthrose',demande:addDays(-40),statut:'demande',doc:null,sample:'sample-genou'},
@@ -340,7 +346,7 @@ const hay=p=>norm(`${p.prenom} ${p.nom} ${p.cin}`)+' '+p.tel.replace(/\D/g,'');
 const findP=q=>{const t=norm(q).split(/\s+/).filter(Boolean);if(!t.length)return S.P.slice();return S.P.filter(p=>{const h=hay(p);return t.every(w=>h.includes(w))})};
 
 /* ---------- Rendu général ---------- */
-const NAV=[['salle','Salle d\'attente'],['agenda','Agenda'],['patients','Patients'],['examens','Examens'],['caisse','Caisse']];
+const NAV=[['salle','Salle d\'attente'],['agenda','Agenda'],['patients','Patients'],['examens','Examens'],['certificats','Certificats'],['caisse','Caisse']];
 function renderNav(){
  const due=S.R.filter(r=>r.day===TODAY&&r.statut==='vu'&&!r.pay).length;
  const wait=S.R.filter(r=>r.day===TODAY&&r.statut==='arrive').length;
@@ -454,7 +460,8 @@ V.consult=()=>{
     <div class="opts" role="group" aria-label="Langue pour le patient">${[['fr','Français'],['bilingue','Français + arabe']].map(([k,t])=>`<button data-act="lang" data-v="${k}" aria-pressed="${c.langue===k}">${t}</button>`).join('')}</div>
     <button class="btn p" data-act="preview" ${c.lignes.length?'':'disabled'}>Aperçu et impression</button></div>
    <p class="note">Posologie en arabe générée automatiquement : à faire relire par un médecin arabophone avant la vraie version.</p>
-  </fieldset>${examsFieldset(c)}</div></div>`;
+  </fieldset>${examsFieldset(c)}
+  <fieldset class="ord" style="margin-top:20px"><legend>Certificat</legend><div class="row" style="justify-content:space-between"><p class="note" style="margin:0;flex:1 1 240px">Arrêt de travail, aptitude au sport, non-contagion, constatation… numéroté et ajouté au registre.</p><button class="btn" data-act="cefor" data-id="${p.id}">Rédiger un certificat</button></div></fieldset></div></div>`;
 };
 function summary(p,last){
  return`<div class="panel">
@@ -499,7 +506,7 @@ V.fiche=()=>{
    <dt>Couverture</dt><dd>${COUV[p.couv.regime]}</dd>${p.couv.num?`<dt>N° affilié</dt><dd>${esc(p.couv.num)}</dd><dt>Qualité</dt><dd>${esc(p.couv.qualite)}</dd>`:''}
    <dt>Messages WhatsApp</dt><dd>${p.cons?'Accepte de les recevoir':'Pas de consentement'}</dd></dl>
    ${p.apci.length?`<div class="sec"><h3>APCI (prise en charge intégrale)</h3>${p.apci.map(a=>`<div>${esc(a.lib)} · échéance ${fmtShort(a.fin)} ${daysTo(a.fin)<=30?`<span class="chip warn">dans ${daysTo(a.fin)} j</span>`:''}</div>`).join('')}</div>`:''}
-   ${R.length?`<div class="sec"><h3>Prochains rendez-vous</h3>${R.map(r=>`<div>${fmtDay(r.day)} à ${esc(r.h||'—')}</div>`).join('')}</div>`:''}</div>${papPanel(p)}${examsPanel(p)}</div>
+   ${R.length?`<div class="sec"><h3>Prochains rendez-vous</h3>${R.map(r=>`<div>${fmtDay(r.day)} à ${esc(r.h||'—')}</div>`).join('')}</div>`:''}</div>${papPanel(p)}${examsPanel(p)}${certsPanel(p)}</div>
   <div>${isMed()?summary(p,null)+(ta.length>1?`<div class="panel"><h2>Tension systolique</h2><div class="bars" style="margin-top:12px">${ta.map(c=>`<div class="bar"><span>${fmtShort(c.day)}</span><i style="width:${Math.min(100,(c.ta_sys/180)*100)}%;${c.ta_sys>=140?'background:var(--red)':''}"></i><b>${c.ta_sys}/${c.ta_dia}</b></div>`).join('')}</div><p class="note">En rouge : 140 mmHg ou plus.</p></div>`:'')
    :`<div class="locked">Contenu médical réservé au médecin : antécédents, allergies, consultations et ordonnances ne sont pas visibles en mode secrétaire.</div>`}</div>
  </div>
@@ -663,7 +670,7 @@ const SCRIPTS={
   ['Médecin','Attendez, vous êtes allergique à la pénicilline, non ?'],
   ['Patient','إيه، مرة جاتني حكة و حبوب في كامل بدني',R_(['Confirme l\'allergie : éruption avec démangeaisons après pénicilline.'])],
   ['Médecin','Je vais faire un test rapide pour l\'angine, et vous prescrire autre chose.',R_([],[{niveau:'info',texte:'Test rapide de l\'angine évoqué : penser à noter son résultat.'}])],
-  ['Patient','و زادة نحب شهادة طبية للخدمة، يومين',R_(['Demande un certificat d\'arrêt de travail de 2 jours.'],[{niveau:'a_faire',texte:'Certificat médical de 2 jours demandé par la patiente.'}])]
+  ['Patient','و زادة نحب شهادة طبية للخدمة، يومين',R_(['Demande un certificat d\'arrêt de travail de 2 jours.'],[{niveau:'a_faire',texte:'Certificat médical de 2 jours demandé par la patiente.',cert:{type:'repos',d:{jours:2}}}])]
  ],
  p1:[
   ['Médecin','Bonjour Si Mohamed, comment ça va depuis la dernière fois ?'],
@@ -693,7 +700,7 @@ function asstHTML(){
  ${a.lines.length||a.on?`<div class="cols">
   <div><h3>Ce qui est dit</h3><div class="tr" id="as-tr">${a.lines.map(l=>`<div class="ln">${l.who?`<b>${esc(l.who)}</b>`:''}<span dir="auto">${esc(l.text)}</span></div>`).join('')}${a.partial?`<div class="ln pt"><span dir="auto">${esc(a.partial)}</span></div>`:''}</div></div>
   <div><h3>Résumé en cours${BUSY?' · mise à jour…':''}</h3>${a.resume.length?`<ul class="plain">${a.resume.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>`:'<p class="note">Le résumé apparaît au fil de la conversation.</p>'}
-  <h3 style="margin-top:14px">Points d'attention</h3>${pts.length?pts.map(x=>{const i=a.points.indexOf(x);return`<div class="pa ${NIV[x.niveau]?.[1]||''}"><span><b>${NIV[x.niveau]?.[0]||'Info'}</b> · ${esc(x.texte)}</span><button class="btn s" data-act="asvu" data-i="${i}">Vu</button></div>`}).join(''):'<p class="note">Aucun pour l\'instant.</p>'}
+  <h3 style="margin-top:14px">Points d'attention</h3>${pts.length?pts.map(x=>{const i=a.points.indexOf(x);return`<div class="pa ${NIV[x.niveau]?.[1]||''}"><span><b>${NIV[x.niveau]?.[0]||'Info'}</b> · ${esc(x.texte)}</span><span class="row" style="flex:none">${x.cert?`<button class="btn p s" data-act="ascert" data-i="${i}">Créer le certificat</button>`:''}<button class="btn s" data-act="asvu" data-i="${i}">Vu</button></span></div>`}).join(''):'<p class="note">Aucun pour l\'instant.</p>'}
   ${vus?`<p class="note">${vus} point${vus>1?'s':''} marqué${vus>1?'s':''} comme vu${vus>1?'s':''}.</p>`:''}</div></div>
   <div class="row" style="justify-content:space-between;margin-top:12px"><p class="note" style="margin:0;flex:1 1 260px">L'audio n'est pas conservé. La transcription est effacée à la fin de la consultation.</p>
   <button class="btn p" data-act="asreport" ${a.champs?'':'disabled'}>Reporter dans la consultation</button></div>`:''}`;
@@ -838,6 +845,93 @@ function examsFieldset(c){
   <label for="c-indication">Indication (question posée au laboratoire ou au radiologue)</label><input id="c-indication" data-c="indication" value="${esc(c.indication||'')}" placeholder="Ex. lombalgie chronique, recherche de conflit discal">
   <div class="row" style="justify-content:space-between;margin-top:12px"><p class="note" style="margin:0;flex:1 1 240px">Les examens choisis sont suivis jusqu'au résultat, dans l'onglet Examens.</p>
   <button class="btn p" data-act="expreview" ${c.exams.length?'':'disabled'}>Aperçu de la demande</button></div></fieldset>`;
+}
+
+/* ---------- Certificats médicaux ---------- */
+const arDays=n=>n===1?'يوم واحد':n===2?'يومين':n<11?`${n} أيام`:`${n} يوما`;
+const gx=(p,m,f)=>p.sexe==='F'?f:m;
+const plusDays=(d,n)=>{const x=parse(d);x.setDate(x.getDate()+n);return iso(x)};
+const CT={
+ repos:{n:'Arrêt de travail (repos)',f:['jours','du'],ar:true,
+  fr:(p,d)=>`certifie avoir examiné ce jour ${civ(p)} ${fullName(p)}, ${gx(p,'né','née')} le ${fmtShort(p.naiss)}, et que son état de santé nécessite un arrêt de travail de ${d.jours} jour${d.jours>1?'s':''}, du ${fmtShort(d.du)} au ${fmtShort(plusDays(d.du,d.jours-1))} inclus, sauf complications.`,
+  arT:(p,d)=>`أشهد أنني فحصت اليوم ${gx(p,'السيد','السيدة')} ${p.prenom_ar||p.prenom} ${p.nom_ar||p.nom}، وأن ${gx(p,'حالته','حالتها')} الصحية تستوجب راحة مدتها ${arDays(d.jours)}، من <span dir="ltr">${fmtShort(d.du)}</span> إلى <span dir="ltr">${fmtShort(plusDays(d.du,d.jours-1))}</span>، ما لم تطرأ مضاعفات.`},
+ scolaire:{n:'Dispense ou repos scolaire',f:['jours','du'],ar:true,
+  fr:(p,d)=>`certifie avoir examiné ce jour ${fullName(p)}, ${gx(p,'né','née')} le ${fmtShort(p.naiss)}, et que son état de santé ne lui permet pas de fréquenter l'établissement scolaire pendant ${d.jours} jour${d.jours>1?'s':''}, du ${fmtShort(d.du)} au ${fmtShort(plusDays(d.du,d.jours-1))} inclus.`,
+  arT:(p,d)=>`أشهد أنني فحصت اليوم ${gx(p,'التلميذ','التلميذة')} ${p.prenom_ar||p.prenom} ${p.nom_ar||p.nom}، وأن ${gx(p,'حالته','حالتها')} الصحية لا تسمح بالحضور إلى المؤسسة التربوية لمدة ${arDays(d.jours)}، من <span dir="ltr">${fmtShort(d.du)}</span> إلى <span dir="ltr">${fmtShort(plusDays(d.du,d.jours-1))}</span>.`},
+ sport:{n:'Aptitude au sport',f:['sport','compet'],ar:true,
+  fr:(p,d)=>`certifie avoir examiné ce jour ${civ(p)} ${fullName(p)}, ${gx(p,'né','née')} le ${fmtShort(p.naiss)}, et qu'${gx(p,'il','elle')} ne présente pas, ce jour, de contre-indication cliniquement décelable à la pratique de : ${d.sport||'…'}${d.compet?', y compris en compétition':''}.`,
+  arT:(p,d)=>`أشهد أنني فحصت اليوم ${p.prenom_ar||p.prenom} ${p.nom_ar||p.nom}، وأنه لا يوجد عند الفحص أي مانع طبي ظاهر لممارسة رياضة ${d.sport||'…'}${d.compet?'، بما في ذلك المنافسات':''}.`},
+ noncontagion:{n:'Non-contagion (école, crèche)',f:[],ar:true,
+  fr:p=>`certifie avoir examiné ce jour ${fullName(p)}, ${gx(p,'né','née')} le ${fmtShort(p.naiss)}, et qu'${gx(p,'il','elle')} ne présente pas, ce jour, de signe clinique de maladie contagieuse.`,
+  arT:p=>`أشهد أنني فحصت اليوم ${p.prenom_ar||p.prenom} ${p.nom_ar||p.nom}، وأنه لا تظهر عند الفحص أي علامة سريرية لمرض معد.`},
+ aptitude:{n:'Aptitude (emploi, concours, stage)',f:['objet'],ar:false,
+  fr:(p,d)=>`certifie avoir examiné ce jour ${civ(p)} ${fullName(p)}, ${gx(p,'né','née')} le ${fmtShort(p.naiss)}, et qu'${gx(p,'il','elle')} ne présente pas, ce jour, de signe clinique d'affection incompatible avec : ${d.objet||'…'}.`},
+ prenuptial:{n:'Certificat prénuptial',f:[],ar:false,warn:'Contenu et examens exigés par la réglementation tunisienne à vérifier avant la vraie version.',
+  fr:p=>`certifie avoir examiné ce jour ${civ(p)} ${fullName(p)}, ${gx(p,'né','née')} le ${fmtShort(p.naiss)}, en vue du mariage, conformément à la réglementation en vigueur.`},
+ lesions:{n:'Constatation de lésions (coups et blessures)',f:['lesions','itt'],ar:false,warn:'Certificat médico-légal : décrire précisément ce qui est constaté, rapporter les faits « selon ses dires », ne jamais désigner de responsable. Modèle à valider.',
+  fr:(p,d)=>`certifie avoir examiné ce jour ${civ(p)} ${fullName(p)}, ${gx(p,'né','née')} le ${fmtShort(p.naiss)}, qui déclare avoir été victime d'une agression. ${gx(p,'Il','Elle')} présente : ${d.lesions||'…'}. Ces lésions entraînent, sauf complications, une incapacité totale de travail (ITT) de ${d.itt||0} jour${d.itt>1?'s':''}.`},
+ libre:{n:'Certificat libre',f:['texte'],ar:false,fr:(p,d)=>`certifie avoir examiné ce jour ${civ(p)} ${fullName(p)}, ${gx(p,'né','née')} le ${fmtShort(p.naiss)}. ${d.texte||'…'}`}
+};
+const FIELDS={jours:['Nombre de jours','number'],du:['À partir du','date'],sport:['Sport','text','Ex. football'],compet:['En compétition','check'],objet:['Pour','text','Ex. stage à la STEG, concours d\'entrée'],lesions:['Lésions constatées','area','Ex. ecchymose de 4 cm à la face externe du bras gauche'],itt:['ITT (jours)','number'],texte:['Texte','area','']};
+function certSheet(k){
+ const p=pat(k.pid),T=CT[k.type],bi=k.langue==='bilingue'&&T.ar;
+ const body=`<p class="num">N° ${esc(k.num||'(attribué à l\'enregistrement)')}${k.remplace?` · annule et remplace le n° ${esc(k.remplace)}`:''}</p>
+  <p class="ct">Je soussignée, Dr Leïla Ben Salah, ${esc(T.fr(p,k.d))}</p>
+  ${bi?`<p class="ct ar" lang="ar">${T.arT({...p,prenom:esc(p.prenom),nom:esc(p.nom),prenom_ar:esc(p.prenom_ar),nom_ar:esc(p.nom_ar)},{...k.d,sport:esc(k.d.sport||'')})}</p>`:''}
+  <p class="ct">Certificat remis en main propre à l'intéressé${gx(p,'','e')} pour servir et valoir ce que de droit.</p>`;
+ const ov=k.annule?'<div class="ov">ANNULÉ</div>':k.dup?'<div class="ov">DUPLICATA</div>':'';
+ return sheetHTML(p,[],'fr',k.date,'CERTIFICAT MÉDICAL').replace('<div class="sheet">','<div class="sheet" style="position:relative">'+ov).replace('<ol></ol>',`<div class="cbody">${body}</div>`);
+}
+function certEditor(pid,pre){
+ S.ce={pid,type:pre?.type||'repos',langue:pre?.langue||'fr',remplace:pre?.remplace||null,d:{jours:1,du:TODAY,sport:'',compet:false,objet:'',lesions:'',itt:0,texte:'',...(pre?.d||{})}};
+ const draw=()=>{const c=S.ce,T=CT[c.type],p=pat(pid);
+  modal(`${dh((c.remplace?'Remplacer le certificat n° '+esc(c.remplace):'Certificat médical')+' · '+esc(fullName(p)))}
+  <div class="rep"><div>
+   <label>Type de certificat</label><div class="opts" style="margin-bottom:12px">${Object.entries(CT).map(([k,t])=>`<button data-act="cetype" data-v="${k}" aria-pressed="${c.type===k}">${t.n}</button>`).join('')}</div>
+   ${T.f.map(f=>{const [l,t,ph]=FIELDS[f],v=c.d[f];return t==='check'?`<label class="ck" style="margin-bottom:12px"><input type="checkbox" data-cf="${f}" ${v?'checked':''}> ${l}</label>`
+    :t==='area'?`<div style="margin-bottom:12px"><label for="cf-${f}">${l}</label><textarea id="cf-${f}" data-cf="${f}" placeholder="${esc(ph||'')}">${esc(v)}</textarea></div>`
+    :`<div style="margin-bottom:12px"><label for="cf-${f}">${l}</label><input id="cf-${f}" type="${t}" data-cf="${f}" value="${esc(v)}" ${t==='number'?'min="0" max="365" inputmode="numeric"':''} ${f==='du'?`min="${TODAY}"`:''} placeholder="${esc(ph||'')}"></div>`}).join('')}
+   <label>Langue</label><div class="opts" style="margin-bottom:12px"><button data-act="celang" data-v="fr" aria-pressed="${c.langue==='fr'||!T.ar}">Français</button>${T.ar?`<button data-act="celang" data-v="bilingue" aria-pressed="${c.langue==='bilingue'}">Français + arabe</button>`:''}</div>
+   <p class="note">Date de l'examen : aujourd'hui, ${fmtShort(TODAY)}. Un certificat ne peut être ni antidaté ni rédigé sans examen.${c.type==='repos'?' Le diagnostic n\'apparaît pas : le certificat est remis à l\'employeur.':''}</p>
+   ${T.warn?`<p class="dup">${T.warn}</p>`:''}${T.ar&&c.langue==='bilingue'?'<p class="note">Texte arabe à faire relire avant la vraie version.</p>':''}
+  </div><div id="ceprev">${certSheet({pid,type:c.type,langue:c.langue,d:c.d,date:TODAY,remplace:c.remplace})}</div></div>
+  <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" data-act="close">Annuler</button><button class="btn p" data-act="cesave">Enregistrer et imprimer</button></div>
+  <p class="note" style="text-align:end">Une fois enregistré, le certificat est numéroté et ne peut plus être modifié : seulement annulé et remplacé.</p>`,true);
+ };
+ certEditor.draw=draw;draw();
+}
+const certPrev=()=>{const c=S.ce,el=document.getElementById('ceprev');if(el)el.innerHTML=certSheet({pid:c.pid,type:c.type,langue:c.langue,d:c.d,date:TODAY,remplace:c.remplace})};
+function certView(id){
+ const k=S.K.find(x=>x.id===id),p=pat(k.pid);const rep=k.annule&&S.K.find(x=>x.remplace===k.num);
+ modal(`${dh('Certificat n° '+esc(k.num)+' · '+esc(fullName(p)))}${certSheet({...k,dup:!k.annule})}
+  <p class="note" style="margin-top:10px">${CT[k.type].n} · délivré le ${fmtShort(k.date)}${k.annule?` · annulé${rep?` et remplacé par le n° ${esc(rep.num)}`:''}`:''}</p>
+  <div class="row" style="justify-content:flex-end">${k.annule?'':`<button class="btn" data-act="cerepl" data-id="${k.id}">Annuler et remplacer</button><button class="btn p" data-act="print">Imprimer un duplicata</button>`}</div>`,true);
+ document.getElementById('print').innerHTML=certSheet({...k,dup:true});
+}
+const kRow=k=>{const p=pat(k.pid);return`<tr><td>${esc(k.num)}</td><td>${fmtShort(k.date)}</td><td>${isMed()||true?`<button class="link" data-act="fiche" data-id="${p.id}">${esc(fullName(p))}</button>`:''}</td><td>${CT[k.type].n}${k.type==='repos'||k.type==='scolaire'?` · ${k.d.jours} j`:''}</td>
+ <td>${k.annule?'<span class="chip">Annulé</span>':k.remplace?`<span class="chip arrive">Remplace ${esc(k.remplace)}</span>`:'<span class="chip arrive">Valide</span>'}</td><td>${isMed()?`<button class="btn s" data-act="ceview" data-id="${k.id}">Voir</button>`:''}</td></tr>`};
+const kTable=L=>L.length?`<div class="scroll"><table class="stack" style="margin-top:8px"><thead><tr><th>N°</th><th>Date</th><th>Patient</th><th>Type</th><th>Statut</th><th></th></tr></thead><tbody>${L.map(kRow).join('')}</tbody></table></div>`:'<p class="note">Aucun certificat.</p>';
+V.certificats=()=>{
+ const L=S.K.slice().sort((a,b)=>b.num.localeCompare(a.num));const m=L.filter(k=>k.date.slice(0,7)===TODAY.slice(0,7)&&!k.annule).length;
+ return`<div class="head"><div><h1>Certificats médicaux</h1><div class="sub">Registre numéroté de tous les certificats délivrés · ${m} ce mois-ci</div></div>${isMed()?'<button class="btn p" data-act="cenew">+ Nouveau certificat</button>':''}</div>
+ <div class="panel">${kTable(L)}</div>${isMed()?'':'<p class="note" style="margin-top:12px">Mode secrétaire : le registre est visible, la rédaction et la réimpression sont réservées au médecin.</p>'}`;
+};
+const certsPanel=p=>{const L=S.K.filter(k=>k.pid===p.id).sort((a,b)=>b.num.localeCompare(a.num));
+ return`<div class="panel"><div class="row" style="justify-content:space-between"><h2>Certificats</h2>${isMed()?`<button class="btn s" data-act="cefor" data-id="${p.id}">+ Certificat</button>`:''}</div>${kTable(L)}</div>`};
+function certSave(){
+ const c=S.ce,T=CT[c.type],p=pat(c.pid);
+ if(T.f.includes('jours')&&!(c.d.jours>0)){toast('Indiquez le nombre de jours');return}
+ if(T.f.includes('du')&&c.d.du<TODAY){toast('Un certificat ne peut pas être antidaté');return}
+ if(c.type==='sport'&&!c.d.sport.trim()){toast('Indiquez le sport');return}
+ if(c.type==='lesions'&&!c.d.lesions.trim()){toast('Décrivez les lésions constatées');return}
+ S.kseq=(S.kseq||141)+1;const num=`${TODAY.slice(0,4)}-${String(S.kseq).padStart(4,'0')}`;
+ const k={id:'k'+uid(),num,pid:c.pid,type:c.type,langue:T.ar?c.langue:'fr',d:{...c.d,jours:+c.d.jours||0,itt:+c.d.itt||0},date:TODAY,remplace:c.remplace};
+ if(c.remplace){const o=S.K.find(x=>x.num===c.remplace);if(o)o.annule=true}
+ S.K.push(k);save();
+ modal(`${dh('Certificat n° '+num+' enregistré')}${certSheet(k)}<div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-act="close">Fermer</button><button class="btn p" data-act="print">Imprimer</button></div>
+  <p class="note">Si la fenêtre d'impression ne s'ouvre pas ici, ouvrez le fichier du prototype directement dans votre navigateur.</p>`,true);
+ document.getElementById('print').innerHTML=certSheet(k);
+ if(S.view!=='consult')render();toast(`Certificat n° ${num} ajouté au registre`);
 }
 
 /* ---------- Reprise des dossiers papier ---------- */
@@ -1003,6 +1097,14 @@ const A={
  newrdv:e=>rdvForm(e.dataset.id),
  rfpick:()=>{const f=S.rf;S.picking=true;pickPatient('Choisir le patient',pid=>{S.picking=false;f.pid=pid;rdvForm.draw()})},
  scan:e=>scanModal(e.dataset.id),
+ cefor:e=>certEditor(e.dataset.id),
+ cenew:()=>{S.picking=true;pickPatient('Certificat pour quel patient ?',pid=>{S.picking=false;certEditor(pid)})},
+ cetype:e=>{S.ce.type=e.dataset.v;certEditor.draw()},
+ celang:e=>{S.ce.langue=e.dataset.v;certEditor.draw()},
+ cesave:certSave,
+ ceview:e=>certView(e.dataset.id),
+ cerepl:e=>{const k=S.K.find(x=>x.id===e.dataset.id);certEditor(k.pid,{type:k.type,langue:k.langue,d:{...k.d,du:k.d.du&&k.d.du>=TODAY?k.d.du:TODAY},remplace:k.num})},
+ ascert:e=>{const x=AS().points[+e.dataset.i];x.vu=true;store();certEditor(S.cons.pid,x.cert)},
  extog:e=>{const c=S.cons,id=e.dataset.id;c.exams=c.exams||[];c.exams=c.exams.includes(id)?c.exams.filter(x=>x!==id):[...c.exams,id];if(!c.indication&&c.motif)c.indication=c.motif;save();const y=scrollY;render();scrollTo(0,y)},
  expreview:()=>{const {p,lignes}=exDemandeSheet();preview(p,lignes,'fr',TODAY,'DEMANDE D\'EXAMENS')},
  exjoin:e=>joinModal(e.dataset.id),
@@ -1042,12 +1144,14 @@ document.addEventListener('click',e=>{
 document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal')close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 document.addEventListener('input',e=>{
+ const cf2=e.target.dataset.cf;if(cf2&&S.ce&&e.target.type!=='checkbox'){S.ce.d[cf2]=e.target.type==='number'?(+e.target.value||0):e.target.value;certPrev();return}
  const pv=e.target.dataset.pv;if(pv!=null&&S.rep){S.rep.props[+pv].val=e.target.value;return}
  if(e.target.id==='as-consent'){AS().consent=e.target.checked;store();drawAsst();return}
  const k=e.target.dataset.c;if(k&&S.cons){S.cons[k]=e.target.value;store();if(k==='poids'||k==='taille')document.getElementById('imc').textContent=imc(S.cons)}
 });
 document.addEventListener('change',e=>{
  const ra=e.target.dataset.ra;if(ra!=null&&S.rd){S.rd.add[+ra]=e.target.checked;return}
+ const cf=e.target.dataset.cf;if(cf&&S.ce){S.ce.d[cf]=e.target.type==='checkbox'?e.target.checked:e.target.type==='number'?(+e.target.value||0):e.target.value;certPrev();return}
  const pi=e.target.dataset.pi;if(pi!=null&&S.rep){S.rep.props[+pi].ok=e.target.checked;return}
  const ii=e.target.dataset.ii;if(ii!=null&&S.imp){S.imp[+ii].ok=e.target.checked;drawImp();return}
  const i=e.target.dataset.li;if(i!=null&&S.cons){S.cons.lignes[+i][e.target.dataset.f]=e.target.value;save();

@@ -269,6 +269,36 @@ d'IRM, de scanner, d'échographie et de biologie.
 - Tableau « Examens » : résultats à lire, examens en attente, résultats lus récemment ; badge « Résultat à lire »
   dans la salle d'attente et dans le résumé du patient pendant la consultation.
 
+### F20 : Certificats médicaux (M)
+Objectif : un certificat juste et bien rédigé en moins d'une minute, et un **registre** qui protège le médecin.
+
+**Types (modèles modifiables par le médecin)** **[À VALIDER : formulations et cas propres à la Tunisie]**
+- Arrêt de travail (repos), avec le nombre de jours, la date de début et la date de fin calculée.
+- Dispense ou repos scolaire.
+- Aptitude au sport, en loisir ou en compétition.
+- Non-contagion (école, crèche).
+- Aptitude (emploi, concours, stage).
+- Certificat prénuptial : contenu et examens exigés par la réglementation à vérifier.
+- Constatation de lésions (coups et blessures) avec ITT : certificat médico-légal, faits rapportés « selon ses
+  dires », aucun responsable désigné.
+- Certificat libre. Plus tard : formulaires officiels (CNAM, décès, permis de conduire) selon la réglementation (C).
+
+**Rédaction**
+- Pré-rempli avec l'identité du patient et du médecin ; aperçu A5 en direct ; français, ou français et arabe pour
+  les types courants.
+- **Jamais antidaté** : la date de l'examen est toujours celle du jour, et une date de début dans le passé est
+  refusée.
+- **Secret médical** : aucun diagnostic sur les certificats remis à un tiers (employeur, école).
+- Création en un clic depuis la consultation, ou depuis le point d'attention de l'assistant vocal quand le
+  patient a demandé un certificat (F18).
+
+**Registre**
+- Numéro unique par cabinet (AAAA-NNNN), date, patient, type, statut.
+- Un certificat enregistré **ne se modifie plus** : il peut être **annulé et remplacé** (le nouveau indique « annule
+  et remplace le n° … »), ou réimprimé avec la mention **DUPLICATA**.
+- La secrétaire voit le registre ; la rédaction et la réimpression sont réservées au médecin.
+- Acte « Certificat seul » dans la caisse, pour les certificats délivrés sans consultation.
+
 ## 5. Exigences non fonctionnelles
 
 | Domaine | Exigence |

@@ -158,6 +158,14 @@ flowchart LR
 - **Plus tard** : réception automatique depuis les laboratoires et les centres d'imagerie (e-mail dédié par
   cabinet, ou API des partenaires), avec rapprochement automatique patient et examen, confirmé par la secrétaire.
 
+### D8 : Certificats et numérotation hors ligne (F20)
+- Un certificat enregistré est **figé** : pas de modification, seulement une annulation (avec date et auteur) et
+  un nouveau certificat qui le remplace. Le texte final est enregistré tel qu'imprimé, et pas seulement les
+  champs, pour pouvoir le reproduire à l'identique.
+- **Numérotation sans réseau** : deux appareils hors ligne ne doivent jamais donner le même numéro. Chaque
+  appareil réserve un **bloc de numéros** auprès du serveur (par exemple 50) quand il est en ligne, et puise
+  dedans. Le registre reste trié par numéro ; les trous éventuels (bloc non utilisé) sont visibles et expliqués.
+
 ## 5. Modèle de données (première version)
 
 Toutes les tables ont un `cabinet_id` et la Row Level Security est activée : un membre ne voit que son cabinet.
@@ -204,6 +212,11 @@ propositions      (id, page_id, patient_id, type: allergie|antecedent|traitement
                    validee_par, validee_at)
 -- + patients.statut_papier: aucun|a_reprendre|photographie|repris
 -- + colonne source sur antecedents, allergies, traitements_fond : saisie|papier (avec propositions.id)
+
+-- Certificats (registre visible par la secrétaire, contenu médecin uniquement)
+certificats       (id, cabinet_id, numero unique, patient_id, medecin_id, type, langue, champs jsonb,
+                   texte_final, delivre_le, annule_le null, annule_par null, remplace_id null)
+blocs_numeros     (id, cabinet_id, appareil_id, annee, debut, fin, reserve_le)
 
 -- Examens (demande visible par la secrétaire ; résultat et lecture médecin uniquement)
 examens           (id, cabinet_id, patient_id, consultation_id, type: biologie|imagerie|autre, libelle,
@@ -265,7 +278,7 @@ de vrais patients.
 | --- | --- |
 | Forme | Application web qui s'ouvre dans un navigateur, partageable par un lien |
 | Données | **Fictives uniquement**, stockées dans le navigateur ; aucun serveur |
-| Écrans | Salle d'attente du jour → fiche patient → consultation → ordonnance (aperçu et impression A5, bilingue) → encaissement → caisse du jour ; agenda simple ; reprise d'un dossier papier (pages, lecture **simulée**, validation) et import d'une liste Excel ; assistant vocal (consultation jouée, ou vrai micro en jeu de rôle avec résumé par Claude) ; examens demandés, résultats et lecture simulée des comptes rendus |
+| Écrans | Salle d'attente du jour → fiche patient → consultation → ordonnance (aperçu et impression A5, bilingue) → encaissement → caisse du jour ; agenda simple ; reprise d'un dossier papier (pages, lecture **simulée**, validation) et import d'une liste Excel ; assistant vocal (consultation jouée, ou vrai micro en jeu de rôle avec résumé par Claude) ; examens demandés, résultats et lecture simulée des comptes rendus ; certificats médicaux et registre |
 | Technique | Page web légère (HTML, CSS, JavaScript) pour aller vite et la publier sans compilation. La vraie application reprendra les écrans validés en Flutter |
 | Sortie attendue | Les réponses des médecins aux questions de la spécification (§9) et la liste des changements à faire |
 
