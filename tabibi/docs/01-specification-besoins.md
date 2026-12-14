@@ -37,7 +37,7 @@ CNAM et APCI, recettes, rappels WhatsApp, mode hors ligne, sauvegarde et export,
 (photos, résumé guidé, import Excel ; la lecture des photos par l'IA est en S).
 
 ### Plus tard
-Portail patient, téléconsultation, dictée vocale et compte rendu automatique par IA, modules de spécialité,
+Portail patient, téléconsultation, assistant vocal de consultation (F18, testé dès le pilote), modules de spécialité,
 cabinets avec plusieurs sites, télétransmission CNAM (si elle est ouverte aux éditeurs), application patient.
 
 ## 4. Exigences fonctionnelles
@@ -191,6 +191,49 @@ On ne cherche pas à tout numériser d'un coup.
 - Si la lecture par l'IA se fait sur un service situé hors de Tunisie, c'est un transfert de données de santé : même
   question que la décision D1 de l'architecture.
 
+### F18 : Assistant vocal de consultation (S, version 2 après un pilote)
+Objectif : le médecin **regarde son patient, pas son écran**. L'assistant écoute la consultation, résume au fur et à
+mesure et signale les points d'attention. Le médecin garde la main sur tout ce qui entre dans le dossier.
+
+**Écoute**
+- Démarrage **uniquement après l'accord du patient**, enregistré (case cochée, heure, par qui). Affichette dans la
+  salle d'attente et phrase type que le médecin peut lire au patient, en arabe et en français.
+- Indicateur d'écoute toujours visible ; boutons **Pause** et **Arrêter** à tout moment (par exemple pour un
+  examen intime ou un sujet que le patient ne veut pas voir écrit).
+- Transcription du **dialecte tunisien mêlé de français**, de l'arabe et du français. Distinction médecin /
+  patient (S).
+
+**Résumé en cours de consultation**
+- Résumé structuré mis à jour toutes les 15 à 30 secondes : motif, histoire de la maladie, automédication,
+  examen et constantes **dits à voix haute** par le médecin, demandes du patient.
+
+**Points d'attention** (rappels factuels, jamais un diagnostic ni une proposition de traitement)
+- **Sécurité** : un médicament évoqué alors qu'une allergie est connue ; un antécédent ou un traitement en cours
+  en rapport avec ce qui est dit (par exemple un asthme connu avec une gêne respiratoire).
+- **Demandes du patient** non encore traitées : certificat, renouvellement, courrier.
+- **Suivi** : APCI qui arrive à échéance, examen de suivi absent du dossier.
+- **Informations manquantes** : constante non prise, durée d'un traitement non précisée.
+- Chaque point peut être marqué « vu ». Le médecin peut signaler un point faux (pour améliorer l'outil).
+
+**Fin de consultation**
+- « Reporter dans la consultation » : remplit motif, examen et constantes. Le médecin **relit et corrige** avant
+  d'enregistrer.
+- Plus tard : brouillon d'ordonnance ou de certificat à partir de ce qui a été dit (C).
+
+**Données**
+- **L'audio n'est jamais conservé**. La transcription est supprimée à la fin de la consultation, sauf si le
+  médecin choisit de la garder dans le dossier.
+- Sans internet, l'assistant est indisponible ; la consultation se fait normalement.
+
+**À valider**
+- Consentement du patient et déclaration INPDP pour l'enregistrement de la voix **[À VALIDER avec le juriste]**.
+- Un outil qui donne des recommandations cliniques peut être considéré comme un **dispositif médical**. On limite
+  donc les points d'attention à des rappels factuels, et on demande un avis réglementaire **[À VALIDER]**.
+- Qualité de la transcription du dialecte tunisien : à mesurer sur des consultations **jouées** (jeu de rôle),
+  jamais sur de vrais patients avant validation.
+- Mesures de réussite : part des résumés reportés sans correction, temps de saisie gagné par consultation, nombre
+  de points d'attention jugés utiles par le médecin.
+
 ## 5. Exigences non fonctionnelles
 
 | Domaine | Exigence |
@@ -253,3 +296,5 @@ On ne cherche pas à tout numériser d'un coup.
 10. Ont-ils déjà des listes de patients dans Excel, dans un répertoire ou dans un autre logiciel ?
 11. Accepteraient-ils de prêter quelques dossiers anonymisés pour tester la lecture automatique ?
 12. Paieraient-ils pour un service de numérisation au démarrage ? Combien ?
+13. Accepteraient-ils qu'un assistant écoute la consultation ? Pensent-ils que leurs patients accepteraient ?
+14. Combien de temps passent-ils à écrire pendant et après chaque consultation ?

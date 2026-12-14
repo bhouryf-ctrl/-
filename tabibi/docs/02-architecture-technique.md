@@ -121,6 +121,29 @@ flowchart LR
 - **Import Excel ou CSV** : le fichier est lu sur l'appareil (aucun envoi avant validation). Une aide reconnaît
   les colonnes, la recherche floue repère les doublons, et l'import se fait par lot dans la file de synchronisation.
 
+### D6 : Assistant vocal de consultation (F18)
+```mermaid
+flowchart LR
+    M["Micro<br/>(PC, tablette ou téléphone)"] -->|"audio en continu"| T["Service de transcription<br/>(interface Transcripteur)"]
+    T -->|"texte"| APP["App Tabibi<br/>transcription locale"]
+    APP -->|"toutes les 15-30 s :<br/>contexte minimal + texte"| EF["Edge Function<br/>assistant-consultation"]
+    EF --> LLM["Claude (API Anthropic)"]
+    LLM -->|"JSON : résumé, points,<br/>champs proposés"| APP
+    APP --> DOC["Médecin relit<br/>et reporte"]
+```
+- **Transcription** : fournisseur derrière une interface `Transcripteur`, comme `SpeechToText` dans Al-Qadhiya, où
+  plusieurs moteurs sont déjà comparés sur le tunisien. Le moteur sera choisi après un banc d'essai sur des
+  consultations jouées en derja.
+- **Résumé et points d'attention** : une Edge Function appelle Claude avec une consigne fixe (rappels factuels
+  seulement, ne rien inventer, réponse en JSON) et un **contexte minimal** : âge, sexe, allergies, antécédents,
+  traitements, APCI. **Ni nom, ni CIN, ni téléphone** ne sont envoyés. Aucune clé d'API dans l'application.
+- **Données** : l'audio n'est traité qu'en mémoire, jamais stocké. La transcription reste sur l'appareil pendant
+  la consultation, puis elle est effacée, sauf choix du médecin. On garde seulement la trace du consentement et
+  des points d'attention avec leur statut (pour l'amélioration et l'audit).
+- **Fournisseurs** : contrats de traitement des données, options sans conservation. Si les services sont hors de
+  Tunisie, la question rejoint la décision D1 **[DÉCISION]**.
+- **Matériel** : un micro de table USB au cabinet, ou le téléphone posé sur le bureau.
+
 ## 5. Modèle de données (première version)
 
 Toutes les tables ont un `cabinet_id` et la Row Level Security est activée : un membre ne voit que son cabinet.
@@ -167,6 +190,12 @@ propositions      (id, page_id, patient_id, type: allergie|antecedent|traitement
                    validee_par, validee_at)
 -- + patients.statut_papier: aucun|a_reprendre|photographie|repris
 -- + colonne source sur antecedents, allergies, traitements_fond : saisie|papier (avec propositions.id)
+
+-- Assistant vocal (médecin uniquement)
+assistant_sessions(id, consultation_id, consentement_at, consentement_par, debut, fin,
+                   transcription_gardee bool, transcription text null)
+points_attention  (id, consultation_id, niveau: important|a_faire|info, texte,
+                   statut: affiche|vu|signale_faux, created_at)
 
 -- Référentiel et traçabilité
 medicaments       (id, nom_commercial, dci, forme, dosage, conditionnement, labo, tableau, version_ref)
@@ -216,7 +245,7 @@ de vrais patients.
 | --- | --- |
 | Forme | Application web qui s'ouvre dans un navigateur, partageable par un lien |
 | Données | **Fictives uniquement**, stockées dans le navigateur ; aucun serveur |
-| Écrans | Salle d'attente du jour → fiche patient → consultation → ordonnance (aperçu et impression A5, bilingue) → encaissement → caisse du jour ; agenda simple ; reprise d'un dossier papier (pages, lecture **simulée**, validation) et import d'une liste Excel |
+| Écrans | Salle d'attente du jour → fiche patient → consultation → ordonnance (aperçu et impression A5, bilingue) → encaissement → caisse du jour ; agenda simple ; reprise d'un dossier papier (pages, lecture **simulée**, validation) et import d'une liste Excel ; assistant vocal (consultation jouée, ou vrai micro en jeu de rôle avec résumé par Claude) |
 | Technique | Page web légère (HTML, CSS, JavaScript) pour aller vite et la publier sans compilation. La vraie application reprendra les écrans validés en Flutter |
 | Sortie attendue | Les réponses des médecins aux questions de la spécification (§9) et la liste des changements à faire |
 
@@ -231,3 +260,4 @@ de vrais patients.
 | 3 bis | Test de la lecture automatique sur des dossiers anonymisés, puis activation si la qualité est suffisante | 3 à 4 semaines, en parallèle |
 | 4 | Pilote auprès de 5 médecins pendant 4 semaines, puis corrections | 4 à 6 semaines |
 | 5 | Lancement commercial (abonnement), rappels automatiques, statistiques, modules de spécialité | |
+| 6 | Assistant vocal : banc d'essai sur des consultations jouées en derja, avis juridique et réglementaire, puis pilote avec 3 médecins volontaires | 6 à 8 semaines |

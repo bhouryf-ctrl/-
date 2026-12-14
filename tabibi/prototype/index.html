@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tabibi prototype</title>
-<meta name="claude:search" content="Prototype cliquable d'un logiciel de cabinet médical au logo de bâton d'Esculape : salle d'attente du jour, fiche patient, consultation avec constantes, ordonnance bilingue français-arabe imprimable, rendez-vous avec rappel WhatsApp, caisse du jour, reprise des dossiers papier par photo avec validation et import d'une liste Excel. Interface verte et blanche de type logiciel médical, avec un mode médecin et un mode secrétaire. Toutes les données sont fictives.">
+<meta name="claude:search" content="Prototype cliquable d'un logiciel de cabinet médical au logo de bâton d'Esculape : salle d'attente du jour, fiche patient, consultation avec constantes, ordonnance bilingue français-arabe imprimable, rendez-vous avec rappel WhatsApp, caisse du jour, assistant vocal qui résume la consultation et signale les points d'attention, reprise des dossiers papier par photo avec validation et import d'une liste Excel. Interface verte et blanche de type logiciel médical, avec un mode médecin et un mode secrétaire. Toutes les données sont fictives.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Manrope:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap">
 <style>
@@ -48,7 +48,8 @@ main{padding:24px max(3vw,16px) 40px;max-width:1280px;margin:0 auto}
 .head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:20px}
 .sub{color:var(--mute);margin-top:6px}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:24px;align-items:start}
-@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.grid.gc{grid-template-columns:minmax(0,320px) minmax(0,1fr)}.grid.g2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media(max-width:900px){.grid,.grid.gc,.grid.g2{grid-template-columns:minmax(0,1fr)}}
 .panel{background:var(--surf);border-radius:14px;padding:18px}
 .panel+.panel{margin-top:16px}
 .stats{display:flex;flex-wrap:wrap;gap:10px 28px}
@@ -171,6 +172,14 @@ footer{border-top:1px solid var(--line);padding:16px max(3vw,16px);color:var(--m
 .prop input[data-pv]{flex:1 1 100%}.prop.al{border-color:var(--red);background:var(--redsoft)}
 .ck{display:flex;align-items:center;gap:8px;color:var(--ink);margin:0;font-size:15px}.ck input{width:22px;min-height:22px}
 .prog{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:8px}.prog i{display:block;height:100%;background:var(--pri)}
+.asst{border:2px solid var(--pri);border-radius:14px;padding:16px;margin-bottom:22px;background:var(--card)}
+.asst .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:12px}@media(max-width:700px){.asst .cols{grid-template-columns:minmax(0,1fr)}}
+.tr{max-height:300px;overflow:auto;background:var(--surf);border-radius:10px;padding:10px 12px;font:15px/1.5 Manrope,"Noto Naskh Arabic",sans-serif;margin-top:6px}
+.tr .ln{margin-bottom:6px}.tr .ln b{color:var(--pri);font-size:13px;margin-inline-end:8px}.tr .pt{opacity:.6;font-style:italic}
+.pa{display:flex;gap:10px;align-items:center;justify-content:space-between;border-radius:10px;padding:8px 10px;margin-top:6px;background:var(--surf);font-size:15px}
+.pa.alert{background:var(--redsoft);color:var(--red)}.pa.warn{background:var(--ambersoft);color:var(--amber)}.pa .btn{flex:none}
+.live{display:inline-flex;align-items:center;gap:8px;color:var(--red);font-weight:800;font-size:14px}.live::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--red);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.25}}@media(prefers-reduced-motion:reduce){.live::before{animation:none}}
 .sticky{position:sticky;top:12px}
 @media(max-width:900px){.sticky{position:static}}
 </style>
@@ -420,9 +429,10 @@ V.consult=()=>{
  const t=(k,lab,ph='')=>`<div><label for="c-${k}">${lab}</label><textarea id="c-${k}" data-c="${k}" placeholder="${ph}">${esc(c[k])}</textarea></div>`;
  return`<div class="head"><div><h1>Consultation · ${esc(fullName(p))}</h1><div class="sub">${age(p)} · ${p.sexe==='F'?'femme':'homme'} · ${COUV[p.couv.regime]}${p.couv.qualite?' ('+esc(p.couv.qualite)+')':''}</div></div>
  <div class="row"><button class="btn" data-act="nav" data-v="salle">Salle d'attente</button><button class="btn p" data-act="finish">Terminer la consultation</button></div></div>
- <div class="grid" style="grid-template-columns:minmax(0,320px) minmax(0,1fr)">
+ <div class="grid gc">
  <aside class="sticky">${summary(p,last)}</aside>
  <div>
+  <section class="asst" id="asst">${asstHTML()}</section>
   <fieldset><legend>Motif et constantes</legend>
    <div style="margin-bottom:12px"><label for="c-motif">Motif</label><input id="c-motif" data-c="motif" value="${esc(c.motif)}" placeholder="Ex. fièvre et mal de gorge depuis 2 jours"></div>
    <div class="vit">${f('ta_sys','TA systolique','mmHg')}${f('ta_dia','TA diastolique','mmHg')}${f('pouls','Pouls','bpm')}${f('temp','Température','°C')}${f('poids','Poids','kg')}${f('taille','Taille','cm')}${f('glyc','Glycémie','g/l')}${f('spo2','SpO₂','%')}
@@ -475,7 +485,7 @@ V.fiche=()=>{
   <div class="sub">${age(p)} · né${p.sexe==='F'?'e':''} le ${fmtShort(p.naiss)} · ${esc(p.tel)}</div></div>
   <div class="row"><button class="btn" data-act="nav" data-v="patients">Tous les patients</button><button class="btn" data-act="newrdv" data-id="${p.id}">Prendre rendez-vous</button>
   ${isMed()?`<button class="btn p" data-act="startc" data-id="${p.id}">Démarrer une consultation</button>`:''}</div></div>
- <div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+ <div class="grid g2">
   <div><div class="panel"><h2>Administratif</h2><dl class="kv" style="margin-top:12px">
    <dt>Téléphone</dt><dd>${esc(p.tel)}</dd><dt>CIN</dt><dd>${esc(p.cin)||'—'}</dd>
    <dt>Couverture</dt><dd>${COUV[p.couv.regime]}</dd>${p.couv.num?`<dt>N° affilié</dt><dd>${esc(p.couv.num)}</dd><dt>Qualité</dt><dd>${esc(p.couv.qualite)}</dd>`:''}
@@ -629,6 +639,98 @@ function patientForm(){
  });
 }
 
+/* ---------- Assistant vocal de consultation ---------- */
+let DICT=null,SAMPLE=null,DEMO_T=null,MIC_T=null,BUSY=false,LAST=0;
+const R_=(r,p)=>({resume:r||[],points:p||[]});
+const SCRIPTS={
+ p2:[
+  ['Médecin','Bonjour Madame Ben Ali, qu\'est-ce qui vous amène ?'],
+  ['Patient','دكتور، عندي trois jours بالسخانة، و قريجتي توجعني برشة كي نبلع',R_(['Fièvre et douleur à la déglutition depuis 3 jours.'])],
+  ['Médecin','Vous avez pris quelque chose ?'],
+  ['Patient','شربت paracétamol برك، أما السخانة ترجع',R_(['Automédication par paracétamol, fièvre qui persiste.'])],
+  ['Médecin','Vous toussez ? Vous avez du mal à respirer ?'],
+  ['Patient','شوية كحة، و البارح بالليل ضيقة شوية في النفس، استعملت الـ spray متاعي زوز مرات',R_(['Toux légère ; gêne respiratoire la nuit dernière, salbutamol pris 2 fois.'],[{niveau:'important',texte:'Asthme connu et gêne respiratoire nocturne : à évaluer (auscultation, SpO₂).'}])],
+  ['Médecin','Je vous examine. 38,6 de température. Les amygdales sont rouges avec des points blancs, et il y a des ganglions sous la mâchoire.',R_(['Examen dicté : T 38,6 °C, amygdales rouges avec points blancs, ganglions sous-mandibulaires.'])],
+  ['Patient','نجم ناخذ amoxicilline ؟ صاحبتي خذاتو و برات بالفيسع',R_(['La patiente demande de l\'amoxicilline.'],[{niveau:'important',texte:'Allergie connue à la pénicilline (urticaire géante) : la patiente demande de l\'amoxicilline.'}])],
+  ['Médecin','Attendez, vous êtes allergique à la pénicilline, non ?'],
+  ['Patient','إيه، مرة جاتني حكة و حبوب في كامل بدني',R_(['Confirme l\'allergie : éruption avec démangeaisons après pénicilline.'])],
+  ['Médecin','Je vais faire un test rapide pour l\'angine, et vous prescrire autre chose.',R_([],[{niveau:'info',texte:'Test rapide de l\'angine évoqué : penser à noter son résultat.'}])],
+  ['Patient','و زادة نحب شهادة طبية للخدمة، يومين',R_(['Demande un certificat d\'arrêt de travail de 2 jours.'],[{niveau:'a_faire',texte:'Certificat médical de 2 jours demandé par la patiente.'}])]
+ ],
+ p1:[
+  ['Médecin','Bonjour Si Mohamed, comment ça va depuis la dernière fois ?'],
+  ['Patient','الحمد لله، أما ساعات ننسى الدواء متاع الليل، الـ metformine',R_(['Suivi du diabète de type 2 et de l\'HTA.','Oublis fréquents de la metformine du soir.'],[{niveau:'info',texte:'Observance : oublis de la prise du soir de metformine.'}])],
+  ['Médecin','Et votre glycémie à la maison ?'],
+  ['Patient','الصباح ديما بين 1,40 و 1,60',R_(['Glycémies à jeun à domicile entre 1,40 et 1,60 g/l.'],[{niveau:'info',texte:'Aucune HbA1c enregistrée dans Tabibi pour ce patient.'}])],
+  ['Patient','و حاجة أخرى، رجليا ساعات يتنملو، خاصة في الليل',R_(['Fourmillements des pieds, surtout la nuit.'],[{niveau:'important',texte:'Fourmillements des pieds chez un patient diabétique : penser à l\'examen des pieds.'}])],
+  ['Médecin','Je prends la tension… 136 sur 84.',R_(['TA mesurée : 136/84.'])],
+  ['Patient','و نحب نجدد الكارني متاع الـ APCI، قالولي في الكنام قريب يوفى',R_(['Demande le renouvellement de l\'APCI.'],[{niveau:'a_faire',texte:'APCI diabète et HTA : échéance proche, préparer le renouvellement.'}])],
+  ['Médecin','On va faire une prise de sang : HbA1c, créatinine et bilan lipidique.',R_(['Bilan prévu : HbA1c, créatinine, bilan lipidique.'])]
+ ]
+};
+const CHAMPS={p2:{motif:'Fièvre et douleur à la déglutition depuis 3 jours',examen:'T 38,6 °C. Amygdales érythémateuses avec points blancs, adénopathies sous-mandibulaires.',temp:'38,6'},
+ p1:{motif:'Suivi diabète de type 2 et HTA',examen:'Fourmillements nocturnes des pieds rapportés. Glycémies à jeun à domicile 1,40 à 1,60 g/l.',ta:'136/84'}};
+const AS=()=>S.cons&&(S.cons.asst||(S.cons.asst={consent:false,mode:null,on:false,lines:[],partial:'',resume:[],points:[],champs:null,msg:''}));
+const NIV={important:['Important','alert'],a_faire:['À faire','warn'],info:['Info','']};
+function asstHTML(){
+ const a=AS(),p=pat(S.cons.pid),demo=!!SCRIPTS[p.id];
+ const pts=a.points.filter(x=>!x.vu),vus=a.points.length-pts.length;
+ return`<div class="row" style="justify-content:space-between"><h2>Assistant vocal</h2>${a.on?`<span class="live">${a.mode==='demo'?'Consultation jouée en cours':'Écoute en cours'}</span>`:a.lines.length?'<span class="chip">Arrêté</span>':''}</div>
+ <label class="ck" style="margin-top:10px"><input type="checkbox" id="as-consent" ${a.consent?'checked':''} ${a.on?'disabled':''}> Le patient a accepté que la consultation soit écoutée</label>
+ <div class="row" style="margin-top:10px">${a.on?`<button class="btn r" data-act="asstop">Arrêter</button>`:`
+  <button class="btn p" data-act="asdemo" ${demo&&a.consent?'':'disabled'}>Démonstration : consultation jouée</button>
+  ${DICT?`<button class="btn" data-act="asmic" ${a.consent?'':'disabled'}>Micro (jeu de rôle uniquement)</button>`:''}`}</div>
+ <p class="note">${demo?'':'Démonstration disponible pour Amira Ben Ali et Mohamed Trabelsi. '}${DICT?'Micro : parlez en derja ou en français ; le résumé est fait par Claude. Jamais avec un vrai patient dans ce prototype.':'Le micro n\'est pas disponible dans cette fenêtre (navigateur Chrome ou Edge sur claude.ai, ou application Claude).'}</p>
+ ${a.msg?`<p class="dup">${esc(a.msg)}</p>`:''}
+ ${a.lines.length||a.on?`<div class="cols">
+  <div><h3>Ce qui est dit</h3><div class="tr" id="as-tr">${a.lines.map(l=>`<div class="ln">${l.who?`<b>${esc(l.who)}</b>`:''}<span dir="auto">${esc(l.text)}</span></div>`).join('')}${a.partial?`<div class="ln pt"><span dir="auto">${esc(a.partial)}</span></div>`:''}</div></div>
+  <div><h3>Résumé en cours${BUSY?' · mise à jour…':''}</h3>${a.resume.length?`<ul class="plain">${a.resume.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>`:'<p class="note">Le résumé apparaît au fil de la conversation.</p>'}
+  <h3 style="margin-top:14px">Points d'attention</h3>${pts.length?pts.map(x=>{const i=a.points.indexOf(x);return`<div class="pa ${NIV[x.niveau]?.[1]||''}"><span><b>${NIV[x.niveau]?.[0]||'Info'}</b> · ${esc(x.texte)}</span><button class="btn s" data-act="asvu" data-i="${i}">Vu</button></div>`}).join(''):'<p class="note">Aucun pour l\'instant.</p>'}
+  ${vus?`<p class="note">${vus} point${vus>1?'s':''} marqué${vus>1?'s':''} comme vu${vus>1?'s':''}.</p>`:''}</div></div>
+  <div class="row" style="justify-content:space-between;margin-top:12px"><p class="note" style="margin:0;flex:1 1 260px">L'audio n'est pas conservé. La transcription est effacée à la fin de la consultation.</p>
+  <button class="btn p" data-act="asreport" ${a.champs?'':'disabled'}>Reporter dans la consultation</button></div>`:''}`;
+}
+function drawAsst(){const el=document.getElementById('asst');if(!el||!S.cons)return;el.innerHTML=asstHTML();const t=document.getElementById('as-tr');if(t)t.scrollTop=t.scrollHeight}
+function addRes(a,x){if(!x)return;x.resume.forEach(r=>a.resume.push(r));x.points.forEach(q=>a.points.push({...q,vu:false}))}
+function asStop(){
+ const a=AS();clearInterval(DEMO_T);DEMO_T=null;clearInterval(MIC_T);MIC_T=null;
+ if(a&&a.on&&a.mode==='mic'&&DICT){DICT.stop().catch(()=>{}).finally(()=>{a.partial='';summarize(true)})}
+ if(a){a.on=false;store()}drawAsst();
+}
+function summarize(force){
+ const a=AS();if(!a||!SAMPLE||BUSY||!a.lines.length)return;
+ if(!force&&(Date.now()-LAST<15000||!a.dirty))return;
+ BUSY=true;LAST=Date.now();a.dirty=false;drawAsst();
+ const p=pat(S.cons.pid);
+ const ctx={age:age(p),sexe:p.sexe==='F'?'femme':p.sexe==='H'?'homme':'',allergies:p.allergies.map(x=>`${x.sub} (${x.reac})`),antecedents:p.antecedents,traitements:p.traitements,
+  apci:p.apci.map(x=>`${x.lib}, échéance dans ${daysTo(x.fin)} jours`),
+  dernieres_consultations:S.C.filter(c=>c.pid===p.id).slice(-2).map(c=>`${c.day} : ${c.motif} ; ${c.diag}`)};
+ const prompt=`Tu es l'assistant de consultation d'un médecin généraliste en Tunisie. On te donne le contexte du patient et la transcription en cours de la consultation (dialecte tunisien, arabe et français mêlés ; le locuteur n'est pas toujours indiqué ; la transcription peut contenir des erreurs).
+Réponds uniquement en JSON, en français :
+{"resume":["phrases courtes de style médical : motif, histoire, automédication, examen et constantes dits par le médecin, demandes du patient"],
+ "points":[{"niveau":"important"|"a_faire"|"info","texte":"rappel court"}],
+ "champs":{"motif":"","examen":"","temperature":"","ta":""}}
+Règles pour les points d'attention : uniquement des rappels factuels tirés de ce qui a été dit et du dossier (allergie connue et médicament évoqué, antécédent ou traitement en rapport, demande du patient non encore traitée, suivi ou échéance, information manquante). Aucun diagnostic, aucune proposition de traitement. N'invente rien qui n'a pas été dit. Au plus 6 points, au plus 10 phrases de résumé. Champs vides si l'information n'a pas été dite.
+Contexte du patient : ${JSON.stringify(ctx)}
+Transcription :
+${a.lines.map(l=>(l.who?l.who+' : ':'')+l.text).join('\n')}`;
+ SAMPLE.json(prompt,{modelTier:'default',cache:false}).then(r=>{
+  const vus=new Set(a.points.filter(x=>x.vu).map(x=>x.texte));
+  a.resume=Array.isArray(r?.resume)?r.resume.slice(0,10).map(String):a.resume;
+  if(Array.isArray(r?.points))a.points=r.points.slice(0,6).map(x=>({niveau:NIV[x?.niveau]?x.niveau:'info',texte:String(x?.texte||''),vu:vus.has(String(x?.texte||''))})).filter(x=>x.texte);
+  const c=r?.champs||{};a.champs={motif:String(c.motif||''),examen:String(c.examen||''),temp:String(c.temperature||''),ta:String(c.ta||'')};a.msg='';
+ }).catch(e=>{a.msg=e?.code==='rate_limited'?'Trop de demandes : le résumé reprendra dans un moment.':e?.code==='not_granted'?'Résumé automatique refusé dans cette fenêtre.':'Le résumé n\'a pas pu être mis à jour.';
+  if(e?.code==='not_granted')SAMPLE=null;if(e?.code==='rate_limited')LAST=Date.now()+30000;
+ }).finally(()=>{BUSY=false;store();drawAsst()});
+}
+(async()=>{try{if(!window.claude?.use)return;
+ const [d,s]=await Promise.all([window.claude.use('dictation').catch(()=>null),window.claude.use('sample').catch(()=>null)]);
+ SAMPLE=s;DICT=d;
+ if(DICT){DICT.onPartial(({text})=>{const a=AS();if(a&&a.on&&a.mode==='mic'){a.partial=text;drawAsst()}});
+  DICT.onFinal(({text})=>{const a=AS();if(a&&a.mode==='mic'&&text.trim()){a.lines.push({who:'',text});a.partial='';a.dirty=true;store();drawAsst();summarize(false)}});
+  DICT.onState(({state})=>{const a=AS();if(a&&a.mode==='mic'&&state==='idle'&&a.on){asStop()}});}
+ drawAsst();
+}catch(e){}})();
 /* ---------- Reprise des dossiers papier ---------- */
 const PAPL={a_reprendre:'Dossier papier à reprendre',photographie:'Pages photographiées, à valider par le médecin',repris:'Dossier papier repris'};
 const TYPES={allergie:'Allergie',antecedent:'Antécédent',traitement:'Traitement en cours',constante:'Constante ancienne'};
@@ -772,7 +874,7 @@ const A={
  preview:()=>preview(pat(S.cons.pid),S.cons.lignes,S.cons.langue,TODAY),
  oldord:e=>{const c=S.C.find(x=>x.id===e.dataset.id);preview(pat(c.pid),c.lignes,'bilingue',c.day)},
  print:()=>{try{window.print()}catch(err){toast('Impression indisponible dans cette fenêtre')}},
- finish:()=>{const c=S.cons,r=S.R.find(x=>x.id===c.rid),p=pat(c.pid);const n=v=>v===''?null:Number(String(v).replace(',','.'));
+ finish:()=>{asStop();const c=S.cons,r=S.R.find(x=>x.id===c.rid),p=pat(c.pid);const n=v=>v===''?null:Number(String(v).replace(',','.'));
   if(!c.motif&&!c.diag&&!c.lignes.length){toast('Renseignez au moins un motif, un diagnostic ou une ordonnance');return}
   const rec={id:'c'+uid(),pid:p.id,day:TODAY,motif:c.motif||'Consultation',ta_sys:n(c.ta_sys),ta_dia:n(c.ta_dia),poids:n(c.poids),glyc:n(c.glyc),diag:c.diag,lignes:c.lignes};
   S.C.push(rec);if(n(c.poids))p.poids=n(c.poids);if(n(c.taille))p.taille=n(c.taille);
@@ -791,6 +893,16 @@ const A={
  newrdv:e=>rdvForm(e.dataset.id),
  rfpick:()=>{const f=S.rf;S.picking=true;pickPatient('Choisir le patient',pid=>{S.picking=false;f.pid=pid;rdvForm.draw()})},
  scan:e=>scanModal(e.dataset.id),
+ asdemo:()=>{const a=AS();if(!a.consent)return;const sc=SCRIPTS[S.cons.pid];if(!sc)return;Object.assign(a,{mode:'demo',on:true,lines:[],resume:[],points:[],champs:null,msg:''});let i=0;
+  const pid=S.cons.pid;DEMO_T=setInterval(()=>{if(!S.cons||S.cons.pid!==pid){clearInterval(DEMO_T);return}const L=sc[i++];if(!L){a.champs=CHAMPS[pid];asStop();toast('Fin de la consultation jouée');return}a.lines.push({who:L[0],text:L[1]});addRes(a,L[2]);store();drawAsst()},2300);drawAsst()},
+ asmic:()=>{const a=AS();if(!a.consent||!DICT)return;Object.assign(a,{mode:'mic',on:true,lines:[],partial:'',resume:[],points:[],champs:null,msg:'',dirty:false});
+  DICT.start().catch(e=>{a.on=false;a.msg=e?.code==='not_granted'||e?.message==='not_granted'?'Micro refusé : la démonstration jouée reste disponible.':'Le micro n\'a pas pu démarrer.';drawAsst()});
+  MIC_T=setInterval(()=>summarize(false),5000);drawAsst()},
+ asstop:asStop,
+ asvu:e=>{AS().points[+e.dataset.i].vu=true;store();drawAsst()},
+ asreport:()=>{const a=AS(),c=S.cons,h=a.champs;if(!h)return;const put=(k,v)=>{if(!v)return;c[k]=c[k]?(c[k].includes(v)?c[k]:c[k]+' ; '+v):v};
+  put('motif',h.motif);put('examen',h.examen);if(h.temp&&!c.temp)c.temp=h.temp;const ta=(h.ta||'').match(/(\d{2,3})\s*\/\s*(\d{2,3})/);if(ta&&!c.ta_sys){c.ta_sys=ta[1];c.ta_dia=ta[2]}
+  save();render();toast('Motif, examen et constantes remplis : relisez avant de terminer')},
  pages:e=>{const p=pat(e.dataset.id);modal(`${dh('Pages du dossier papier · '+esc(fullName(p)))}<div class="pages">${p.scans.map(pageView).join('')}</div>`,true)},
  sample:e=>{const p=pat(e.dataset.id);p.scans.push({id:uid(),src:'sample',at:TODAY});if(p.papier!=='repris')p.papier='photographie';save();scanModal.msg();toast('Page d\'exemple ajoutée')},
  scandone:()=>{close();render()},
@@ -814,6 +926,7 @@ document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 document.addEventListener('input',e=>{
  const pv=e.target.dataset.pv;if(pv!=null&&S.rep){S.rep.props[+pv].val=e.target.value;return}
+ if(e.target.id==='as-consent'){AS().consent=e.target.checked;store();drawAsst();return}
  const k=e.target.dataset.c;if(k&&S.cons){S.cons[k]=e.target.value;store();if(k==='poids'||k==='taille')document.getElementById('imc').textContent=imc(S.cons)}
 });
 document.addEventListener('change',e=>{
@@ -827,7 +940,7 @@ setInterval(()=>{document.getElementById('clock').textContent=hm(now());if(S.vie
 function start(data){
  let s=data&&data.day===TODAY?data:null;
  if(!s){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.day===TODAY)s=j}catch(e){}}
- S=s||seed();S.picking=false;store();render();
+ S=s||seed();S.picking=false;if(S.cons?.asst)S.cons.asst.on=false;store();render();
  window.claude?.hot?.snapshot?.(()=>S);
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
