@@ -33,7 +33,8 @@ grossesse, etc.) viendront plus tard sous forme de modules.
 
 ### Version 1 (produit minimum)
 Compte et cabinet, patients, agenda, salle d'attente, consultation, ordonnance, documents courants, couverture
-CNAM et APCI, recettes, rappels WhatsApp, mode hors ligne, sauvegarde et export.
+CNAM et APCI, recettes, rappels WhatsApp, mode hors ligne, sauvegarde et export, reprise des dossiers papier
+(photos, résumé guidé, import Excel ; la lecture des photos par l'IA est en S).
 
 ### Plus tard
 Portail patient, téléconsultation, dictée vocale et compte rendu automatique par IA, modules de spécialité,
@@ -145,6 +146,51 @@ Priorités : **M** = indispensable (version 1), **S** = souhaitable (version 1 s
 - Fermeture du compte avec export préalable, en respectant les durées de conservation légales.
 - **Journal d'accès** : qui a consulté ou modifié quel dossier, et quand.
 
+### F17 : Reprise des dossiers papier (M, sauf mention contraire)
+Objectif : passer du papier à Tabibi **sans arrêter le cabinet**, en commençant par les patients qui reviennent.
+On ne cherche pas à tout numériser d'un coup.
+
+**a. Au fil des consultations (méthode principale)**
+- Statut de chaque patient : « Dossier papier à reprendre », « Pages photographiées, à valider » ou « Repris ».
+  Ce statut est visible dans la salle d'attente, pour que la secrétaire pense à photographier le dossier pendant
+  que le patient attend.
+- **Photographier le dossier** avec la tablette ou le téléphone : détection des bords, redressement, plusieurs
+  pages à la suite. Les photos sont jointes à la fiche, marquées « copie numérisée », avec la date et l'auteur.
+  Elles ne passent **jamais** par la galerie du téléphone.
+- La secrétaire peut photographier les pages, mais **ne peut pas les revoir** ensuite, car elles contiennent du
+  contenu médical (F02).
+- **Résumé guidé** pour le médecin, avec les photos affichées à côté : allergies, antécédents, traitement en cours,
+  APCI, dernières constantes utiles. Objectif : moins de 2 minutes par patient.
+
+**b. Lecture automatique par l'IA (S)**
+- L'IA lit les photos (texte tapé et écriture manuscrite, en français ou en arabe) et **propose** de remplir les
+  champs du résumé, en indiquant pour chacun si elle est sûre de sa lecture ou s'il faut vérifier.
+- **Rien n'entre dans le dossier sans la validation du médecin**, champ par champ. Une **allergie** n'est jamais
+  cochée d'avance : le médecin doit la confirmer en relisant la page.
+- Chaque information reprise garde sa provenance : « Repris du dossier papier, validé par le Dr X le JJ/MM/AAAA ».
+- La qualité de lecture doit être mesurée sur de vrais dossiers, anonymisés et avec l'accord des médecins,
+  avant d'en faire un argument commercial **[À VALIDER]**.
+
+**c. Import de listes existantes (M)**
+- Import d'un fichier Excel ou CSV de patients : reconnaissance des colonnes (nom, prénom, téléphone, date de
+  naissance, CIN), aperçu avant import, **détection des doublons**. Les patients importés sont marqués « dossier
+  papier à reprendre ».
+- Plus tard : import d'un agenda (Google Agenda, fichier) pour les rendez-vous à venir (C).
+
+**d. Suivi et priorités (S)**
+- Tableau de suivi : nombre de patients repris, nombre restant, et liste « à reprendre en priorité » (rendez-vous
+  aujourd'hui ou demain, malades chroniques et APCI).
+
+**e. Service de numérisation au démarrage (offre commerciale, C)**
+- Pour les cabinets qui veulent aller vite : une personne formée vient au cabinet avec un scanner rapide, crée les
+  fiches et joint les pages, sous engagement de confidentialité, sans jamais emporter de dossier.
+
+**Règles**
+- Les **originaux papier sont conservés** : la copie numérisée ne remplace pas l'obligation de conservation
+  **[À VALIDER avec le juriste]**.
+- Si la lecture par l'IA se fait sur un service situé hors de Tunisie, c'est un transfert de données de santé : même
+  question que la décision D1 de l'architecture.
+
 ## 5. Exigences non fonctionnelles
 
 | Domaine | Exigence |
@@ -191,6 +237,7 @@ Priorités : **M** = indispensable (version 1), **S** = souhaitable (version 1 s
 - Le temps moyen pour rédiger une ordonnance baisse de moitié par rapport à leur méthode actuelle.
 - Aucune perte de données.
 - Au moins 3 testeurs sur 5 se disent prêts à payer un abonnement.
+- Au bout de 3 mois, plus de 80 % des patients vus pendant cette période ont un dossier repris dans Tabibi.
 
 ## 9. Questions ouvertes (à poser aux médecins testeurs)
 
@@ -202,3 +249,7 @@ Priorités : **M** = indispensable (version 1), **S** = souhaitable (version 1 s
 6. Quel prix mensuel leur paraît raisonnable ?
 7. Qu'est-ce qui leur fait perdre le plus de temps aujourd'hui ?
 8. Utilisent-ils déjà un logiciel ? Lequel ? Qu'est-ce qui leur déplaît ?
+9. Combien de dossiers papier ont-ils ? Combien de patients reviennent dans l'année ? Comment les dossiers sont-ils classés ?
+10. Ont-ils déjà des listes de patients dans Excel, dans un répertoire ou dans un autre logiciel ?
+11. Accepteraient-ils de prêter quelques dossiers anonymisés pour tester la lecture automatique ?
+12. Paieraient-ils pour un service de numérisation au démarrage ? Combien ?

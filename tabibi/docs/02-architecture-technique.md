@@ -97,6 +97,30 @@ flowchart LR
 - Les règles de Row Level Security donnent accès à ces tables **uniquement au rôle `medecin`**.
 - Sur l'appareil d'une secrétaire, ces tables ne sont **jamais synchronisées**.
 
+### D5 : Reprise des dossiers papier (F17)
+```mermaid
+flowchart LR
+    A["Secrétaire<br/>photographie les pages"] --> B["Photos chiffrées<br/>sur l'appareil"]
+    B -->|"synchro"| C["Storage privé<br/>(bucket pages_papier)"]
+    C --> D["Edge Function<br/>lecture des pages"]
+    D --> E["Propositions<br/>(champ, valeur, confiance)"]
+    E --> F["Médecin valide<br/>champ par champ"]
+    F --> G["Dossier patient<br/>(avec provenance)"]
+```
+- **Capture** : paquet de numérisation de documents (détection des bords, redressement), images JPEG compressées
+  (environ 300 Ko par page), chiffrées sur l'appareil, jamais enregistrées dans la galerie.
+- **Stockage** : bucket Supabase Storage privé, accessible au seul rôle `medecin` du cabinet (règle sur le chemin
+  `cabinet_id/patient_id/...`). L'appareil de la secrétaire envoie les pages, puis les efface de son stockage local
+  une fois l'envoi confirmé.
+- **Lecture automatique** : une Edge Function envoie les pages à un modèle de vision et récupère une **liste
+  structurée** de propositions. Le fournisseur est derrière une interface `LecteurDossier`, ce qui permet de
+  le changer, ou de l'héberger en Tunisie si la décision D1 l'exige **[DÉCISION]**. Sans réseau, la reprise
+  reste possible en mode manuel (résumé guidé).
+- **Validation** : une proposition ne devient une donnée médicale que par une action du médecin, enregistrée dans
+  le journal d'accès. Les allergies ne sont jamais validées par défaut.
+- **Import Excel ou CSV** : le fichier est lu sur l'appareil (aucun envoi avant validation). Une aide reconnaît
+  les colonnes, la recherche floue repère les doublons, et l'import se fait par lot dans la file de synchronisation.
+
 ## 5. Modèle de données (première version)
 
 Toutes les tables ont un `cabinet_id` et la Row Level Security est activée : un membre ne voit que son cabinet.
@@ -134,6 +158,15 @@ lignes_ordonnance (id, ordonnance_id, medicament_id null, libelle, posologie, po
 modeles_ordo      (id, medecin_id, nom, lignes jsonb)
 documents         (id, patient_id, medecin_id, type: certificat|orientation|compte_rendu|piece_jointe,
                    titre, contenu, fichier_url null, created_at)
+
+-- Reprise des dossiers papier (médecin uniquement, sauf l'envoi des pages)
+pages_papier      (id, cabinet_id, patient_id, storage_path, page_num, prise_par, prise_at,
+                   statut: a_lire|lue|validee)
+propositions      (id, page_id, patient_id, type: allergie|antecedent|traitement|apci|constante,
+                   valeur jsonb, confiance: sure|a_verifier, statut: proposee|validee|rejetee,
+                   validee_par, validee_at)
+-- + patients.statut_papier: aucun|a_reprendre|photographie|repris
+-- + colonne source sur antecedents, allergies, traitements_fond : saisie|papier (avec propositions.id)
 
 -- Référentiel et traçabilité
 medicaments       (id, nom_commercial, dci, forme, dosage, conditionnement, labo, tableau, version_ref)
@@ -183,7 +216,7 @@ de vrais patients.
 | --- | --- |
 | Forme | Application web qui s'ouvre dans un navigateur, partageable par un lien |
 | Données | **Fictives uniquement**, stockées dans le navigateur ; aucun serveur |
-| Écrans | Salle d'attente du jour → fiche patient → consultation → ordonnance (aperçu et impression A5, bilingue) → encaissement → caisse du jour ; agenda simple |
+| Écrans | Salle d'attente du jour → fiche patient → consultation → ordonnance (aperçu et impression A5, bilingue) → encaissement → caisse du jour ; agenda simple ; reprise d'un dossier papier (pages, lecture **simulée**, validation) et import d'une liste Excel |
 | Technique | Page web légère (HTML, CSS, JavaScript) pour aller vite et la publier sans compilation. La vraie application reprendra les écrans validés en Flutter |
 | Sortie attendue | Les réponses des médecins aux questions de la spécification (§9) et la liste des changements à faire |
 
@@ -194,6 +227,7 @@ de vrais patients.
 | 0 | Spécification et architecture (ces documents), entretiens avec 5 médecins | 2 semaines |
 | 1 | Prototype cliquable, tests auprès des médecins | 2 à 3 semaines |
 | 2 | Démarches INPDP, choix de l'hébergement (D1), source des médicaments (D3) | En parallèle |
-| 3 | Version 1 : compte, patients, agenda, salle d'attente, consultation, ordonnance, caisse, hors ligne | 8 à 12 semaines |
+| 3 | Version 1 : compte, patients, agenda, salle d'attente, consultation, ordonnance, caisse, hors ligne, reprise des dossiers papier (photos, résumé guidé, import Excel) | 8 à 12 semaines |
+| 3 bis | Test de la lecture automatique sur des dossiers anonymisés, puis activation si la qualité est suffisante | 3 à 4 semaines, en parallèle |
 | 4 | Pilote auprès de 5 médecins pendant 4 semaines, puis corrections | 4 à 6 semaines |
 | 5 | Lancement commercial (abonnement), rappels automatiques, statistiques, modules de spécialité | |

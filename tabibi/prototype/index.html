@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tabibi prototype</title>
-<meta name="claude:search" content="Prototype cliquable d'un logiciel de cabinet médical au logo de bâton d'Esculape : salle d'attente du jour, fiche patient, consultation avec constantes, ordonnance bilingue français-arabe imprimable, rendez-vous avec rappel WhatsApp et caisse du jour. Interface verte et blanche de type logiciel médical, avec un mode médecin et un mode secrétaire. Toutes les données sont fictives.">
+<meta name="claude:search" content="Prototype cliquable d'un logiciel de cabinet médical au logo de bâton d'Esculape : salle d'attente du jour, fiche patient, consultation avec constantes, ordonnance bilingue français-arabe imprimable, rendez-vous avec rappel WhatsApp, caisse du jour, reprise des dossiers papier par photo avec validation et import d'une liste Excel. Interface verte et blanche de type logiciel médical, avec un mode médecin et un mode secrétaire. Toutes les données sont fictives.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Manrope:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#0c1613);--surf:light-dark(#f1f7f4,#14211c);--card:light-dark(#ffffff,#192822);
@@ -161,6 +161,16 @@ td.n,th.n{text-align:end;font-variant-numeric:tabular-nums}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
 footer{border-top:1px solid var(--line);padding:16px max(3vw,16px);color:var(--mute);font-size:13px;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
 .locked{background:var(--surf);border-radius:12px;padding:16px;color:var(--mute);font-weight:600}
+.paper{background:#fffdf3;color:#1d2b4d;font:21px/1.4 Caveat,cursive;padding:14px 18px 18px;border-radius:6px;border:1px solid #e6dfc4;background-image:repeating-linear-gradient(transparent 0 28px,#dfe7f1 28px 29px)}
+.paper p{margin:0 0 1px}.paper .ph{font:13px/1.3 Manrope,sans-serif;color:#7b7458;margin-bottom:8px}.paper .rd{color:#b0182b;font-weight:700}.paper .ar{font-size:19px;direction:rtl;text-align:right}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.thumb{width:72px;height:96px;object-fit:cover;border-radius:6px;border:1px solid var(--line);background:#fffdf3;color:#1d2b4d;font:16px/1.1 Caveat,cursive;display:flex;align-items:center;justify-content:center;text-align:center;padding:4px}
+.rep{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}@media(max-width:700px){.rep{grid-template-columns:minmax(0,1fr)}}
+.pages{display:flex;flex-direction:column;gap:10px;max-height:72vh;overflow:auto}.pages img{width:100%;border-radius:6px;border:1px solid var(--line)}
+.prop{border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:8px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between;background:var(--card)}
+.prop input[data-pv]{flex:1 1 100%}.prop.al{border-color:var(--red);background:var(--redsoft)}
+.ck{display:flex;align-items:center;gap:8px;color:var(--ink);margin:0;font-size:15px}.ck input{width:22px;min-height:22px}
+.prog{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:8px}.prog i{display:block;height:100%;background:var(--pri)}
 .sticky{position:sticky;top:12px}
 @media(max-width:900px){.sticky{position:static}}
 </style>
@@ -190,7 +200,7 @@ footer{border-top:1px solid var(--line);padding:16px max(3vw,16px);color:var(--m
 
 <script>
 {
-const KEY='tabibi-demo-v1';
+const KEY='tabibi-demo-v2';
 const pad=n=>String(n).padStart(2,'0');
 const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d)};
@@ -288,6 +298,8 @@ function seed(){
  ];
  const Y=[{id:'y1',day:TODAY,min:8*60+55,pid:'p4',acte:'Contrôle',montant:30,mode:'especes'}];
  const H=[410,360,450,520,330,480].map((t,i)=>{const day=addDays(i-6);return{day,total:parse(day).getDay()===0?0:t}});
+ const PAP={p1:'repris',p4:'repris',p5:'a_reprendre',p6:'a_reprendre',p7:'a_reprendre'};
+ P.forEach(p=>{p.papier=PAP[p.id]||null;p.scans=[];if(p.papier==='repris')p.repris={par:'Dr Leïla Ben Salah',le:addDays(-20)}});
  return{day:TODAY,t0:Date.now(),clock0:9*60+40,role:'medecin',view:'salle',pid:null,offline:false,pending:0,P,C,R,Y,H,cons:null};
 }
 
@@ -351,10 +363,11 @@ function rdvRow(r){
  if(r.statut==='vu')act=pay?`<span class="chip">Payé ${dt(pay.montant)}</span>`:`<button class="btn s" data-act="encaisser" data-id="${r.id}">Encaisser</button>`;
  const alerts=isMed()&&p.allergies.length?`<span class="chip alert">Allergie</span>`:'';
  const apci=p.apci.some(a=>daysTo(a.fin)<=30)?`<span class="chip warn">APCI à renouveler</span>`:'';
+ const pap=p.papier==='a_reprendre'?`<span class="chip warn">Dossier papier à reprendre</span>`:p.papier==='photographie'?`<span class="chip arrive">Pages papier à valider</span>`:'';
  return`<div class="item ${r.statut==='en_cours'?'cur':''}">
   <div class="t">${r.h?esc(r.h):'—'}<small>${r.h?'RDV':'Sans RDV'}</small></div>
   <div class="who"><button class="link" data-act="fiche" data-id="${p.id}">${esc(fullName(p))}</button>
-   <div class="meta">${age(p)} · ${COUV[p.couv.regime]} ${alerts} ${apci}</div>
+   <div class="meta">${age(p)} · ${COUV[p.couv.regime]} ${alerts} ${apci} ${pap}</div>
    <div class="row" style="margin-top:4px"><span class="chip ${r.statut} ${r.statut==='vu'&&!pay?'du':''}">${r.statut==='vu'&&!pay?'Vu · à encaisser':STAT[r.statut]}</span>${wait!=null?`<span class="note">attend depuis ${wait} min (arrivé à ${hm(r.arr)})</span>`:''}</div></div>
   <div class="act">${act}</div></div>`;
 }
@@ -468,7 +481,7 @@ V.fiche=()=>{
    <dt>Couverture</dt><dd>${COUV[p.couv.regime]}</dd>${p.couv.num?`<dt>N° affilié</dt><dd>${esc(p.couv.num)}</dd><dt>Qualité</dt><dd>${esc(p.couv.qualite)}</dd>`:''}
    <dt>Messages WhatsApp</dt><dd>${p.cons?'Accepte de les recevoir':'Pas de consentement'}</dd></dl>
    ${p.apci.length?`<div class="sec"><h3>APCI (prise en charge intégrale)</h3>${p.apci.map(a=>`<div>${esc(a.lib)} · échéance ${fmtShort(a.fin)} ${daysTo(a.fin)<=30?`<span class="chip warn">dans ${daysTo(a.fin)} j</span>`:''}</div>`).join('')}</div>`:''}
-   ${R.length?`<div class="sec"><h3>Prochains rendez-vous</h3>${R.map(r=>`<div>${fmtDay(r.day)} à ${esc(r.h||'—')}</div>`).join('')}</div>`:''}</div></div>
+   ${R.length?`<div class="sec"><h3>Prochains rendez-vous</h3>${R.map(r=>`<div>${fmtDay(r.day)} à ${esc(r.h||'—')}</div>`).join('')}</div>`:''}</div>${papPanel(p)}</div>
   <div>${isMed()?summary(p,null)+(ta.length>1?`<div class="panel"><h2>Tension systolique</h2><div class="bars" style="margin-top:12px">${ta.map(c=>`<div class="bar"><span>${fmtShort(c.day)}</span><i style="width:${Math.min(100,(c.ta_sys/180)*100)}%;${c.ta_sys>=140?'background:var(--red)':''}"></i><b>${c.ta_sys}/${c.ta_dia}</b></div>`).join('')}</div><p class="note">En rouge : 140 mmHg ou plus.</p></div>`:'')
    :`<div class="locked">Contenu médical réservé au médecin : antécédents, allergies, consultations et ordonnances ne sont pas visibles en mode secrétaire.</div>`}</div>
  </div>
@@ -478,12 +491,21 @@ V.fiche=()=>{
 };
 
 /* Patients */
+function papSuivi(){
+ const W=S.P.filter(p=>p.papier),done=W.filter(p=>p.papier==='repris').length;
+ const nx=p=>S.R.filter(r=>r.pid===p.id&&r.day>=TODAY&&['prevu','arrive','en_cours'].includes(r.statut)).sort((a,b)=>a.day.localeCompare(b.day))[0];
+ const L=W.filter(p=>p.papier!=='repris').map(p=>({p,n:nx(p)})).sort((a,b)=>(a.n?a.n.day:'9').localeCompare(b.n?b.n.day:'9'));
+ return`<div class="panel"><h2>Reprise des dossiers papier</h2><p class="sub">${done} repris sur ${W.length} patients qui ont un dossier papier</p>
+  <div class="prog"><i style="width:${W.length?done/W.length*100:0}%"></i></div>
+  ${L.length?`<h3 style="margin-top:14px">À reprendre en priorité</h3>`:''}${L.slice(0,8).map(({p,n})=>`<div style="margin-top:8px"><button class="link" data-act="fiche" data-id="${p.id}">${esc(fullName(p))}</button><div class="note">${PAPL[p.papier]}${n?` · vient ${n.day===TODAY?'aujourd\'hui':n.day===TOMORROW?'demain':'le '+fmtShort(n.day)}`:''}</div></div>`).join('')}
+  <button class="btn s" style="margin-top:14px" data-act="import">Importer une liste (Excel, CSV)</button></div>`;
+}
 V.patients=()=>{
  const soon=S.P.flatMap(p=>p.apci.filter(a=>daysTo(a.fin)<=30).map(a=>({p,a}))).sort((x,y)=>x.a.fin.localeCompare(y.a.fin));
  return`<div class="head"><div><h1>Patients</h1><div class="sub">${S.P.length} patients · recherche par nom, téléphone ou CIN, même avec une orthographe approchée</div></div>
   <button class="btn p" data-act="newp">+ Nouveau patient</button></div>
  <div class="grid"><div><input id="q" type="search" placeholder="Ex. « med trab », « 98555 », « amira »" aria-label="Rechercher un patient" value="${esc(S.q||'')}"><div class="list" id="plist" style="margin-top:12px"></div></div>
- <aside><div class="panel"><h2>APCI à renouveler</h2><p class="sub">Échéance dans les 30 prochains jours</p>
+ <aside>${papSuivi()}<div class="panel"><h2>APCI à renouveler</h2><p class="sub">Échéance dans les 30 prochains jours</p>
   ${soon.length?soon.map(({p,a})=>`<div style="margin-top:10px"><button class="link" data-act="fiche" data-id="${p.id}">${esc(fullName(p))}</button><div class="note">${esc(a.lib)} · ${fmtShort(a.fin)} (dans ${daysTo(a.fin)} j)</div></div>`).join(''):'<p class="note">Aucune.</p>'}</div></aside></div>`;
 };
 function plist(){
@@ -589,6 +611,7 @@ function patientForm(){
   ${g('np-tel','Téléphone','tel','Ex. 98 555 123')}${g('np-cin','CIN (facultatif)')}
   <div><label for="np-couv">Couverture</label><select id="np-couv">${Object.entries(COUV).map(([k,t])=>`<option value="${k}">${t}</option>`).join('')}</select></div>${g('np-num','N° d\'affilié')}</div>
   <label style="display:flex;gap:10px;align-items:center;margin-top:14px;color:var(--ink)"><input id="np-cons" type="checkbox" style="width:22px;min-height:22px" checked> Le patient accepte de recevoir des rappels par WhatsApp</label>
+  <label style="display:flex;gap:10px;align-items:center;margin-top:10px;color:var(--ink)"><input id="np-pap" type="checkbox" style="width:22px;min-height:22px"> Le patient a un dossier papier à reprendre</label>
   <div id="dup"></div>
   <div class="row" style="justify-content:flex-end;margin-top:18px"><button type="button" class="btn" data-act="close">Annuler</button><button class="btn p" type="submit">Créer la fiche</button></div></form>`);
  const v=id=>document.getElementById(id).value.trim();
@@ -599,11 +622,124 @@ function patientForm(){
  document.getElementById('pf').addEventListener('submit',e=>{e.preventDefault();
   if(!v('np-prenom')||!v('np-nom')||!v('np-naiss')){toast('Prénom, nom et date de naissance sont obligatoires');return}
   const p={id:'p'+uid(),prenom:v('np-prenom'),nom:v('np-nom'),nom_ar:'',prenom_ar:'',naiss:v('np-naiss'),sexe:v('np-sexe'),tel:v('np-tel'),cin:v('np-cin'),cons:document.getElementById('np-cons').checked,
-   couv:{regime:v('np-couv'),num:v('np-num'),qualite:''},apci:[],allergies:[],antecedents:[],traitements:[],poids:'',taille:''};
+   couv:{regime:v('np-couv'),num:v('np-num'),qualite:''},apci:[],allergies:[],antecedents:[],traitements:[],poids:'',taille:'',papier:document.getElementById('np-pap').checked?'a_reprendre':null,scans:[]};
   S.P.push(p);save();close();
   if(pickPatient.cb&&S.picking){S.picking=false;pickPatient.cb(p.id)}else{S.view='fiche';S.pid=p.id;render()}
   toast('Fiche créée');
  });
+}
+
+/* ---------- Reprise des dossiers papier ---------- */
+const PAPL={a_reprendre:'Dossier papier à reprendre',photographie:'Pages photographiées, à valider par le médecin',repris:'Dossier papier repris'};
+const TYPES={allergie:'Allergie',antecedent:'Antécédent',traitement:'Traitement en cours',constante:'Constante ancienne'};
+const SAMPLE_PROPS=()=>[
+ {type:'antecedent',val:'Lombalgie commune (2019)',sure:true},
+ {type:'antecedent',val:'Tension artérielle limite 145/90 (2021), à surveiller',sure:false},
+ {type:'allergie',val:'Sulfamides : éruption cutanée',sure:false},
+ {type:'traitement',val:'Oméprazole 20 mg : 1 gél si brûlures',sure:true},
+ {type:'constante',val:'TA 145/90 · poids 81 kg (mars 2021)',sure:false}
+];
+const samplePaper=()=>`<div class="paper"><div class="ph">Cabinet Dr L. Ben Salah · fiche n° 1187 · page fictive</div>
+ <p><b>MEJRI Karim</b> &nbsp; né le 9/9/85 &nbsp; Tél 50 555 505</p><p>Fumeur ~10 PA</p>
+ <p>12/3/19 : lombalgie commune, repos 3 j</p><p>15/3/21 : TA 145/90, à recontrôler · P = 81 kg</p>
+ <p class="rd">Allergie : SULFAMIDES (éruption)</p><p>Oméprazole 20 si brûlures</p><p class="ar" lang="ar">يدخّن · نصحتو باش يبطّل</p></div>`;
+const thumb=sc=>sc.src==='sample'?`<div class="thumb">Page d'exemple</div>`:`<img class="thumb" src="${esc(sc.src)}" alt="Page du dossier">`;
+const pageView=sc=>sc.src==='sample'?samplePaper():`<img src="${esc(sc.src)}" alt="Page du dossier papier">`;
+function papPanel(p){
+ if(!p.papier)return`<div class="panel"><h2>Dossier papier</h2><p class="note">Aucun dossier papier : patient créé dans Tabibi.</p><button class="btn s" data-act="haspaper" data-id="${p.id}">Ce patient a un dossier papier</button></div>`;
+ const n=p.scans.length;
+ return`<div class="panel"><h2>Dossier papier</h2><p><span class="chip ${p.papier==='repris'?'arrive':'warn'}">${PAPL[p.papier]}</span></p>
+  ${p.repris?`<p class="note">Repris le ${fmtShort(p.repris.le)} par ${esc(p.repris.par)}. Original papier conservé au cabinet.</p>`:''}
+  ${n?(isMed()?`<button class="thumbs" data-act="pages" data-id="${p.id}" aria-label="Agrandir les pages" style="background:none;border:0;padding:0">${p.scans.map(thumb).join('')}</button>`:`<p class="note">${n} page${n>1?'s':''} jointe${n>1?'s':''}, visible${n>1?'s':''} par le médecin uniquement.</p>`):''}
+  <div class="row" style="margin-top:10px"><button class="btn s" data-act="scan" data-id="${p.id}">${n?'Ajouter des pages':'Photographier le dossier'}</button>
+  ${isMed()&&p.papier!=='repris'?`<button class="btn p s" data-act="reprise" data-id="${p.id}">${n?'Lire et valider':'Résumé guidé'}</button>`:''}</div></div>`;
+}
+const shrink=f=>new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1100/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.7))};im.onerror=()=>res(null);im.src=r.result};r.onerror=()=>res(null);r.readAsDataURL(f)});
+function scanModal(pid){
+ const p=pat(pid);
+ modal(`${dh('Photographier le dossier · '+esc(fullName(p)))}
+  <p>Une photo par page, à plat et bien éclairée. Les photos sont jointes à la fiche et ne vont pas dans la galerie du téléphone.</p>
+  <div class="row"><label class="btn p" for="scanin" style="display:inline-flex;align-items:center;margin:0;color:var(--on-pri)">Prendre ou choisir des photos</label>
+  <input id="scanin" type="file" accept="image/*" capture="environment" multiple hidden>
+  ${pid==='p5'?`<button class="btn" data-act="sample" data-id="${pid}">Utiliser la page d'exemple (fictive)</button>`:''}</div>
+  <p id="scanmsg" style="font-weight:700">${p.scans.length} page${p.scans.length>1?'s':''} jointe${p.scans.length>1?'s':''}.</p>
+  <p class="note">Prototype : n'y mettez pas de vrais dossiers de patients.${pid==='p5'?'':' La page d\'exemple existe pour Karim Mejri.'}</p>
+  <div class="row" style="justify-content:flex-end"><button class="btn" data-act="scandone">Terminé</button></div>`);
+ const msg=()=>{document.getElementById('scanmsg').textContent=`${p.scans.length} page${p.scans.length>1?'s':''} jointe${p.scans.length>1?'s':''}.`};
+ scanModal.msg=msg;
+ document.getElementById('scanin').addEventListener('change',async e=>{let k=0;for(const f of e.target.files){const src=await shrink(f);if(src){p.scans.push({id:uid(),src,at:TODAY});k++}}
+  if(k){if(p.papier!=='repris')p.papier='photographie';save();msg();toast(`${k} page${k>1?'s':''} ajoutée${k>1?'s':''}`)}});
+}
+function reprise(pid){
+ const p=pat(pid);const smp=p.scans.some(s=>s.src==='sample');
+ S.rep={pid,smp,props:smp?SAMPLE_PROPS().map(x=>({...x,ok:x.type!=='allergie'&&x.sure})):[]};
+ const draw=()=>{const r=S.rep;
+  modal(`${dh('Reprise du dossier papier · '+esc(fullName(p)))}
+  <div class="rep"><div class="pages">${p.scans.length?p.scans.map(pageView).join(''):'<p class="note">Aucune page photographiée : remplissez le résumé en lisant le dossier papier.</p>'}</div>
+  <div><h3>${r.smp?'Proposé par la lecture automatique':'Résumé guidé'}</h3>
+  <p class="note">${r.smp?'Lecture simulée dans ce prototype. Cochez ce que vous confirmez : rien n\'entre dans le dossier sans votre validation.':'Dans le prototype, la lecture automatique n\'est simulée que sur la page d\'exemple de Karim Mejri. Ajoutez les éléments utiles à la main.'}</p>
+  <div>${r.props.map((x,i)=>`<div class="prop ${x.type==='allergie'?'al':''}"><label class="ck"><input type="checkbox" data-pi="${i}" ${x.ok?'checked':''}> ${TYPES[x.type]}</label>
+   ${r.smp&&x.from!=='main'?`<span class="chip ${x.sure?'arrive':'warn'}">${x.sure?'lu avec certitude':'à vérifier'}</span>`:''}
+   <input data-pv="${i}" value="${esc(x.val)}" aria-label="${TYPES[x.type]}" placeholder="Ex. ${x.type==='allergie'?'Pénicilline : urticaire':x.type==='constante'?'TA 130/80 · poids 70 kg (2022)':'…'}">
+   ${x.type==='allergie'&&x.from!=='main'?'<div class="note" style="color:var(--red);flex-basis:100%">Allergie : jamais cochée d\'avance. Relisez la page avant de confirmer.</div>':''}</div>`).join('')}</div>
+  <div class="row" style="margin-top:10px"><select id="addt" style="width:auto" aria-label="Type d'élément">${Object.entries(TYPES).map(([k,t])=>`<option value="${k}">${t}</option>`).join('')}</select><button class="btn s" data-act="addprop">+ Ajouter un élément</button></div>
+  <div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn" data-act="close">Plus tard</button><button class="btn p" data-act="valrep">Valider et marquer comme repris</button></div></div></div>`,true);
+ };
+ reprise.draw=draw;draw();
+}
+const guessClass=v=>/p[eé]nicill|amoxi/i.test(v)?'penicilline':/aspirin|ains|anti-?inflam|ibupro|diclof/i.test(v)?'ains':'';
+function validerReprise(){
+ const r=S.rep,p=pat(r.pid);let n=0;
+ r.props.filter(x=>x.ok&&x.val.trim()).forEach(x=>{const v=x.val.trim();n++;
+  if(x.type==='allergie'){const [sub,...rest]=v.split(':');p.allergies.push({sub:sub.trim(),classe:guessClass(v),reac:rest.join(':').trim()||'réaction non précisée'})}
+  if(x.type==='antecedent')p.antecedents.push(`${v} · repris du papier`);
+  if(x.type==='traitement')p.traitements.push(v);
+  if(x.type==='constante'){const ta=v.match(/(\d{2,3})\s*\/\s*(\d{2,3})/),kg=v.match(/(\d{2,3}(?:[.,]\d)?)\s*kg/i),y=v.match(/\b(19|20)\d{2}\b/);
+   S.C.push({id:'c'+uid(),pid:p.id,day:y?`${y[0]}-01-01`:TODAY,motif:'Repris du dossier papier',ta_sys:ta?+ta[1]:null,ta_dia:ta?+ta[2]:null,poids:kg?+kg[1].replace(',','.'):null,glyc:null,diag:v,lignes:[]})}
+ });
+ p.papier='repris';p.repris={par:'Dr Leïla Ben Salah',le:TODAY};save();close();render();
+ toast(`Dossier repris : ${n} élément${n>1?'s':''} ajouté${n>1?'s':''}`);
+}
+const SAMPLE_CSV='Nom;Prénom;Date de naissance;Téléphone;CIN\nTrabelsi;Mohammed;14/03/1962;98 555 101;05555101\nBen Youssef;Rim;02/08/1979;23 555 911;06555911\nChaabane;Ali;21/01/1956;96 555 912;\nMansour;Ines;30/06/2015;52 555 913;\nGuesmi;Walid;;20 555 914;';
+function importModal(){
+ S.imp=null;
+ modal(`${dh('Importer une liste de patients')}
+  <p>Collez des cellules copiées depuis Excel, ou le contenu d'un fichier CSV, ou choisissez un fichier.</p>
+  <textarea id="imp" aria-label="Liste à importer" style="min-height:150px;font-family:ui-monospace,monospace;font-size:14px">${esc(SAMPLE_CSV)}</textarea>
+  <div class="row" style="margin-top:8px"><input type="file" id="impf" accept=".csv,.txt" style="width:auto;flex:1 1 200px" aria-label="Fichier CSV"><button class="btn p" data-act="impana">Analyser</button></div>
+  <p class="note">Exemple fictif déjà collé. Prototype : n'y mettez pas de vraies listes de patients.</p><div id="impres"></div>`,true);
+ document.getElementById('impf').addEventListener('change',async e=>{const f=e.target.files[0];if(f)document.getElementById('imp').value=await f.text()});
+}
+const toIso=s=>{s=(s||'').trim();let m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);if(m)return`${m[3]}-${pad(+m[2])}-${pad(+m[1])}`;return/^\d{4}-\d{2}-\d{2}$/.test(s)?s:''};
+function analyser(){
+ const lines=document.getElementById('imp').value.split(/\r?\n/).filter(l=>l.trim());
+ const el=document.getElementById('impres');
+ if(lines.length<2){el.innerHTML='<p class="dup">Il faut une ligne d\'en-têtes et au moins un patient.</p>';return}
+ const sep=['\t',';',','].map(s=>[s,lines[0].split(s).length]).sort((a,b)=>b[1]-a[1])[0][0];
+ const head=lines[0].split(sep).map(norm);
+ const ix={prenom:head.findIndex(h=>/prenom/.test(h)),nom:head.findIndex(h=>/\bnom\b/.test(h)),naiss:head.findIndex(h=>/nais|date/.test(h)),tel:head.findIndex(h=>/tel|phone|gsm|portable/.test(h)),cin:head.findIndex(h=>/\bcin\b|identite/.test(h))};
+ const LAB={nom:'Nom',prenom:'Prénom',naiss:'Date de naissance',tel:'Téléphone',cin:'CIN'};
+ if(ix.nom<0||ix.prenom<0){el.innerHTML='<p class="dup">Colonnes « Nom » et « Prénom » introuvables dans la première ligne.</p>';return}
+ S.imp=lines.slice(1).map(l=>{const c=l.split(sep).map(x=>x.trim().replace(/^"|"$/g,''));const g=k=>ix[k]>=0?(c[ix[k]]||''):'';
+  const o={nom:g('nom'),prenom:g('prenom'),naiss:toIso(g('naiss')),tel:g('tel'),cin:g('cin')};
+  const d=S.P.find(p=>(o.tel&&p.tel.replace(/\D/g,'')===o.tel.replace(/\D/g,''))||(norm(p.prenom+' '+p.nom)===norm(o.prenom+' '+o.nom)&&p.naiss===o.naiss));
+  o.st=!o.nom||!o.prenom?'Nom ou prénom manquant':!o.naiss?'Date de naissance manquante ou illisible':d?`Doublon probable : ${fullName(d)}`:'Nouveau';o.ok=o.st==='Nouveau';return o});
+ drawImp(Object.keys(ix).filter(k=>ix[k]>=0).map(k=>LAB[k]));
+}
+function drawImp(cols){
+ const el=document.getElementById('impres');if(cols)drawImp.cols=cols;const n=S.imp.filter(o=>o.ok).length;
+ el.innerHTML=`<p style="margin-top:14px"><b>${S.imp.length} ligne${S.imp.length>1?'s':''}</b> · colonnes reconnues : ${drawImp.cols.join(', ')}</p>
+  <table class="stack"><thead><tr><th>Importer</th><th>Patient</th><th>Naissance</th><th>Téléphone</th><th>Vérification</th></tr></thead><tbody>
+  ${S.imp.map((o,i)=>`<tr><td><input type="checkbox" data-ii="${i}" ${o.ok?'checked':''} ${o.st.startsWith('Nouveau')||o.st.startsWith('Doublon')?'':'disabled'} style="width:22px;min-height:22px" aria-label="Importer ${esc(o.prenom)} ${esc(o.nom)}"></td>
+   <td>${esc(o.prenom)} ${esc(o.nom)}</td><td>${o.naiss?fmtShort(o.naiss):'—'}</td><td>${esc(o.tel)||'—'}</td><td><span class="chip ${o.st==='Nouveau'?'arrive':'warn'}">${esc(o.st)}</span></td></tr>`).join('')}</tbody></table>
+  <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn p" data-act="impgo" ${n?'':'disabled'}>Importer ${n} patient${n>1?'s':''}</button></div>
+  <p class="note">Les patients importés sont marqués « dossier papier à reprendre ». Leur accord pour recevoir des messages WhatsApp sera demandé à leur prochaine visite.</p>`;
+}
+function importer(){
+ const L=S.imp.filter(o=>o.ok);
+ L.forEach(o=>S.P.push({id:'p'+uid(),prenom:o.prenom,nom:o.nom,nom_ar:'',prenom_ar:'',naiss:o.naiss,sexe:'',tel:o.tel,cin:o.cin,cons:false,
+  couv:{regime:'aucune',num:'',qualite:''},apci:[],allergies:[],antecedents:[],traitements:[],poids:'',taille:'',papier:'a_reprendre',scans:[]}));
+ save();close();S.view='patients';render();toast(`${L.length} patient${L.length>1?'s':''} importé${L.length>1?'s':''}`);
 }
 
 /* ---------- Actions ---------- */
@@ -654,6 +790,17 @@ const A={
  rappel:e=>{const r=S.R.find(x=>x.id===e.dataset.id);r.rappel=true;save();setTimeout(render,50)},
  newrdv:e=>rdvForm(e.dataset.id),
  rfpick:()=>{const f=S.rf;S.picking=true;pickPatient('Choisir le patient',pid=>{S.picking=false;f.pid=pid;rdvForm.draw()})},
+ scan:e=>scanModal(e.dataset.id),
+ pages:e=>{const p=pat(e.dataset.id);modal(`${dh('Pages du dossier papier · '+esc(fullName(p)))}<div class="pages">${p.scans.map(pageView).join('')}</div>`,true)},
+ sample:e=>{const p=pat(e.dataset.id);p.scans.push({id:uid(),src:'sample',at:TODAY});if(p.papier!=='repris')p.papier='photographie';save();scanModal.msg();toast('Page d\'exemple ajoutée')},
+ scandone:()=>{close();render()},
+ haspaper:e=>{pat(e.dataset.id).papier='a_reprendre';save();render()},
+ reprise:e=>reprise(e.dataset.id),
+ addprop:()=>{S.rep.props.push({type:document.getElementById('addt').value,val:'',sure:true,ok:true,from:'main'});reprise.draw();const l=[...document.querySelectorAll('[data-pv]')].pop();l?.focus()},
+ valrep:validerReprise,
+ import:importModal,
+ impana:analyser,
+ impgo:importer,
  rfsave:()=>{const f=S.rf;if(!f.h)return;S.R.push({id:'r'+uid(),day:f.day,h:f.h,pid:f.pid,type:f.type,statut:'prevu'});save();close();S.view='agenda';render();toast(`Rendez-vous enregistré : ${fmtDay(f.day)} à ${f.h}`)}
 };
 
@@ -666,9 +813,12 @@ document.addEventListener('click',e=>{
 document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal')close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 document.addEventListener('input',e=>{
+ const pv=e.target.dataset.pv;if(pv!=null&&S.rep){S.rep.props[+pv].val=e.target.value;return}
  const k=e.target.dataset.c;if(k&&S.cons){S.cons[k]=e.target.value;store();if(k==='poids'||k==='taille')document.getElementById('imc').textContent=imc(S.cons)}
 });
 document.addEventListener('change',e=>{
+ const pi=e.target.dataset.pi;if(pi!=null&&S.rep){S.rep.props[+pi].ok=e.target.checked;return}
+ const ii=e.target.dataset.ii;if(ii!=null&&S.imp){S.imp[+ii].ok=e.target.checked;drawImp();return}
  const i=e.target.dataset.li;if(i!=null&&S.cons){S.cons.lignes[+i][e.target.dataset.f]=e.target.value;save();
   const p=pat(S.cons.pid);document.getElementById('lines').innerHTML=S.cons.lignes.map((l,j)=>lineHTML(l,j,p)).join('')}
 });
