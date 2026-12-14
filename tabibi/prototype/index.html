@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tabibi prototype</title>
-<meta name="claude:search" content="Prototype cliquable d'un logiciel de cabinet médical au logo de bâton d'Esculape : salle d'attente du jour, fiche patient, consultation avec constantes, ordonnance bilingue français-arabe imprimable, rendez-vous avec rappel WhatsApp, caisse du jour, assistant vocal qui résume la consultation et signale les points d'attention, reprise des dossiers papier par photo avec validation et import d'une liste Excel. Interface verte et blanche de type logiciel médical, avec un mode médecin et un mode secrétaire. Toutes les données sont fictives.">
+<meta name="claude:search" content="Prototype cliquable d'un logiciel de cabinet médical au logo de bâton d'Esculape : salle d'attente du jour, fiche patient, consultation avec constantes, ordonnance bilingue français-arabe imprimable, rendez-vous avec rappel WhatsApp, caisse du jour, assistant vocal qui résume la consultation et signale les points d'attention, suivi des examens demandés avec lecture des comptes rendus de radiologie et de biologie, reprise des dossiers papier par photo avec validation et import d'une liste Excel. Interface verte et blanche de type logiciel médical, avec un mode médecin et un mode secrétaire. Toutes les données sont fictives.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Manrope:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap">
 <style>
@@ -180,6 +180,9 @@ footer{border-top:1px solid var(--line);padding:16px max(3vw,16px);color:var(--m
 .pa.alert{background:var(--redsoft);color:var(--red)}.pa.warn{background:var(--ambersoft);color:var(--amber)}.pa .btn{flex:none}
 .live{display:inline-flex;align-items:center;gap:8px;color:var(--red);font-weight:800;font-size:14px}.live::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--red);animation:pulse 1.2s infinite}
 @keyframes pulse{50%{opacity:.25}}@media(prefers-reduced-motion:reduce){.live::before{animation:none}}
+.report{background:#fff;color:#111;border:1px solid #cfd6dc;border-radius:6px;padding:16px 18px;font-size:14px;line-height:1.5}
+.report .rh{display:flex;justify-content:space-between;gap:10px;border-bottom:2px solid #333;padding-bottom:6px;margin-bottom:8px}.report .rh span{color:#888;font-size:12px}
+.report h5{font-size:16px;text-align:center;margin:10px 0}.report table{font-size:13px}.report th,.report td{border-color:#ddd;color:#111}.report p{margin:6px 0}
 .sticky{position:sticky;top:12px}
 @media(max-width:900px){.sticky{position:static}}
 </style>
@@ -209,7 +212,7 @@ footer{border-top:1px solid var(--line);padding:16px max(3vw,16px);color:var(--m
 
 <script>
 {
-const KEY='tabibi-demo-v2';
+const KEY='tabibi-demo-v3';
 const pad=n=>String(n).padStart(2,'0');
 const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d)};
@@ -309,7 +312,11 @@ function seed(){
  const H=[410,360,450,520,330,480].map((t,i)=>{const day=addDays(i-6);return{day,total:parse(day).getDay()===0?0:t}});
  const PAP={p1:'repris',p4:'repris',p5:'a_reprendre',p6:'a_reprendre',p7:'a_reprendre'};
  P.forEach(p=>{p.papier=PAP[p.id]||null;p.scans=[];if(p.papier==='repris')p.repris={par:'Dr Leïla Ben Salah',le:addDays(-20)}});
- return{day:TODAY,t0:Date.now(),clock0:9*60+40,role:'medecin',view:'salle',pid:null,offline:false,pending:0,P,C,R,Y,H,cons:null};
+ return{day:TODAY,t0:Date.now(),clock0:9*60+40,role:'medecin',view:'salle',pid:null,offline:false,pending:0,P,C,R,Y,H,cons:null,E:[
+  {id:'e1',pid:'p1',lib:'Bilan biologique : HbA1c, Créatinine, Bilan lipidique',indication:'Suivi diabète de type 2 et HTA',demande:addDays(-9),statut:'recu',recu:addDays(-2),doc:'sample-bio'},
+  {id:'e2',pid:'p7',lib:'IRM du rachis lombaire',indication:'Lombalgies chroniques, recherche de conflit discal',demande:addDays(-25),statut:'recu',recu:addDays(-1),doc:'sample-irm'},
+  {id:'e3',pid:'p4',lib:'Radiographie des genoux',indication:'Douleurs des genoux, bilan de gonarthrose',demande:addDays(-40),statut:'demande',doc:null,sample:'sample-genou'},
+  {id:'e4',pid:'p2',lib:'Radiographie du thorax',indication:'Toux fébrile, éliminer une pneumopathie',demande:addDays(-40),statut:'lu',recu:addDays(-38),doc:'sample-rx',note:'Normale.'}]};
 }
 
 let S;
@@ -333,12 +340,12 @@ const hay=p=>norm(`${p.prenom} ${p.nom} ${p.cin}`)+' '+p.tel.replace(/\D/g,'');
 const findP=q=>{const t=norm(q).split(/\s+/).filter(Boolean);if(!t.length)return S.P.slice();return S.P.filter(p=>{const h=hay(p);return t.every(w=>h.includes(w))})};
 
 /* ---------- Rendu général ---------- */
-const NAV=[['salle','Salle d\'attente'],['agenda','Agenda'],['patients','Patients'],['caisse','Caisse']];
+const NAV=[['salle','Salle d\'attente'],['agenda','Agenda'],['patients','Patients'],['examens','Examens'],['caisse','Caisse']];
 function renderNav(){
  const due=S.R.filter(r=>r.day===TODAY&&r.statut==='vu'&&!r.pay).length;
  const wait=S.R.filter(r=>r.day===TODAY&&r.statut==='arrive').length;
  const cur=S.view==='fiche'?'patients':S.view==='consult'?'salle':S.view;
- document.getElementById('nav').innerHTML=NAV.map(([v,t])=>`<button data-act="nav" data-v="${v}" ${cur===v?'aria-current="page"':''}>${t}${v==='salle'&&wait?`<span class="n">${wait}</span>`:''}${v==='caisse'&&due?`<span class="n">${due}</span>`:''}</button>`).join('');
+ document.getElementById('nav').innerHTML=NAV.map(([v,t])=>`<button data-act="nav" data-v="${v}" ${cur===v?'aria-current="page"':''}>${t}${v==='salle'&&wait?`<span class="n">${wait}</span>`:''}${v==='examens'&&isMed()&&S.E.some(e=>e.statut==='recu')?`<span class="n">${S.E.filter(e=>e.statut==='recu').length}</span>`:''}${v==='caisse'&&due?`<span class="n">${due}</span>`:''}</button>`).join('');
  document.getElementById('r-med').setAttribute('aria-pressed',isMed());
  document.getElementById('r-sec').setAttribute('aria-pressed',!isMed());
  document.getElementById('clock').textContent=hm(now());
@@ -370,7 +377,7 @@ function rdvRow(r){
  if(r.statut==='arrive')act=isMed()?`<button class="btn p s" data-act="consult" data-id="${r.id}">Appeler en consultation</button>`:`<span class="note">En attente du médecin</span>`;
  if(r.statut==='en_cours')act=isMed()?`<button class="btn p s" data-act="consult" data-id="${r.id}">Reprendre</button>`:`<span class="note">En consultation</span>`;
  if(r.statut==='vu')act=pay?`<span class="chip">Payé ${dt(pay.montant)}</span>`:`<button class="btn s" data-act="encaisser" data-id="${r.id}">Encaisser</button>`;
- const alerts=isMed()&&p.allergies.length?`<span class="chip alert">Allergie</span>`:'';
+ const alerts=(isMed()&&p.allergies.length?`<span class="chip alert">Allergie</span>`:'')+(isMed()&&S.E.some(e=>e.pid===p.id&&e.statut==='recu')?`<span class="chip alert">Résultat à lire</span>`:'');
  const apci=p.apci.some(a=>daysTo(a.fin)<=30)?`<span class="chip warn">APCI à renouveler</span>`:'';
  const pap=p.papier==='a_reprendre'?`<span class="chip warn">Dossier papier à reprendre</span>`:p.papier==='photographie'?`<span class="chip arrive">Pages papier à valider</span>`:'';
  return`<div class="item ${r.statut==='en_cours'?'cur':''}">
@@ -401,7 +408,7 @@ V.salle=()=>{
 /* Consultation */
 function newCons(r){
  const p=pat(r.pid);
- return{rid:r.id,pid:p.id,motif:'',ta_sys:'',ta_dia:'',pouls:'',temp:'',poids:p.poids||'',taille:p.taille||'',glyc:'',spo2:'',examen:'',diag:'',conduite:'',notes:'',lignes:[],langue:'bilingue'};
+ return{rid:r.id,pid:p.id,motif:'',ta_sys:'',ta_dia:'',pouls:'',temp:'',poids:p.poids||'',taille:p.taille||'',glyc:'',spo2:'',examen:'',diag:'',conduite:'',notes:'',lignes:[],langue:'bilingue',exams:[],indication:''};
 }
 const lastC=pid=>S.C.filter(c=>c.pid===pid).sort((a,b)=>b.day.localeCompare(a.day))[0];
 const bad=(p,l)=>{const m=med(l.medId);return m&&m.classe?p.allergies.find(a=>a.classe===m.classe):null};
@@ -447,7 +454,7 @@ V.consult=()=>{
     <div class="opts" role="group" aria-label="Langue pour le patient">${[['fr','Français'],['bilingue','Français + arabe']].map(([k,t])=>`<button data-act="lang" data-v="${k}" aria-pressed="${c.langue===k}">${t}</button>`).join('')}</div>
     <button class="btn p" data-act="preview" ${c.lignes.length?'':'disabled'}>Aperçu et impression</button></div>
    <p class="note">Posologie en arabe générée automatiquement : à faire relire par un médecin arabophone avant la vraie version.</p>
-  </fieldset></div></div>`;
+  </fieldset>${examsFieldset(c)}</div></div>`;
 };
 function summary(p,last){
  return`<div class="panel">
@@ -455,6 +462,7 @@ function summary(p,last){
   <div class="sec"><h3>Antécédents</h3>${p.antecedents.length?`<ul class="plain">${p.antecedents.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>`:'<p class="note">Aucun</p>'}</div>
   <div class="sec"><h3>Traitement en cours</h3>${p.traitements.length?`<ul class="plain">${p.traitements.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>`:'<p class="note">Aucun</p>'}</div>
   ${p.apci.length?`<div class="sec"><h3>APCI</h3>${p.apci.map(a=>`<div>${esc(a.lib)} · échéance ${fmtShort(a.fin)} ${daysTo(a.fin)<=30?`<span class="chip warn">dans ${daysTo(a.fin)} j</span>`:''}</div>`).join('')}</div>`:''}
+  ${S.E.some(e=>e.pid===p.id&&e.statut==='recu')?`<div class="sec"><h3>Résultats reçus, à lire</h3>${S.E.filter(e=>e.pid===p.id&&e.statut==='recu').map(e=>`<div class="row" style="justify-content:space-between;margin-top:4px"><span>${esc(e.lib)}</span><button class="btn p s" data-act="exread" data-id="${e.id}">Lire</button></div>`).join('')}</div>`:''}
   ${last?`<div class="sec"><h3>Dernière consultation · ${fmtShort(last.day)}</h3><div>${esc(last.motif)}</div><div class="note">TA ${last.ta_sys}/${last.ta_dia}${last.poids?` · ${last.poids} kg`:''}${last.glyc?` · glycémie ${last.glyc} g/l`:''}</div><div>${esc(last.diag)}</div></div>`:''}
  </div>`;
 }
@@ -491,7 +499,7 @@ V.fiche=()=>{
    <dt>Couverture</dt><dd>${COUV[p.couv.regime]}</dd>${p.couv.num?`<dt>N° affilié</dt><dd>${esc(p.couv.num)}</dd><dt>Qualité</dt><dd>${esc(p.couv.qualite)}</dd>`:''}
    <dt>Messages WhatsApp</dt><dd>${p.cons?'Accepte de les recevoir':'Pas de consentement'}</dd></dl>
    ${p.apci.length?`<div class="sec"><h3>APCI (prise en charge intégrale)</h3>${p.apci.map(a=>`<div>${esc(a.lib)} · échéance ${fmtShort(a.fin)} ${daysTo(a.fin)<=30?`<span class="chip warn">dans ${daysTo(a.fin)} j</span>`:''}</div>`).join('')}</div>`:''}
-   ${R.length?`<div class="sec"><h3>Prochains rendez-vous</h3>${R.map(r=>`<div>${fmtDay(r.day)} à ${esc(r.h||'—')}</div>`).join('')}</div>`:''}</div>${papPanel(p)}</div>
+   ${R.length?`<div class="sec"><h3>Prochains rendez-vous</h3>${R.map(r=>`<div>${fmtDay(r.day)} à ${esc(r.h||'—')}</div>`).join('')}</div>`:''}</div>${papPanel(p)}${examsPanel(p)}</div>
   <div>${isMed()?summary(p,null)+(ta.length>1?`<div class="panel"><h2>Tension systolique</h2><div class="bars" style="margin-top:12px">${ta.map(c=>`<div class="bar"><span>${fmtShort(c.day)}</span><i style="width:${Math.min(100,(c.ta_sys/180)*100)}%;${c.ta_sys>=140?'background:var(--red)':''}"></i><b>${c.ta_sys}/${c.ta_dia}</b></div>`).join('')}</div><p class="note">En rouge : 140 mmHg ou plus.</p></div>`:'')
    :`<div class="locked">Contenu médical réservé au médecin : antécédents, allergies, consultations et ordonnances ne sont pas visibles en mode secrétaire.</div>`}</div>
  </div>
@@ -567,19 +575,19 @@ const modal=(html,wide)=>{const d=document.getElementById('dlg');d.className='dl
 const close=()=>document.getElementById('modal').classList.remove('on');
 const dh=t=>`<div class="dh"><h2>${t}</h2><button class="x" data-act="close" aria-label="Fermer">×</button></div>`;
 
-function sheetHTML(p,lignes,langue,day){
+function sheetHTML(p,lignes,langue,day,titre='ORDONNANCE'){
  const bi=langue==='bilingue';
  return`<div class="sheet"><div class="sh"><div><b>Dr Leïla Ben Salah</b><br>Médecine générale<br>Conventionnée CNAM<br>Tél. 71 555 010</div>
   <div class="ar" lang="ar"><b>الدكتورة ليلى بن صالح</b><br>طب عام<br>متعاقدة مع الكنام<br>الهاتف <span dir="ltr">71 555 010</span></div></div>
   <div class="who"><span>${civ(p)} ${esc(fullName(p))} · ${age(p)}${parseInt(age(p))<15||age(p).includes('mois')?` · ${esc(p.poids)} kg`:''}</span><span>Tunis, le ${fmtShort(day)}</span></div>
-  <div class="mark"><svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#fff"/><path d="M20 6v29" stroke="#0a6b4b" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="5.5" r="2.4" fill="#0a6b4b"/><path d="M14.5 31c9-1.5 9.5-6 5.5-7.2-5-1.5-6.5-5.5.5-7 6.5-1.4 6-5.2 1.8-6.2" fill="none" stroke="#14a06f" stroke-width="2.6" stroke-linecap="round"/><circle cx="21.5" cy="10.2" r="1.9" fill="#14a06f"/></svg></div><h4>ORDONNANCE</h4><ol>${lignes.map(l=>`<li><b>${esc(l.nom)}</b><span class="p">${esc(posoFr(l))}</span>${bi&&posoAr(l)?`<span class="ar" lang="ar">${esc(posoAr(l))}</span>`:''}</li>`).join('')}</ol>
+  <div class="mark"><svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#fff"/><path d="M20 6v29" stroke="#0a6b4b" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="5.5" r="2.4" fill="#0a6b4b"/><path d="M14.5 31c9-1.5 9.5-6 5.5-7.2-5-1.5-6.5-5.5.5-7 6.5-1.4 6-5.2 1.8-6.2" fill="none" stroke="#14a06f" stroke-width="2.6" stroke-linecap="round"/><circle cx="21.5" cy="10.2" r="1.9" fill="#14a06f"/></svg></div><h4>${titre}</h4><ol>${lignes.map(l=>`<li><b>${esc(l.nom)}</b><span class="p">${esc(posoFr(l))}</span>${bi&&posoAr(l)?`<span class="ar" lang="ar">${esc(posoAr(l))}</span>`:''}</li>`).join('')}</ol>
   <div class="sig"><div>Document fictif · prototype Tabibi</div><div>Signature et cachet</div></div></div>`;
 }
-function preview(p,lignes,langue,day){
- modal(`${dh('Aperçu de l\'ordonnance (A5)')}${sheetHTML(p,lignes,langue,day)}
+function preview(p,lignes,langue,day,titre){
+ modal(`${dh(titre?'Aperçu de la demande d\'examens (A5)':'Aperçu de l\'ordonnance (A5)')}${sheetHTML(p,lignes,langue,day,titre)}
   <div class="row" style="margin-top:14px;justify-content:space-between"><p class="note" style="margin:0;flex:1 1 240px">Si la fenêtre d'impression ne s'ouvre pas ici, ouvrez le fichier du prototype directement dans votre navigateur.</p>
   <button class="btn p" data-act="print">Imprimer</button></div>`,true);
- document.getElementById('print').innerHTML=sheetHTML(p,lignes,langue,day);
+ document.getElementById('print').innerHTML=sheetHTML(p,lignes,langue,day,titre);
 }
 function encaisser(rid){
  const r=S.R.find(x=>x.id===rid),p=pat(r.pid);const def=ACTES.find(a=>a[0]===r.type)||ACTES[0];
@@ -731,6 +739,107 @@ ${a.lines.map(l=>(l.who?l.who+' : ':'')+l.text).join('\n')}`;
   DICT.onState(({state})=>{const a=AS();if(a&&a.mode==='mic'&&state==='idle'&&a.on){asStop()}});}
  drawAsst();
 }catch(e){}})();
+/* ---------- Examens demandés et résultats ---------- */
+const EXAMS=[['bio','NFS'],['bio','Glycémie à jeun'],['bio','HbA1c'],['bio','Créatinine'],['bio','Bilan lipidique'],['bio','TSH'],['bio','CRP'],['bio','ECBU'],
+ ['img','Radiographie du thorax'],['img','Radiographie des genoux'],['img','Échographie abdominale'],['img','Échographie thyroïdienne'],['img','IRM du rachis lombaire'],['img','Scanner cérébral'],['img','Mammographie'],
+ ['aut','ECG'],['aut','Échocardiographie']].map(([t,l],i)=>({id:'x'+i,t,l}));
+const EST={demande:'En attente du résultat',recu:'Résultat reçu, à lire',lu:'Lu'};
+const READS={
+ 'sample-bio':{titre:'Bilan biologique',centre:'Laboratoire d\'analyses médicales (fictif), Tunis',
+  valeurs:[['HbA1c','7,9 %','objectif < 7 %','haut'],['Glycémie à jeun','1,52 g/l','0,70 – 1,10','haut'],['Créatinine','11 mg/l','6 – 12','ok'],['DFG estimé','72 ml/min/1,73 m²','> 60','ok'],['Cholestérol LDL','1,42 g/l','objectif < 1,00','haut'],['Triglycérides','1,30 g/l','< 1,50','ok']],
+  repond:'Oui : HbA1c, fonction rénale et bilan lipidique sont rendus.',
+  points:[{niveau:'important',texte:'HbA1c à 7,9 % : au-dessus de l\'objectif indiqué par le laboratoire.'},{niveau:'important',texte:'LDL à 1,42 g/l : au-dessus de l\'objectif indiqué.'},{niveau:'info',texte:'Fonction rénale dans les normes (DFG 72).'}],ajouts:[]},
+ 'sample-irm':{titre:'IRM du rachis lombaire',centre:'Centre d\'imagerie médicale (fictif), Tunis',technique:'Séquences sagittales et axiales T1 et T2.',
+  resultat:['Discopathie dégénérative L4-L5 et L5-S1.','Protrusion discale postéro-médiane L4-L5, sans conflit radiculaire.','Canal lombaire de dimensions normales. Cône terminal normal.'],
+  conclusion:'Discopathie L4-L5 et L5-S1 avec protrusion L4-L5 sans conflit disco-radiculaire.',repond:'Oui : le compte rendu décrit le rachis lombaire et conclut.',
+  points:[{niveau:'info',texte:'Le compte rendu ne mentionne pas de compression nerveuse.'},{niveau:'info',texte:'Images sur CD remis au patient, non jointes au dossier.'}],ajouts:['Discopathie L4-L5 et L5-S1, protrusion L4-L5 sans conflit (IRM)']},
+ 'sample-rx':{titre:'Radiographie du thorax (face)',centre:'Centre d\'imagerie médicale (fictif), Tunis',resultat:['Parenchyme pulmonaire sans foyer.','Culs-de-sac pleuraux libres. Silhouette cardiaque normale.'],
+  conclusion:'Pas d\'anomalie pleuro-parenchymateuse décelable.',repond:'Oui.',points:[],ajouts:[]},
+ 'sample-genou':{titre:'Radiographie des deux genoux en charge',centre:'Centre d\'imagerie médicale (fictif), Tunis',
+  resultat:['Pincement de l\'interligne fémoro-tibial interne, bilatéral, plus marqué à droite.','Ostéophytes marginaux. Pas de lésion osseuse suspecte.'],
+  conclusion:'Gonarthrose fémoro-tibiale interne bilatérale, prédominant à droite.',repond:'Oui.',
+  points:[{niveau:'info',texte:'Concorde avec l\'antécédent connu de gonarthrose.'},{niveau:'important',texte:'Rappel : allergie connue à l\'aspirine et aux anti-inflammatoires.'}],ajouts:['Gonarthrose fémoro-tibiale interne bilatérale (radiographie)']}
+};
+function docHTML(e){
+ const R=READS[e.doc];if(!R)return e.doc?`<img src="${esc(e.doc)}" alt="Résultat joint" style="width:100%;border-radius:6px">`:'';
+ const p=pat(e.pid);
+ return`<div class="report"><div class="rh"><b>${esc(R.centre)}</b><span>Document fictif</span></div>
+  <p>Patient : ${civ(p)} ${esc(p.nom.toUpperCase())} ${esc(p.prenom)} · né${p.sexe==='F'?'e':''} le ${fmtShort(p.naiss)}<br>Demandé par : Dr Leïla Ben Salah · le ${fmtShort(e.demande)}<br>Indication : ${esc(e.indication)}</p>
+  <h5>${esc(R.titre)}</h5>
+  ${R.valeurs?`<table><thead><tr><th>Analyse</th><th>Résultat</th><th>Références</th></tr></thead><tbody>${R.valeurs.map(v=>`<tr><td>${v[0]}</td><td><b>${v[1]}</b>${v[3]==='haut'?' ↑':''}</td><td>${v[2]}</td></tr>`).join('')}</tbody></table>`:''}
+  ${R.technique?`<p><i>Technique :</i> ${R.technique}</p>`:''}${R.resultat?`<p><i>Résultat :</i></p><p>${R.resultat.join('<br>')}</p>`:''}
+  ${R.conclusion?`<p><i>Conclusion :</i> <b>${R.conclusion}</b></p>`:''}<p style="text-align:right">Le ${fmtShort(e.recu||TODAY)}</p></div>`;
+}
+const exState=e=>{const late=e.statut==='demande'&&daysTo(e.demande)<=-21;return`<span class="chip ${e.statut==='recu'?'alert':e.statut==='lu'?'':late?'warn':'arrive'}">${EST[e.statut]}${late?` depuis ${-daysTo(e.demande)} j`:''}</span>`};
+function examRow(e,showP){
+ const p=pat(e.pid);
+ const act=e.statut==='demande'?`<button class="btn s" data-act="exjoin" data-id="${e.id}">Joindre le résultat</button>`
+  :isMed()?`<button class="btn ${e.statut==='recu'?'p ':''}s" data-act="exread" data-id="${e.id}">${e.statut==='recu'?'Lire':'Revoir'}</button>`:'<span class="note">Lecture réservée au médecin</span>';
+ return`<div class="item" style="grid-template-columns:minmax(0,1fr) auto"><div>${showP?`<button class="link" data-act="fiche" data-id="${p.id}">${esc(fullName(p))}</button>`:''}
+  <div style="font-weight:700">${esc(e.lib)}</div><div class="meta">Demandé le ${fmtShort(e.demande)} · ${esc(e.indication)}</div><div style="margin-top:4px">${exState(e)}</div></div><div class="act">${act}</div></div>`;
+}
+const exOf=pid=>S.E.filter(e=>e.pid===pid).sort((a,b)=>b.demande.localeCompare(a.demande));
+function examsPanel(p){
+ const L=exOf(p.id);
+ return`<div class="panel"><h2>Examens</h2>${L.length?`<div class="list" style="margin-top:10px">${L.map(e=>examRow(e,false)).join('')}</div>`:'<p class="note">Aucun examen demandé.</p>'}</div>`;
+}
+V.examens=()=>{
+ const g=s=>S.E.filter(e=>e.statut===s);
+ const wait=g('demande').sort((a,b)=>a.demande.localeCompare(b.demande));
+ return`<div class="head"><div><h1>Examens</h1><div class="sub">Examens demandés, résultats reçus et lus. Tabibi lit les comptes rendus écrits, il n'interprète pas les images.</div></div></div>
+ <div class="grid"><div><div class="panel"><h2>Résultats à lire</h2><div class="list" style="margin-top:10px">${g('recu').map(e=>examRow(e,true)).join('')||'<p class="note">Aucun.</p>'}</div></div>
+  <div class="panel"><h2>En attente du résultat</h2><p class="sub">En orange : demandé depuis plus de 3 semaines</p><div class="list" style="margin-top:10px">${wait.map(e=>examRow(e,true)).join('')||'<p class="note">Aucun.</p>'}</div></div></div>
+ <aside><div class="panel"><h2>Lus récemment</h2><div class="list" style="margin-top:10px">${g('lu').map(e=>examRow(e,true)).join('')||'<p class="note">Aucun.</p>'}</div></div></aside></div>`;
+};
+function joinModal(id){
+ const e=S.E.find(x=>x.id===id),p=pat(e.pid);const smp=e.sample&&!e.doc;
+ modal(`${dh('Joindre le résultat · '+esc(e.lib))}<p>${esc(fullName(p))} · demandé le ${fmtShort(e.demande)}</p>
+  <div class="row"><label class="btn p" for="exin" style="display:inline-flex;align-items:center;margin:0;color:var(--on-pri)">Photographier ou choisir le compte rendu</label>
+  <input id="exin" type="file" accept="image/*" capture="environment" hidden>${smp?`<button class="btn" data-act="exsample" data-id="${e.id}">Utiliser le compte rendu d'exemple (fictif)</button>`:''}</div>
+  <p class="note">Dans la vraie application : PDF reçu par e-mail ou depuis le laboratoire, et images DICOM. Prototype : n'y mettez pas de vrais résultats.</p>`);
+ document.getElementById('exin').addEventListener('change',async ev=>{const f=ev.target.files[0];if(!f)return;const src=await shrink(f);if(!src)return;e.doc=src;e.statut='recu';e.recu=TODAY;save();close();render();toast('Résultat joint : à lire par le médecin')});
+}
+function readModal(id){
+ const e=S.E.find(x=>x.id===id),p=pat(e.pid),R=READS[e.doc];
+ S.rd={id,add:(R?.ajouts||[]).map(()=>true),note:e.note||''};
+ const pts=R?R.points:[];
+ modal(`${dh(esc(e.lib)+' · '+esc(fullName(p)))}
+ <div class="rep"><div class="pages">${docHTML(e)}</div>
+ <div>${R?`<h3>Lecture du compte rendu (simulée)</h3>
+  ${R.conclusion?`<div class="sec"><h3>Conclusion du ${R.valeurs?'laboratoire':'radiologue'}</h3><p style="margin:4px 0"><b>${esc(R.conclusion)}</b></p></div>`:''}
+  ${R.valeurs?`<div class="sec"><h3>Valeurs hors des références</h3>${R.valeurs.filter(v=>v[3]!=='ok').map(v=>`<div class="pa alert"><span><b>${v[0]}</b> · ${v[1]} (${v[2]})</span></div>`).join('')||'<p class="note">Aucune.</p>'}</div>`:''}
+  <div class="sec"><h3>Question posée</h3><p style="margin:4px 0">${esc(e.indication)}</p><p class="note">Le compte rendu y répond : ${esc(R.repond)}</p></div>
+  ${pts.length?`<div class="sec"><h3>Points d'attention</h3>${pts.map(x=>`<div class="pa ${NIV[x.niveau][1]}"><span><b>${NIV[x.niveau][0]}</b> · ${esc(x.texte)}</span></div>`).join('')}</div>`:''}
+  ${R.ajouts.length&&e.statut!=='lu'?`<div class="sec"><h3>Ajouter au dossier</h3>${R.ajouts.map((a,i)=>`<label class="ck" style="margin-top:6px"><input type="checkbox" data-ra="${i}" checked> Antécédent : ${esc(a)}</label>`).join('')}</div>`:''}`
+  :`<h3>Lecture du résultat</h3><p class="note">Dans le prototype, la lecture automatique n'est simulée que sur les comptes rendus d'exemple. Notez la conclusion vous-même.</p>`}
+  <div class="sec"><label for="rdnote">Note du médecin</label><textarea id="rdnote" placeholder="Ex. revoir le patient pour adapter le traitement">${esc(S.rd.note)}</textarea></div>
+  <p class="note">Tabibi lit le compte rendu écrit par le radiologue ou le laboratoire : il n'interprète pas les images.</p>
+  <div class="row" style="justify-content:flex-end;margin-top:12px">${p.cons?`<a class="btn" style="text-decoration:none;display:inline-flex;align-items:center" target="_blank" rel="noopener" href="https://wa.me/216${p.tel.replace(/\D/g,'')}?text=${encodeURIComponent(convText(p))}">Convoquer le patient (WhatsApp)</a>`:''}
+  ${e.statut==='lu'?'<button class="btn p" data-act="close">Fermer</button>':`<button class="btn p" data-act="exlu">Marquer comme lu</button>`}</div>
+  <p class="note">Le message de convocation ne contient aucun résultat : il invite seulement à prendre rendez-vous.</p></div></div>`,true);
+}
+const convText=p=>`Bonjour ${civ(p)} ${p.nom}, vos résultats d'examen sont arrivés au cabinet du Dr Leïla Ben Salah. Merci d'appeler le 71 555 010 pour prendre rendez-vous.\n\nمرحبا، نتايج التحاليل متاعك وصلت لعيادة الدكتورة ليلى بن صالح. اتصل بينا على 71 555 010 باش تاخذ موعد.`;
+function exDemandeSheet(){
+ const c=S.cons,p=pat(c.pid);const sel=EXAMS.filter(x=>c.exams.includes(x.id));
+ const bio=sel.filter(x=>x.t==='bio'),oth=sel.filter(x=>x.t!=='bio');
+ const lignes=[...(bio.length?[{nom:'Bilan biologique : '+bio.map(x=>x.l).join(', '),libre:'Indication : '+(c.indication||c.motif||'—')}]:[]),...oth.map(x=>({nom:x.l,libre:'Indication : '+(c.indication||c.motif||'—')}))];
+ return{p,lignes};
+}
+function recordExams(c){
+ const {lignes}=exDemandeSheet();
+ lignes.forEach(l=>S.E.push({id:'e'+uid(),pid:c.pid,lib:l.nom,indication:c.indication||c.motif||'—',demande:TODAY,statut:'demande',doc:null}));
+ return lignes.length;
+}
+function examsFieldset(c){
+ c.exams=c.exams||[];
+ const grp=[['bio','Biologie'],['img','Imagerie'],['aut','Autres']];
+ return`<fieldset class="ord" style="margin-top:20px"><legend>Examens à demander</legend>
+  ${grp.map(([t,n])=>`<div style="margin-bottom:10px"><h3>${n}</h3><div class="opts" style="margin-top:6px">${EXAMS.filter(x=>x.t===t).map(x=>`<button data-act="extog" data-id="${x.id}" aria-pressed="${c.exams.includes(x.id)}">${esc(x.l)}</button>`).join('')}</div></div>`).join('')}
+  <label for="c-indication">Indication (question posée au laboratoire ou au radiologue)</label><input id="c-indication" data-c="indication" value="${esc(c.indication||'')}" placeholder="Ex. lombalgie chronique, recherche de conflit discal">
+  <div class="row" style="justify-content:space-between;margin-top:12px"><p class="note" style="margin:0;flex:1 1 240px">Les examens choisis sont suivis jusqu'au résultat, dans l'onglet Examens.</p>
+  <button class="btn p" data-act="expreview" ${c.exams.length?'':'disabled'}>Aperçu de la demande</button></div></fieldset>`;
+}
+
 /* ---------- Reprise des dossiers papier ---------- */
 const PAPL={a_reprendre:'Dossier papier à reprendre',photographie:'Pages photographiées, à valider par le médecin',repris:'Dossier papier repris'};
 const TYPES={allergie:'Allergie',antecedent:'Antécédent',traitement:'Traitement en cours',constante:'Constante ancienne'};
@@ -878,6 +987,7 @@ const A={
   if(!c.motif&&!c.diag&&!c.lignes.length){toast('Renseignez au moins un motif, un diagnostic ou une ordonnance');return}
   const rec={id:'c'+uid(),pid:p.id,day:TODAY,motif:c.motif||'Consultation',ta_sys:n(c.ta_sys),ta_dia:n(c.ta_dia),poids:n(c.poids),glyc:n(c.glyc),diag:c.diag,lignes:c.lignes};
   S.C.push(rec);if(n(c.poids))p.poids=n(c.poids);if(n(c.taille))p.taille=n(c.taille);
+  const nx=recordExams(c);if(nx)toast(`${nx} examen${nx>1?'s':''} suivi${nx>1?'s':''} dans l'onglet Examens`);
   r.statut='vu';r.cid=rec.id;S.cons=null;save();S.view='salle';render();encaisser(r.id)},
  encaisser:e=>encaisser(e.dataset.id),
  eacte:e=>{const a=ACTES.find(x=>x[0]===e.dataset.v);S.enc.acte=a[0];S.enc.montant=a[2];encaisser.draw()},
@@ -893,6 +1003,13 @@ const A={
  newrdv:e=>rdvForm(e.dataset.id),
  rfpick:()=>{const f=S.rf;S.picking=true;pickPatient('Choisir le patient',pid=>{S.picking=false;f.pid=pid;rdvForm.draw()})},
  scan:e=>scanModal(e.dataset.id),
+ extog:e=>{const c=S.cons,id=e.dataset.id;c.exams=c.exams||[];c.exams=c.exams.includes(id)?c.exams.filter(x=>x!==id):[...c.exams,id];if(!c.indication&&c.motif)c.indication=c.motif;save();const y=scrollY;render();scrollTo(0,y)},
+ expreview:()=>{const {p,lignes}=exDemandeSheet();preview(p,lignes,'fr',TODAY,'DEMANDE D\'EXAMENS')},
+ exjoin:e=>joinModal(e.dataset.id),
+ exsample:e=>{const x=S.E.find(y=>y.id===e.dataset.id);x.doc=x.sample;x.statut='recu';x.recu=TODAY;save();close();render();toast('Résultat joint : à lire par le médecin')},
+ exread:e=>readModal(e.dataset.id),
+ exlu:()=>{const x=S.E.find(y=>y.id===S.rd.id),p=pat(x.pid),R=READS[x.doc];x.statut='lu';x.note=document.getElementById('rdnote').value;x.lu={le:TODAY,par:'Dr Leïla Ben Salah'};
+  let k=0;(R?.ajouts||[]).forEach((a,i)=>{if(S.rd.add[i]){p.antecedents.push(`${a} · ${fmtShort(x.recu||TODAY)}`);k++}});save();close();render();toast(k?`Lu · ${k} antécédent ajouté au dossier`:'Résultat marqué comme lu')},
  asdemo:()=>{const a=AS();if(!a.consent)return;const sc=SCRIPTS[S.cons.pid];if(!sc)return;Object.assign(a,{mode:'demo',on:true,lines:[],resume:[],points:[],champs:null,msg:''});let i=0;
   const pid=S.cons.pid;DEMO_T=setInterval(()=>{if(!S.cons||S.cons.pid!==pid){clearInterval(DEMO_T);return}const L=sc[i++];if(!L){a.champs=CHAMPS[pid];asStop();toast('Fin de la consultation jouée');return}a.lines.push({who:L[0],text:L[1]});addRes(a,L[2]);store();drawAsst()},2300);drawAsst()},
  asmic:()=>{const a=AS();if(!a.consent||!DICT)return;Object.assign(a,{mode:'mic',on:true,lines:[],partial:'',resume:[],points:[],champs:null,msg:'',dirty:false});
@@ -930,6 +1047,7 @@ document.addEventListener('input',e=>{
  const k=e.target.dataset.c;if(k&&S.cons){S.cons[k]=e.target.value;store();if(k==='poids'||k==='taille')document.getElementById('imc').textContent=imc(S.cons)}
 });
 document.addEventListener('change',e=>{
+ const ra=e.target.dataset.ra;if(ra!=null&&S.rd){S.rd.add[+ra]=e.target.checked;return}
  const pi=e.target.dataset.pi;if(pi!=null&&S.rep){S.rep.props[+pi].ok=e.target.checked;return}
  const ii=e.target.dataset.ii;if(ii!=null&&S.imp){S.imp[+ii].ok=e.target.checked;drawImp();return}
  const i=e.target.dataset.li;if(i!=null&&S.cons){S.cons.lignes[+i][e.target.dataset.f]=e.target.value;save();

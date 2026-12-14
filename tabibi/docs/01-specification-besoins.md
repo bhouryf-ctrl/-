@@ -234,6 +234,41 @@ mesure et signale les points d'attention. Le médecin garde la main sur tout ce 
 - Mesures de réussite : part des résumés reportés sans correction, temps de saisie gagné par consultation, nombre
   de points d'attention jugés utiles par le médecin.
 
+### F19 : Examens demandés et résultats (M, sauf mention contraire)
+Objectif : **aucun examen demandé n'est oublié**, et le médecin lit plus vite les comptes rendus de radiologie,
+d'IRM, de scanner, d'échographie et de biologie.
+
+**Demande**
+- Pendant la consultation, choix rapide des examens (biologie, imagerie, ECG…) avec l'**indication**, c'est-à-dire
+  la question posée. Impression d'une demande d'examens A5 avec l'en-tête du cabinet.
+- Chaque examen demandé est **suivi** : « En attente du résultat », « Résultat reçu, à lire », « Lu ».
+
+**Réception du résultat**
+- Le résultat est joint à l'examen qu'il complète : photo du compte rendu papier (par la secrétaire ou le médecin),
+  PDF reçu par e-mail, ou plus tard envoyé directement par le laboratoire ou le centre de radiologie (C).
+- Les **images** (radiographie, IRM, scanner, format DICOM) sont rattachées à l'examen, ou un lien vers le
+  serveur du centre est enregistré. Visionneuse DICOM intégrée : C.
+- La secrétaire peut joindre un résultat, mais ne peut pas le lire (F02).
+
+**Lecture du compte rendu par l'IA (S)**
+- Tabibi lit le **compte rendu écrit** par le radiologue ou le laboratoire. Il en tire la conclusion **citée
+  telle quelle**, les valeurs hors des références du laboratoire, et indique si le compte rendu répond à la
+  question posée.
+- Points d'attention factuels, comme pour F18 : par exemple le rappel d'une allergie connue en rapport, ou des
+  images non jointes au dossier.
+- **Tabibi n'interprète pas les images lui-même.** Lire une IRM ou une radiographie à la place du radiologue
+  relève d'un dispositif médical certifié. Une telle intégration n'est envisageable que plus tard, avec un
+  logiciel certifié et un avis réglementaire **[À VALIDER]**.
+- Le médecin marque le résultat comme **lu**, ajoute une note, et peut ajouter au dossier les antécédents proposés
+  (après validation).
+
+**Relances et information du patient**
+- Liste des examens **sans résultat depuis plus de 3 semaines**, pour relancer le patient.
+- Message WhatsApp « Vos résultats sont arrivés, merci de prendre rendez-vous ». Ce message **ne contient jamais
+  de résultat**.
+- Tableau « Examens » : résultats à lire, examens en attente, résultats lus récemment ; badge « Résultat à lire »
+  dans la salle d'attente et dans le résumé du patient pendant la consultation.
+
 ## 5. Exigences non fonctionnelles
 
 | Domaine | Exigence |
@@ -298,3 +333,5 @@ mesure et signale les points d'attention. Le médecin garde la main sur tout ce 
 12. Paieraient-ils pour un service de numérisation au démarrage ? Combien ?
 13. Accepteraient-ils qu'un assistant écoute la consultation ? Pensent-ils que leurs patients accepteraient ?
 14. Combien de temps passent-ils à écrire pendant et après chaque consultation ?
+15. Comment reçoivent-ils aujourd'hui les résultats (papier apporté par le patient, e-mail, WhatsApp, plateforme du laboratoire) ? Combien par jour ?
+16. Leur arrive-t-il de perdre la trace d'un examen demandé ?

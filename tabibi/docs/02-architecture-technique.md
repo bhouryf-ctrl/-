@@ -144,6 +144,20 @@ flowchart LR
   Tunisie, la question rejoint la décision D1 **[DÉCISION]**.
 - **Matériel** : un micro de table USB au cabinet, ou le téléphone posé sur le bureau.
 
+### D7 : Examens et résultats (F19)
+- **Pièces jointes** : comptes rendus (photo ou PDF) dans le même bucket privé que les pages papier (D5),
+  rattachés à l'examen. Les images DICOM sont volumineuses : en version 1, on enregistre seulement un **lien**
+  vers le serveur d'images du centre, ou on joint quelques images clés. Une visionneuse et un stockage DICOM
+  complet (Orthanc, par exemple) viendront plus tard **[DÉCISION]**.
+- **Lecture** : Edge Function `lecture-resultat`. Le PDF est d'abord transformé en texte, sinon la photo est
+  lue par un modèle de vision (Claude). La sortie est en JSON : examen, date, centre, conclusion citée,
+  valeurs avec leurs références, réponse à l'indication, points d'attention. Même consigne que D6 : rappels
+  factuels, rien d'inventé. Le contexte envoyé est minimal (âge, sexe, indication, allergies, antécédents).
+- **Interdit en version 1** : envoyer les images médicales elles-mêmes à un modèle généraliste pour les
+  interpréter.
+- **Plus tard** : réception automatique depuis les laboratoires et les centres d'imagerie (e-mail dédié par
+  cabinet, ou API des partenaires), avec rapprochement automatique patient et examen, confirmé par la secrétaire.
+
 ## 5. Modèle de données (première version)
 
 Toutes les tables ont un `cabinet_id` et la Row Level Security est activée : un membre ne voit que son cabinet.
@@ -190,6 +204,12 @@ propositions      (id, page_id, patient_id, type: allergie|antecedent|traitement
                    validee_par, validee_at)
 -- + patients.statut_papier: aucun|a_reprendre|photographie|repris
 -- + colonne source sur antecedents, allergies, traitements_fond : saisie|papier (avec propositions.id)
+
+-- Examens (demande visible par la secrétaire ; résultat et lecture médecin uniquement)
+examens           (id, cabinet_id, patient_id, consultation_id, type: biologie|imagerie|autre, libelle,
+                   indication, demande_le, statut: demande|recu|lu, recu_le, lu_le, lu_par, note)
+resultats         (id, examen_id, storage_path null, lien_images null, texte_extrait null,
+                   lecture jsonb null, joint_par, joint_le)
 
 -- Assistant vocal (médecin uniquement)
 assistant_sessions(id, consultation_id, consentement_at, consentement_par, debut, fin,
@@ -245,7 +265,7 @@ de vrais patients.
 | --- | --- |
 | Forme | Application web qui s'ouvre dans un navigateur, partageable par un lien |
 | Données | **Fictives uniquement**, stockées dans le navigateur ; aucun serveur |
-| Écrans | Salle d'attente du jour → fiche patient → consultation → ordonnance (aperçu et impression A5, bilingue) → encaissement → caisse du jour ; agenda simple ; reprise d'un dossier papier (pages, lecture **simulée**, validation) et import d'une liste Excel ; assistant vocal (consultation jouée, ou vrai micro en jeu de rôle avec résumé par Claude) |
+| Écrans | Salle d'attente du jour → fiche patient → consultation → ordonnance (aperçu et impression A5, bilingue) → encaissement → caisse du jour ; agenda simple ; reprise d'un dossier papier (pages, lecture **simulée**, validation) et import d'une liste Excel ; assistant vocal (consultation jouée, ou vrai micro en jeu de rôle avec résumé par Claude) ; examens demandés, résultats et lecture simulée des comptes rendus |
 | Technique | Page web légère (HTML, CSS, JavaScript) pour aller vite et la publier sans compilation. La vraie application reprendra les écrans validés en Flutter |
 | Sortie attendue | Les réponses des médecins aux questions de la spécification (§9) et la liste des changements à faire |
 
@@ -256,7 +276,7 @@ de vrais patients.
 | 0 | Spécification et architecture (ces documents), entretiens avec 5 médecins | 2 semaines |
 | 1 | Prototype cliquable, tests auprès des médecins | 2 à 3 semaines |
 | 2 | Démarches INPDP, choix de l'hébergement (D1), source des médicaments (D3) | En parallèle |
-| 3 | Version 1 : compte, patients, agenda, salle d'attente, consultation, ordonnance, caisse, hors ligne, reprise des dossiers papier (photos, résumé guidé, import Excel) | 8 à 12 semaines |
+| 3 | Version 1 : compte, patients, agenda, salle d'attente, consultation, ordonnance, caisse, hors ligne, reprise des dossiers papier (photos, résumé guidé, import Excel), suivi des examens et pièces jointes | 8 à 12 semaines |
 | 3 bis | Test de la lecture automatique sur des dossiers anonymisés, puis activation si la qualité est suffisante | 3 à 4 semaines, en parallèle |
 | 4 | Pilote auprès de 5 médecins pendant 4 semaines, puis corrections | 4 à 6 semaines |
 | 5 | Lancement commercial (abonnement), rappels automatiques, statistiques, modules de spécialité | |
